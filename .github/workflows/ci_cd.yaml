@@ -1,4 +1,4 @@
-name: log460-partie-1
+name: log460-partie-2
 on:
   push:
     branches: [main]

@@ -15,7 +15,7 @@
     "reset:test": "dotenv -e .env.test -- npm run reset",
     "push:test": "dotenv -e .env.test -- npm run push",
     "seed:test": "dotenv -e .env.test -- ts-node-dev --project tsconfig.seed.json prisma/seed.ts",
-    "test": "dotenv -e .env.test -- jest"
+    "test": "dotenv -e .env.test -- jest --detectOpenHandles"
   },
   "dependencies": {
     "cors": "^2.8.5",
