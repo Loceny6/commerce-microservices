@@ -18,7 +18,7 @@ COPY --from=builder /app/package.json ./
 COPY --from=builder /app/tsconfig.json ./
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/src/lib ./src/lib
-COPY --from=builder /app/src/interfaces/api ./src/interfaces/api
+COPY --from=builder /app/src/interfaces/http ./src/interfaces/http
 COPY --from=builder /app/docs/swagger ./docs/swagger
 
 EXPOSE 5000
