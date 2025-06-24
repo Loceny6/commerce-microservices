@@ -51,7 +51,7 @@ jobs:
         run: npx prisma migrate deploy
 
       - name: Seed data in Database
-        run: npm run seed
+        run: npm run seed:test
 
       - name: Start backend in background
         run: npm run server & sleep 10

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build:backend": "tsc",
-    "lint": "next lint",
+    "lint": "eslint .",
     "server": "ts-node-dev --quiet -r tsconfig-paths/register src/interfaces/api/server.ts",
     "studio": "prisma studio",
     "seed": "ts-node-dev --project tsconfig.seed.json prisma/seed.ts",
@@ -34,10 +34,10 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@eslint/js": "^9.29.0",
     "@prisma/client": "^6.8.2",
     "@types/cors": "^2.8.19",
-    "@eslint/eslintrc": "^3",
-    "@eslint/js": "^9.27.0",
     "@types/express": "^5.0.3",
     "@types/jest": "^29.5.14",
     "@types/node": "^20",
@@ -45,7 +45,7 @@
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "dotenv-cli": "^8.0.0",
-    "eslint": "^9.27.0",
+    "eslint": "^9.29.0",
     "eslint-config-next": "15.3.2",
     "jest": "^29.7.0",
     "supertest": "^7.1.1",
@@ -55,6 +55,6 @@
     "tsconfig-paths": "^4.2.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.33.0"
+    "typescript-eslint": "^8.35.0"
   }
 }

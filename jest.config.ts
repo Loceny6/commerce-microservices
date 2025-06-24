@@ -4,11 +4,12 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
-  transform: {
-    '^.+\\.tsx?$': 'ts-jest',
+  compilerOptions: {
+    rootDir: "src",
+    outDir: "dist",
   },
-  testMatch: ['**/tests/**/*.test.(ts|tsx)'],
+  include: ["src"],
+  testMatch: ['**/tests/**/*.test.ts'],
   moduleDirectories: ['node_modules', '<rootDir>'],
-  // setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['/tests/api/']
 };

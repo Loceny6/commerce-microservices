@@ -9,6 +9,7 @@ eslint.config.mjs
 .next
 Dockerfile
 .dockerignore
+package-lock.json
 .env*
 *.log
 

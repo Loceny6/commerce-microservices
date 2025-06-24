@@ -19,7 +19,6 @@ describe('PUT /api/v1/products/:id', () => {
     })
 
     afterAll(async () => {
-        // await prismaClient.product.deleteMany()
         await prismaClient.$disconnect()
     })
 

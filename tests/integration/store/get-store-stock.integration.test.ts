@@ -1,14 +1,9 @@
 import request from 'supertest';
 import app from '@/interfaces/api/server';
 import dotenv from "dotenv";
-import main from "../../../prisma/seed.ts";
-
 dotenv.config()
 const API_TOKEN = process.env.API_TOKEN
 describe('GET /api/v1/stores/:id/stock', () => {
-    beforeAll(async () => {
-        await main()
-    });
     it('retourne le stock d’un magasin existant', async () => {
         const res = await request(app)
             .get('/api/v1/stores/1/stock')
