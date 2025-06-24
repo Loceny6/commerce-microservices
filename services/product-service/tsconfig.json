@@ -14,16 +14,17 @@
     "jsx": "preserve",
     "outDir": "dist",
     "incremental": true,
+    "rootDir": "./src",
     "allowImportingTsExtensions": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["src/*"]
     }
   },
   "ts-node": {
     "esm": true,
     "transpileOnly": true
   },
-  "include": ["**/*.ts"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules"]
 }
