@@ -1,8 +1,6 @@
 import request from 'supertest'
 import app from '@/interfaces/http/server'
 import dotenv from 'dotenv'
-import redisClient from "@/infrastructure/redis/redis-client.ts";
-import {prismaClient} from "@/infrastructure/prisma/prisma-client.ts";
 
 dotenv.config()
 
@@ -37,9 +35,4 @@ describe('GET /api/v1/reports/sale', () => {
         expect(res.body.error).toMatch(/token/i)
     })
 })
-afterAll(async () => {
-    if (redisClient.isOpen) {
-        await redisClient.quit();
-    }
-    prismaClient.$disconnect
-});
+

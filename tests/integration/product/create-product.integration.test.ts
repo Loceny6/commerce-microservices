@@ -2,8 +2,6 @@ import request from 'supertest'
 import app from '@/interfaces/http/server'
 import dotenv from "dotenv";
 import {Product} from "@/domains/product/product.entity.ts";
-import redisClient from "@/infrastructure/redis/redis-client.ts";
-import {prismaClient} from "@/infrastructure/prisma/prisma-client.ts";
 
 dotenv.config()
 const API_TOKEN = process.env.API_TOKEN
@@ -34,9 +32,3 @@ describe('POST /api/v1/products/create', () => {
         expect(res.body.error).toMatch(/Token invalide/)
     })
 })
-afterAll(async () => {
-    if (redisClient.isOpen) {
-        await redisClient.quit();
-    }
-    prismaClient.$disconnect
-});

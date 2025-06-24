@@ -6,5 +6,5 @@ module.exports = {
   },
   testMatch: ['**/tests/**/*.test.ts'],
   moduleDirectories: ['node_modules', '<rootDir>'],
-  testPathIgnorePatterns: ['/tests/api/']
+  setupFilesAfterEnv: ['<rootDir>/tests/integration/setup.ts'],
 };
