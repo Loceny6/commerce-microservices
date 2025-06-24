@@ -1,5 +1,5 @@
 import request from 'supertest'
-import app from '@/interfaces/api/server'
+import app from '@/interfaces/http/server'
 import dotenv from "dotenv";
 import {Product} from "@/domains/product/product.entity.ts";
 

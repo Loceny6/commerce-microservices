@@ -1,5 +1,5 @@
 import {PrismaClient} from '@prisma/client'
-import {logger} from '@/interfaces/api/middlewares/logger.middleware'
+import {logger} from '@/interfaces/http/middlewares/logger.middleware'
 
 
 const prismaExtended = new PrismaClient().$extends({

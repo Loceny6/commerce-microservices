@@ -5,7 +5,7 @@
   "scripts": {
     "build:backend": "tsc",
     "lint": "eslint .",
-    "server": "ts-node-dev --quiet -r tsconfig-paths/register src/interfaces/api/server.ts",
+    "server": "ts-node-dev --quiet -r tsconfig-paths/register src/interfaces/http/server.ts",
     "studio": "prisma studio",
     "seed": "ts-node-dev --project tsconfig.seed.json prisma/seed.ts",
     "reset": "prisma migrate reset -f",

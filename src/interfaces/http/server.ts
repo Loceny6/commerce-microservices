@@ -2,15 +2,15 @@ import express from "express";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "@/infrastructure/swagger/swagger.config.ts";
-import reportsRoutes from "@/interfaces/api/routes/report.routes.ts";
-import storeRoutes from "@/interfaces/api/routes/store.routes.ts";
-import productRoutes from "@/interfaces/api/routes/product.routes.ts";
-import authenticateToken from "@/interfaces/api/middlewares/auth.middleware.ts";
-import { loggerMiddleware } from "@/interfaces/api/middlewares/logger.middleware.ts";
+import reportsRoutes from "@/interfaces/http/routes/report.routes.ts";
+import storeRoutes from "@/interfaces/http/routes/store.routes.ts";
+import productRoutes from "@/interfaces/http/routes/product.routes.ts";
+import authenticateToken from "@/interfaces/http/middlewares/auth.middleware.ts";
+import { loggerMiddleware } from "@/interfaces/http/middlewares/logger.middleware.ts";
 import {
   metricsHandler,
   metricsMiddleware,
-} from "@/interfaces/api/middlewares/metrics.middleware.ts";
+} from "@/interfaces/http/middlewares/metrics.middleware.ts";
 import { connectRedis } from "@/infrastructure/redis/redis-client.ts";
 
 const app = express();

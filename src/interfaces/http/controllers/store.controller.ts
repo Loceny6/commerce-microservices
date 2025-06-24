@@ -4,7 +4,7 @@ import { Request, Response } from 'express'
 import { updateStore } from '@/application/store/update-store'
 import { PrismaStoreRepository } from '@/infrastructure/prisma/prisma-store.repository.ts'
 import { errorResponse, successResponse } from '../utils/api-response.utils'
-import {buildPaginationMeta} from "@/interfaces/api/utils/pagination";
+import {buildPaginationMeta} from "@/interfaces/http/utils/pagination";
 import {getStoresPerformance} from "@/application/store/get-store-performance.ts";
 import {getStoreStocksByStoreId} from "@/application/store/get-store-stocks.ts";
 

@@ -1,5 +1,5 @@
 import request from 'supertest';
-import app from '@/interfaces/api/server';
+import app from '@/interfaces/http/server';
 import dotenv from "dotenv";
 dotenv.config()
 const API_TOKEN = process.env.API_TOKEN

@@ -1,5 +1,5 @@
 import request from 'supertest'
-import app from '@/interfaces/api/server'
+import app from '@/interfaces/http/server'
 import {prismaClient} from "@/infrastructure/prisma/prisma-client.ts";
 import dotenv from "dotenv";
 
