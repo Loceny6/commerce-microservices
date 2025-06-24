@@ -51,13 +51,13 @@ jobs:
         run: npx prisma migrate deploy
 
       - name: Seed data in Database
-        run: npm run seed:test
+        run: npm run seed
 
       - name: Start backend in background
         run: npm run server & sleep 10
 
       - name: Run tests
-        run: npm test
+        run: npx jest
 
       - name: Set image tag
         run: echo "IMAGE_TAG=$(echo $GITHUB_SHA | cut -c1-8)" >> $GITHUB_ENV

@@ -17,20 +17,6 @@ services:
     volumes:
       - db_data:/app
 
-  app:
-    build: .
-    container_name: app
-    environment:
-      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}?schema=public"
-      NODE_ENV: production
-    depends_on:
-      - database
-      - server-1
-      - server-2
-      - server-3
-    ports:
-      - "3000:3000"
-
   server-1:
     build:
         context: .
