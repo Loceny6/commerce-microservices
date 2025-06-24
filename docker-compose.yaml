@@ -1,0 +1,129 @@
+services:
+  database:
+    image: postgres:15
+    container_name: database
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - db_data:/app
+
+  app:
+    build: .
+    container_name: app
+    environment:
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}?schema=public"
+      NODE_ENV: production
+    depends_on:
+      - database
+      - server-1
+      - server-2
+      - server-3
+    ports:
+      - "3000:3000"
+
+  server-1:
+    build:
+        context: .
+        dockerfile: src/interfaces/api/Dockerfile
+    container_name: server-1
+    ports:
+      - "5001:5000"
+    depends_on:
+      - database
+    environment:
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}?schema=public"
+      API_TOKEN: "${API_TOKEN}"
+      CACHE_ENABLED: true
+    command: >
+        sh -c "
+          npx prisma migrate deploy &&
+          npm run server
+        "
+  server-2:
+      build:
+          context: .
+          dockerfile: src/interfaces/api/Dockerfile
+      container_name: server-2
+      ports:
+        - "5002:5000"
+      depends_on:
+        - database
+      environment:
+        DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}?schema=public"
+        API_TOKEN: "${API_TOKEN}"
+        CACHE_ENABLED: true
+      command: >
+          sh -c "
+            npx prisma migrate deploy &&
+            npm run server
+          "
+  server-3:
+      build:
+          context: .
+          dockerfile: src/interfaces/api/Dockerfile
+      container_name: server-3
+      ports:
+        - "5003:5000"
+      depends_on:
+        - database
+      environment:
+        DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}?schema=public"
+        API_TOKEN: "${API_TOKEN}"
+        CACHE_ENABLED: true
+      command: >
+          sh -c "
+            npx prisma migrate deploy &&
+            npm run server
+            "
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - server-1
+      - server-2
+      - server-3
+
+  redis:
+    image: redis:7
+    container_name: redisClient
+    ports:
+      - "6379:6379"
+    depends_on:
+      - server-1
+      - server-2
+      - server-3
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+volumes:
+  db_data:
+  grafana-data:

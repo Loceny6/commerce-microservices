@@ -1,0 +1,79 @@
+openapi: 3.0.0
+info:
+  title: API Multi-Magasins
+  version: 1.0.0
+  description: Mise à jour de produit
+paths:
+  /api/v1/products/{productId}:
+    put:
+      summary: Mettre à jour les informations d’un produit
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                price:
+                  type: number
+                description:
+                  type: string
+              example:
+                name: Nouveau nom
+                price: 14.99
+                description: Produit modifié
+      responses:
+        '200':
+          description: Produit mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateProductResponse'
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+               $ref: './components.yaml#/components/schemas/ErrorResponse'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+               $ref: './components.yaml#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    UpdateProductResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            price:
+              type: number
+            description:
+              type: string
+            updatedAt:
+              type: string
+              format: date-time
+        timestamp:
+          type: string
+        path:
+          type: string
