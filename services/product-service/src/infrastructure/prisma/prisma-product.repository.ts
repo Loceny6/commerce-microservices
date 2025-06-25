@@ -1,15 +1,16 @@
 import {Product} from "@/domain/entities/product.entity.ts";
 import {IProductRepository} from "@/domain/repositories/product.repository.ts";
 import {prismaClient} from "./prisma-client.ts";
+import {CreateProductDTO, UpdateProductDTO} from "@/application/dtos/product.dtos.ts";
 
 export class PrismaProductRepository implements IProductRepository {
-    async save(product: Product): Promise<Product> {
+    async save(data: CreateProductDTO): Promise<Product> {
         return prismaClient.product.create({
             data: {
-                name: product.name,
-                description: product.description,
-                category: null,
-                price: product.price,
+                name: data.name,
+                description: data.description,
+                category: data.category,
+                price: data.price,
             },
         });
     }
@@ -29,15 +30,15 @@ export class PrismaProductRepository implements IProductRepository {
         return prismaClient.product.count()
     }
 
-    async update(data: Product): Promise<Product> {
+    async update(id:number, data: UpdateProductDTO): Promise<Product> {
         const existing = await prismaClient.product.findUnique({
-            where: {id: Number(data.id)},
+            where: {id},
         });
         if (!existing) {
             throw new Error('NOT_FOUND');
         }
       return  prismaClient.product.update({
-            where: {id: data.id!},
+            where: {id},
             data: {
                 name: data.name,
                 description: data.description,
