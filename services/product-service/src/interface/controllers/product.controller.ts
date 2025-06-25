@@ -2,7 +2,7 @@ import {Request, Response} from 'express'
 import {PrismaProductRepository} from '@/infrastructure/prisma/prisma-product.repository'
 import {GetProducts} from '@/application/usecases/get-products.ts'
 import {successResponse, errorResponse} from '@/interface/utils/api-response.utils.ts'
-import {buildPaginationMeta, getPagination} from "../utils/pagination.ts";
+import {buildPagination, getPagination} from "../utils/pagination.ts";
 
 export async function getAllProducts(req: Request, res: Response) {
     const path = req.originalUrl
@@ -13,7 +13,7 @@ export async function getAllProducts(req: Request, res: Response) {
         const repo = new PrismaProductRepository()
         const usecase = new GetProducts(repo)
         const {products, totalItems} = await usecase.execute(skip, itemsByPage)
-        const pagination = buildPaginationMeta(currentPage, itemsByPage, totalItems)
+        const pagination = buildPagination(currentPage, itemsByPage, totalItems)
 
         return res.status(200).json(successResponse(products, path, "Tous les produits récupérés avec succès", pagination))
     } catch (error: any) {

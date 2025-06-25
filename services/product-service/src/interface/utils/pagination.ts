@@ -7,7 +7,7 @@ export function getPagination(query: any) {
     return { page, size, skip }
 }
 
-export function buildPaginationMeta(
+export function buildPagination(
     currentPage: number,
     itemsByPage: number,
     totalItems: number

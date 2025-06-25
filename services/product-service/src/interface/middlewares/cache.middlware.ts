@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response, NextFunction } from "express";
 import redisClient from "@/infrastructure/redis/redis-client.ts";
+import {errorResponse} from "@/interface/utils/api-response.utils.ts";
 const cacheEnabled = process.env.CACHE_ENABLED === "true";
 export function cache(keyGenerator: (req: Request) => string, expiration = 60) {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -24,8 +25,8 @@ export function cache(keyGenerator: (req: Request) => string, expiration = 60) {
       };
 
       next();
-    } catch (err) {
-      console.error("Redis cache error:", err);
+    } catch (err: any) {
+     res.status(500).json(errorResponse(req.originalUrl, 'Redis cache error', 500, err.message));
       next();
     }
   };
