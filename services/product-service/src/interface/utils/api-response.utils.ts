@@ -6,11 +6,13 @@ export function successResponse<T>(
   path: string,
   message = "Succès",
   pagination?: Pagination,
-  status = 200
+  status = 200,
+  success = true,
 ): ApiResponseType<T> {
   logger.info(`status : ${status} -> ${message}`)
   return {
     status,
+    success,
     message,
     data,
     timestamp: new Date().toISOString(),
@@ -22,7 +24,8 @@ export function errorResponse(
   path: string,
   message: string,
   status = 400,
-  error?: string
+  error?: string,
+  success = false,
 ): ApiResponseType<null> {
   const fullMessage = `status : ${status} -> ${message} -> ${error}`;
   if(status >= 400 && status < 500) {
@@ -33,6 +36,7 @@ export function errorResponse(
   }
   return {
     status,
+    success,
     message,
     error,
     timestamp: new Date().toISOString(),

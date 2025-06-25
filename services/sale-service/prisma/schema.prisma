@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+}
+
+model Sale {
+  id         Int         @id @default(autoincrement())
+  createdAt  DateTime    @default(now())
+  userId     Int
+  userType   String
+  storeId    Int
+  total      Float
+  items      SaleItem[]
+  payment    Payment?
+  saleReturn SaleReturn?
+
+  @@index([storeId, createdAt])
+}
+
+model SaleItem {
+  id         Int           @id @default(autoincrement())
+  saleId     Int
+  productId  Int
+  quantity   Int
+  unitPrice  Float
+  returnItem ReturnedItem?
+  sale       Sale?         @relation(fields: [saleId], references: [id])
+
+  @@index([saleId])
+}
+
+model Payment {
+  id         Int           @id @default(autoincrement())
+  saleId     Int           @unique
+  paidAmount Float
+  method     PaymentMethod
+  sale       Sale          @relation(fields: [saleId], references: [id])
+
+  @@index([saleId])
+}
+
+model SaleReturn {
+  id         Int            @id @default(autoincrement())
+  saleId     Int            @unique
+  returnedAt DateTime       @default(now())
+  items      ReturnedItem[]
+  sale       Sale           @relation(fields: [saleId], references: [id])
+
+  @@index([saleId])
+}
+
+model ReturnedItem {
+  id           Int         @id @default(autoincrement())
+  quantity     Int
+  saleItemId   Int         @unique
+  saleReturnId Int?
+  saleItem     SaleItem    @relation(fields: [saleItemId], references: [id])
+  saleReturn   SaleReturn? @relation(fields: [saleReturnId], references: [id])
+}

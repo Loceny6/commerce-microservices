@@ -3,7 +3,17 @@
   "version": "1.0.0",
   "description": "Service de gestion des produits",
   "main": "index.ts",
-  "directories": {
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev --name init",
+    "prisma:push": "prisma prisma db push",
+    "dev": "ts-node-dev -r tsconfig-paths/register src/index.ts",
+    "test": "jest",
+    "studio:test": "dotenv -e .env.test -- prisma studio",
+    "prisma:migrate:test": "dotenv -e .env.test -- npm run prisma:migrate",
+    "prisma:generate:test": "dotenv -e .env.test -- prisma generate"
+  },
+  "dependencies": {
     "@prisma/client": "^6.8.2",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
@@ -41,10 +51,6 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.33.0"
   },
-  "scripts": {
-    "test": "jest",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev --name init"
-  },
+
   "author": "Loceny"
 }

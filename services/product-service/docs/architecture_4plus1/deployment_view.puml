@@ -1,0 +1,34 @@
+@startuml
+actor User
+
+node "Client Web\n(Navigateur)" as client {
+  component "React UI"
+}
+
+node "NGINX (Load Balancer)" as nginx
+
+node "Serveur \nBackend  N" as backend {
+  component "API REST" as Serveur
+  component "Prisma"
+}
+
+
+
+
+node "Redis (Cache)" as redis
+
+node "Base de données" {
+  database "Postgres"
+}
+
+User --> "React UI": HTTP
+"React UI" --> nginx: Appels API (HTTP)
+
+nginx --> Serveur: Load Balancing
+
+Serveur --> "Prisma"
+
+"Prisma" --> "Base de données": TCP 5432
+
+Serveur --> redis: Cache
+@enduml

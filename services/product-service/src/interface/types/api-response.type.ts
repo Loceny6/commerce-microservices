@@ -1,5 +1,6 @@
 export interface ApiResponseType<T> {
-    status: number
+    status: number,
+    success: boolean,
     message: string
     data?: T
     error?: string
