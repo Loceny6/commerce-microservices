@@ -10,6 +10,6 @@ export class PrismaCustomerRepository implements ICustomerRepository {
     }
 
     async findByEmail(email: string): Promise<Customer | null> {
-        return prisma.customer.findUnique({email});
+        return prisma.customer.findUnique({where: {email}});
     }
 }

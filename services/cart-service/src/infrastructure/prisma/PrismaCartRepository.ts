@@ -1,0 +1,59 @@
+import {ICartRepository} from '@/domain/repositories/ICartRepository.ts';
+import {Cart} from '@/domain/entities/Cart.ts';
+import {CartItem} from '@/domain/entities/CartItem.ts';
+import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
+import {AddCartDTO} from "@/application/dtos/add-cart-dto.ts";
+
+export class PrismaCartRepository implements ICartRepository {
+    async addItem(
+        input: AddCartDTO
+    ): Promise<Cart> {
+        let cartRecord = await prisma.cart.findUnique({
+            where: {customerId: input.customerId},
+            include: {items: true},
+        });
+        if (!cartRecord) {
+            cartRecord = await prisma.cart.create({
+                data: {
+                    customerId: input.customerId,
+                },
+                include: {items: true},
+            });
+        }
+        const existing = cartRecord.items.find((i: CartItem) => i.productId === input.productId);
+        if (existing) {
+            await prisma.cartItem.update({
+                where: {id: existing.id},
+                data: {quantity: existing.quantity + input.quantity},
+            });
+        } else {
+            await prisma.cartItem.create({
+                data: {
+                    cartId: cartRecord.id,
+                    quantity: input.quantity,
+                    productId: input.productId,
+                },
+            });
+        }
+        const updated = await prisma.cart.findUnique({
+            where: {id: cartRecord.id},
+            include: {items: true},
+        });
+        const items = updated?.items.map(i => new CartItem(i.id, i.cartId, i.productId, i.quantity));
+        return new Cart(updated!.id, updated!.customerId, items!, updated!.createdAt,  updated!.updatedAt);
+    }
+
+    async getByCustomer(customerId: number): Promise<Cart> {
+        const cartRecord = await prisma.cart.findUnique({
+            where: {customerId},
+            include: {items: true},
+        });
+        if (!cartRecord) {
+            return new Cart(null, customerId, [], new Date(), new Date());
+        }
+        const items: CartItem[] = cartRecord.items.map(
+            (i: CartItem) => new CartItem(i.id, i.cartId, i.productId, i.quantity)
+        );
+        return new Cart(cartRecord.id, cartRecord.customerId, items, cartRecord.createdAt, cartRecord.updatedAt);
+    }
+}

@@ -32,7 +32,7 @@ paths:
             default: 10
       responses:
         '200':
-          description: Customer trouvé
+          description: Cart trouvé
           content:
             application/json:
               schema:
@@ -66,7 +66,7 @@ components:
           example: 200
         message:
           type: string
-          example: Customer récupéré avec succès
+          example: Cart récupéré avec succès
         data:
           type: array
           items:
