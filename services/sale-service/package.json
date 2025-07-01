@@ -8,7 +8,7 @@
     "prisma:migrate": "prisma migrate dev --name init",
     "prisma:push": "prisma prisma db push",
     "dev": "ts-node-dev -r tsconfig-paths/register src/index.ts",
-    "test": "jest",
+    "test": "dotenv -e .env.test -- jest",
     "studio:test": "dotenv -e .env.test -- prisma studio",
     "prisma:migrate:test": "dotenv -e .env.test -- npm run prisma:migrate",
     "prisma:push:test": "dotenv -e .env.test -- prisma db push",

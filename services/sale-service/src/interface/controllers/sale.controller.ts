@@ -22,7 +22,7 @@ export async function createSale(req: Request, res: Response) {
     const path = req.originalUrl
     try {
         const { userId, userType, storeId, items, payment } = req.body
-        if (!userId || userType || !storeId || !Array.isArray(items) || items.length === 0 || !payment?.amount || !payment?.method) {
+        if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0 || !payment?.amount || !payment?.method) {
             return res.status(400).json(errorResponse(path, 'Données de vente invalides.', 400))
         }
         const repo = new PrismaSaleRepository()

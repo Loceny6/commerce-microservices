@@ -1,0 +1,59 @@
+import {Request, Response} from 'express';
+import {PrismaStockRepository} from '@/infrastructure/prisma/PrismaStockRepository.ts';
+import {CreateStockUseCase} from '@/application/usecases/create-stock.usecase.ts';
+import {UpdateStockUseCase} from '@/application/usecases/update-stock.usecase.ts';
+import {GetStocksByStoreUseCase} from '@/application/usecases/get-store-stock.usecase.ts';
+import {errorResponse, successResponse} from '../utils/api-response.utils';
+import {buildPagination, getPagination} from "@/interface/utils/pagination.ts";
+
+const repo = new PrismaStockRepository();
+const createStock = new CreateStockUseCase(repo);
+const updateStockQty = new UpdateStockUseCase(repo);
+const getStocksByStore = new GetStocksByStoreUseCase(repo);
+
+export const createStockController = async (req: Request, res: Response) => {
+    const path = req.originalUrl
+    try {
+        const {productId, storeId, quantity} = req.body;
+        if (!productId || !storeId || !quantity || quantity <= 0) {
+            return res.status(400).json(errorResponse(path, "L'id du produit, du store et la quantité son obligatoire"))
+        }
+
+        const stock = await createStock.execute({productId, storeId, quantity});
+        return res.status(201).json(successResponse(stock, path, 'Stock crée avec succès'));
+    } catch (err) {
+        return res.status(500).json(errorResponse(path, 'Erreur serveur lors de la création du stock.', 500));
+    }
+};
+
+export const updateStockController = async (req: Request, res: Response) => {
+    const path = req.originalUrl
+    const stockId = parseInt(req.params.stockId, 10);
+    if (isNaN(stockId)) return res.status(400).json(errorResponse(req.originalUrl, 'ID stock invalide.', 400));
+    try {
+        const {quantity} = req.body;
+        if (!quantity || quantity <= 0) {
+            return res.status(400).json(errorResponse(path, "La quantité est obligatoire et doit être supérieure à zéro"))
+        }
+        const stock = await updateStockQty.execute({stockId, quantity});
+       return  res.status(200).json(successResponse(stock, path, 'Stock crée avec succès'));
+    } catch (err) {
+       return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur lors de la mise à jour du stock.', 500));
+    }
+};
+
+export const getStoreStocksController = async (req: Request, res: Response) => {
+    const storeId = parseInt(req.params.storeId, 10);
+
+    const {page, size, skip} = getPagination(req.query)
+    if (isNaN(storeId) || page < 1 || size < 1) {
+        return res.status(400).json(errorResponse(req.originalUrl, 'Paramètres invalides.', 400));
+    }
+    try {
+        const result = await getStocksByStore.execute(storeId, size, skip);
+        const pagination = buildPagination(page, size, result.totalItems);
+        return  res.status(200).json(successResponse(result, req.originalUrl, `Quantités du store ${storeId} récupérer avec succès`, pagination));
+    } catch (err) {
+       return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur lors de la récupération des stocks.', 500));
+    }
+};

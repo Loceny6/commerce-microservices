@@ -1,0 +1,29 @@
+import { IStockRepository } from '@/domain/repositories/IStockRepository.ts';
+import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
+import {Stock} from "@/domain/entities/Stock.ts";
+import {GetStockDTO} from "@/application/dtos/get-stock.dto.ts";
+
+
+export class PrismaStockRepository implements IStockRepository {
+    async create(data: Omit<Stock, 'id' | 'createdAt' | 'updatedAt'>): Promise<Stock> {
+        const record = await prisma.stock.create({ data });
+        return new Stock(record.id, record.productId, record.storeId, record.quantity, record.createdAt, record.updatedAt);
+    }
+
+    async updateQuantity(stockId: number, quantity: number): Promise<Stock> {
+        const record = await prisma.stock.update({
+            where: { id: stockId },
+            data: { quantity }
+        });
+        return new Stock(record.id, record.productId, record.storeId, record.quantity, record.createdAt, record.updatedAt);
+    }
+
+    async findByStore(storeId: number, take:number, skip:number): Promise<GetStockDTO> {
+        const [records, totalItems] = await Promise.all([
+            prisma.stock.findMany({ where: { storeId }, skip, take }),
+            prisma.stock.count({ where: { storeId } }),
+        ]);
+        const stocks = records.map(r => new Stock(r.id, r.productId, r.storeId, r.quantity, r.createdAt, r.updatedAt));
+        return { stocks, totalItems };
+    }
+}
