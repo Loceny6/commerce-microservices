@@ -73,7 +73,7 @@ L'application repose sur les modèles suivants :
 | `User`                 | Utilisateur (employé, gestionnaire, ou admin maison mère)                                            |
 | `UserRole`             | Enumération : `EMPLOYEE`, `MANAGER`                                                                  |
 | `Product`              | Article : nom, description, prix, catégorie                                                          |
-| `Stock`                | Quantité d’un produit dans un magasin donné                                                          |
+| `Customer`                | Quantité d’un produit dans un magasin donné                                                          |
 | `Sale`                 | Vente avec produits, magasin, utilisateur                                                            |
 | `SaleItem`             | Article vendu (produit + quantité)                                                                   |
 | `Payment`              | Paiement lié à une vente                                                                             |

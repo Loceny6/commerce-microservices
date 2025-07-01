@@ -15,15 +15,13 @@ dotenv.config({
 
 const API_TOKEN = process.env.API_TOKEN
 
-
-describe('Stock integration', () => {
+describe('Customer integration', () => {
     beforeAll(async () => {
         execSync('npx prisma migrate reset -f --skip-generate', {
             cwd: process.cwd(),
             stdio: 'inherit',
             env: {...process.env}
         })
-
     });
 
     afterAll(async () => {

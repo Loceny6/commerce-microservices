@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Stock {
+model Customer {
   id        Int      @id @default(autoincrement())
   productId Int
   storeId   Int

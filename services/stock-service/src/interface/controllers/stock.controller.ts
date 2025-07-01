@@ -20,7 +20,7 @@ export const createStockController = async (req: Request, res: Response) => {
         }
 
         const stock = await createStock.execute({productId, storeId, quantity});
-        return res.status(201).json(successResponse(stock, path, 'Stock crée avec succès'));
+        return res.status(201).json(successResponse(stock, path, 'Customer crée avec succès'));
     } catch (err) {
         return res.status(500).json(errorResponse(path, 'Erreur serveur lors de la création du stock.', 500));
     }
@@ -36,7 +36,7 @@ export const updateStockController = async (req: Request, res: Response) => {
             return res.status(400).json(errorResponse(path, "La quantité est obligatoire et doit être supérieure à zéro"))
         }
         const stock = await updateStockQty.execute({stockId, quantity});
-       return  res.status(200).json(successResponse(stock, path, 'Stock crée avec succès'));
+       return  res.status(200).json(successResponse(stock, path, 'Customer crée avec succès'));
     } catch (err) {
        return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur lors de la mise à jour du stock.', 500));
     }
