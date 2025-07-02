@@ -5,6 +5,12 @@ import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
 import {AddCartDTO} from "@/application/dtos/add-cart-dto.ts";
 
 export class PrismaCartRepository implements ICartRepository {
+    async clearCustomerCart(customerId: number): Promise<void> {
+        await prisma.cartItem.deleteMany({
+            where: { Cart: { customerId } }
+        })
+
+    }
     async addItem(
         input: AddCartDTO
     ): Promise<Cart> {

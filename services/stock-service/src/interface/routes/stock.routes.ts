@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {
     createStockController,
     updateStockController,
-    getStoreStocksController,
+    getStoreStocksController, getStoreProductStocksController,
 } from '@/interface/controllers/stock.controller';
 
 const router = Router();
@@ -21,6 +21,9 @@ router.put('/stocks/:stockId', async (req, res) => {
 // Obtenir les stocks d'un magasin
 router.get('/stores/:storeId/stocks', async (req, res) => {
     await getStoreStocksController(req, res)
+});
+router.get('/stores/:storeId/product/:productId/stock', async (req, res) => {
+    await getStoreProductStocksController(req, res)
 });
 
 export default router;

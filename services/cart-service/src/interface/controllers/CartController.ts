@@ -7,6 +7,7 @@ import { errorResponse, successResponse } from '../utils/api-response.utils';
 const cartRepo = new PrismaCartRepository();
 const addToCart = new AddToCartUseCase(cartRepo);
 const getCart = new GetCartUseCase(cartRepo);
+const clearCart = new GetCartUseCase(cartRepo);
 
 export const addToCartController = async (req: Request, res: Response) => {
     try {
@@ -16,8 +17,8 @@ export const addToCartController = async (req: Request, res: Response) => {
         }
         const cart = await addToCart.execute({ customerId, productId, quantity });
         res.status(201).json(successResponse(cart, req.originalUrl, 'Article added successfully' ));
-    } catch {
-        res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur ajout au panier', 500));
+    } catch(err:any) {
+        res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur ajout au panier', 500, err.message));
     }
 };
 
@@ -26,7 +27,16 @@ export const getCartController = async (req: Request, res: Response) => {
         const customerId = parseInt(req.params.customerId, 10);
         const cart = await getCart.execute(customerId);
         return res.status(200).json(successResponse( cart, req.originalUrl, 'Panier récupéré avec succès'));
-    } catch {
-        return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur récupération panier', 500));
+    } catch(err:any) {
+        return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur récupération panier', 500, err.message));
+    }
+};
+export const clearCartController = async (req: Request, res: Response) => {
+    try {
+        const customerId = parseInt(req.params.customerId, 10);
+        await clearCart.execute(customerId);
+        return res.status(200).json(successResponse( "cart", req.originalUrl, 'Panier récupéré avec succès'));
+    } catch(err:any) {
+        return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur récupération panier', 500, err.message));
     }
 };
