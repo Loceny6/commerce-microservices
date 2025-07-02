@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Cart {
+model Customer {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   name      String

@@ -2,7 +2,7 @@ import app from "@/app";
 import {connectRedis} from "@/infrastructure/redis/redis-client.ts";
 async function bootstrap() {
     try {
-        const port = process.env.PORT ?? 5000;
+        const port = process.env.PORT ?? 5001;
         await connectRedis();
         app.listen(port, () => {
             console.log(`Cart Service running on port ${port}`)

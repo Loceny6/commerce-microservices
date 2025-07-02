@@ -20,7 +20,7 @@ export class PrismaCartRepository implements ICartRepository {
                 include: {items: true},
             });
         }
-        const existing = cartRecord.items.find((i: CartItem) => i.productId === input.productId);
+        const existing = cartRecord.items.find(i  => i.productId === input.productId);
         if (existing) {
             await prisma.cartItem.update({
                 where: {id: existing.id},

@@ -20,7 +20,7 @@ export const createStockController = async (req: Request, res: Response) => {
         }
 
         const stock = await createStock.execute({productId, storeId, quantity});
-        return res.status(201).json(successResponse(stock, path, 'Cart crée avec succès'));
+        return res.status(201).json(successResponse(stock, path, 'Order crée avec succès'));
     } catch (err) {
         return res.status(500).json(errorResponse(path, 'Erreur serveur lors de la création du stock.', 500));
     }
@@ -28,15 +28,22 @@ export const createStockController = async (req: Request, res: Response) => {
 
 export const updateStockController = async (req: Request, res: Response) => {
     const path = req.originalUrl
-    const stockId = parseInt(req.params.stockId, 10);
+    const stockId = parseInt(req.params.storeId, 10);
+
     if (isNaN(stockId)) return res.status(400).json(errorResponse(req.originalUrl, 'ID stock invalide.', 400));
     try {
-        const {quantity} = req.body;
+        const {storeId, productId, quantity} = req.body;
         if (!quantity || quantity <= 0) {
             return res.status(400).json(errorResponse(path, "La quantité est obligatoire et doit être supérieure à zéro"))
         }
-        const stock = await updateStockQty.execute({stockId, quantity});
-       return  res.status(200).json(successResponse(stock, path, 'Cart crée avec succès'));
+        if (!storeId) {
+            return res.status(400).json(errorResponse(path, "L'id du magasin est obligatoire"))
+        }
+        if (!productId) {
+            return res.status(400).json(errorResponse(path, "L'id du produit est obligatoire"))
+        }
+        const stock = await updateStockQty.execute({storeId, productId, quantity});
+       return  res.status(200).json(successResponse(stock, path, 'Order crée avec succès'));
     } catch (err) {
        return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur lors de la mise à jour du stock.', 500));
     }
