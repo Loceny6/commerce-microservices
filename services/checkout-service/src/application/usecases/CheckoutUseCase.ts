@@ -1,17 +1,18 @@
-import { ICartRepository } from '@/domain/repositories/ICartRepository';
-import { IStockRepository } from '@/domain/repositories/IStockRepository';
-import { ISaleRepository } from '@/domain/repositories/ISaleRepository';
-import { Sale } from '@/domain/entities/Sale';
+import {ICartRepository} from '@/domain/repositories/ICartRepository';
+import {IStockRepository} from '@/domain/repositories/IStockRepository';
+import {ISaleRepository} from '@/domain/repositories/ISaleRepository';
+import {Sale} from '@/domain/entities/Sale';
 import {CreateSaleDTO} from "@/application/dtos/create-sale-dto.ts";
 import {Payment} from "@/domain/entities/Payment.ts";
+import {UpdateStockDTO} from "@/application/dtos/update-stock-dto.ts";
 
 export class CheckoutUseCase {
     constructor(
-        private cartRepo:  ICartRepository,
+        private cartRepo: ICartRepository,
         private stockRepo: IStockRepository,
-        private saleRepo:  ISaleRepository
-    ) {}
-
+        private saleRepo: ISaleRepository
+    ) {
+    }
     async execute(customerId: number): Promise<Sale> {
         // 1. Récupère les items du panier
         const items = await this.cartRepo.getItems(customerId);
@@ -24,19 +25,24 @@ export class CheckoutUseCase {
             if (avail < it.quantity) {
                 throw new Error(`Stock insuffisant pour produit ${it.productId}`);
             }
-            await this.stockRepo.decrement(it.productId, it.quantity);
+            const dto: UpdateStockDTO = {
+                storeId: 0,
+                productId: it.productId,
+                quantity: it.quantity,
+            }
+            await this.stockRepo.updateStock(dto);
             total += it.totalPrice;
         }
 
         // 3. Monte l’entité Sale (orderId = timestamp pour l’exemple)
-        const dto : CreateSaleDTO = {
+        const dto: CreateSaleDTO = {
             userId: Date.now(),
             userType: 'customer',
-            storeId:0,
+            storeId: 0,
             items,
             payment: {
-                amount:total,
-                method:'CARD'
+                amount: total,
+                method: 'CARD'
             },
         }
         // 4. Vide le panier

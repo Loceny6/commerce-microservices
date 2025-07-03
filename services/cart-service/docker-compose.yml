@@ -1,0 +1,51 @@
+services:
+  cart-service:
+    build: .
+    container_name: 'cart-service'
+    ports:
+      - "3001:3001"
+    depends_on:
+      - cart-db
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@cart-db:5432/cartdb
+    networks:
+      - cart-service-network
+
+  cart-db:
+    image: postgres:15
+    restart: always
+    container_name: 'cart-db'
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - cart-data:/app
+    networks:
+      - cart-service-network
+
+  # (optionnel)
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - cart-db
+    networks:
+      - cart-service-network
+
+networks:
+  cart-service-network:
+
+volumes:
+  cart-data:

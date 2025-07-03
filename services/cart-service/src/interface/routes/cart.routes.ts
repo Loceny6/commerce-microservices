@@ -1,7 +1,7 @@
 import {Router} from 'express';
 import {
     addToCartController, getCartController, clearCartController
-} from '@/interface/controllers/CartController.ts';
+} from '@/interface/controllers/CartController';
 
 const router = Router();
 

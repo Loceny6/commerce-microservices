@@ -4,7 +4,6 @@
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
-    "noEmit": true,
     "esModuleInterop": true,
     "module": "CommonJS",
     "moduleResolution": "node",
@@ -16,7 +15,6 @@
     "rootDir": "./",
     "outDir": "dist",
     "incremental": true,
-    "allowImportingTsExtensions": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
       "@/*": ["*"]
@@ -24,7 +22,8 @@
   },
   "ts-node": {
     "esm": true,
-    "transpileOnly": true
+    "transpileOnly": true,
+    "files": false
   },
   "include": ["tests", "**/*.ts"],
   "exclude": ["node_modules"]

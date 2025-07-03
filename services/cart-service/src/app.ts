@@ -1,14 +1,14 @@
 import express from "express";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
-import { swaggerSpec } from "@/infrastructure/swagger/swagger.config.ts";
-import cartRoutes from "@/interface/routes/cart.routes.ts";
-import authenticateToken from "@/interface/middlewares/auth.middleware.ts";
+import { swaggerSpec } from "@/infrastructure/swagger/swagger.config";
+import cartRoutes from "@/interface/routes/cart.routes";
+import authenticateToken from "@/interface/middlewares/auth.middleware";
 import { loggerMiddleware } from "@/shared/logger";
 import {
     metricsHandler,
     metricsMiddleware,
-} from "@/interface/middlewares/metrics.middleware.ts";
+} from "@/interface/middlewares/metrics.middleware";
 import dotenv from "dotenv";
 
 dotenv.config();

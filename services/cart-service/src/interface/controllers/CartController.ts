@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { AddToCartUseCase } from '@/application/usecases/AddToCartUseCase.ts';
-import { GetCartUseCase } from '@/application/usecases/GetCartUseCase.ts';
+import { AddToCartUseCase } from '@/application/usecases/AddToCartUseCase';
+import { GetCartUseCase } from '@/application/usecases/GetCartUseCase';
 import { PrismaCartRepository } from '@/infrastructure/prisma/PrismaCartRepository';
 import { errorResponse, successResponse } from '../utils/api-response.utils';
 
