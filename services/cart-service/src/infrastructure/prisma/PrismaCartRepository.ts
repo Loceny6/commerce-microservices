@@ -1,8 +1,8 @@
-import {ICartRepository} from '@/domain/repositories/ICartRepository.ts';
-import {Cart} from '@/domain/entities/Cart.ts';
-import {CartItem} from '@/domain/entities/CartItem.ts';
-import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
-import {AddCartDTO} from "@/application/dtos/add-cart-dto.ts";
+import {ICartRepository} from '@/domain/repositories/ICartRepository';
+import {Cart} from '@/domain/entities/Cart';
+import {CartItem} from '@/domain/entities/CartItem';
+import {prisma} from "@/infrastructure/prisma/prisma-client";
+import {AddCartDTO} from "@/application/dtos/add-cart-dto";
 
 export class PrismaCartRepository implements ICartRepository {
     async clearCustomerCart(customerId: number): Promise<void> {

@@ -1,21 +1,28 @@
 {
-  "name": "sale-service",
+  "name": "cart-service",
   "version": "1.0.0",
   "description": "Service de gestion des ventes",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "ts-node-dev -r tsconfig-paths/register dist/src/index.js",
     "dev": "ts-node-dev -r tsconfig-paths/register src/index.ts",
     "test": "dotenv -e .env.test -- jest",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name init",
+    "prisma:deploy": "prisma migrate deploy",
     "prisma:push": "prisma prisma db push",
+    "seed": "prisma db seed",
+    "studio": "prisma studio",
     "studio:test": "dotenv -e .env.test -- prisma studio",
     "prisma:migrate:test": "dotenv -e .env.test -- npm run prisma:migrate",
     "prisma:push:test": "dotenv -e .env.test -- prisma db push",
     "prisma:reset:test": "dotenv -e .env.test --  prisma migrate reset -f",
     "prisma:generate:test": "dotenv -e .env.test -- prisma generate"
   },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
+
   "dependencies": {
     "@prisma/client": "^6.11.0",
     "cors": "^2.8.5",

@@ -1,5 +1,5 @@
-import {ICartRepository} from "@/domain/repositories/ICartRepository.ts";
-import {AddCartDTO} from "@/application/dtos/add-cart-dto.ts";
+import {ICartRepository} from "@/domain/repositories/ICartRepository";
+import {AddCartDTO} from "@/application/dtos/add-cart-dto";
 
 export class AddToCartUseCase {
     constructor(private repo: ICartRepository) {}

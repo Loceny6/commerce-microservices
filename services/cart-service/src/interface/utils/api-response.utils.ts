@@ -1,5 +1,5 @@
-import { ApiResponseType, Pagination } from "@/interface/types/api-response.type.ts";
-import {logger} from "@/shared/logger.ts";
+import { ApiResponseType, Pagination } from "@/interface/types/api-response.type";
+import {logger} from "@/shared/logger";
 
 export function successResponse<T>(
   data: T,

@@ -1,4 +1,4 @@
-import {CartItem} from "@/domain/entities/CartItem.ts";
+import {CartItem} from "@/domain/entities/CartItem";
 
 export class Cart {
     constructor(

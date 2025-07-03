@@ -32,7 +32,7 @@ const options: Options<IncomingMessage, ServerResponse<IncomingMessage>> = {
         res(res) {
             return {
                 statusCode: res.statusCode,
-                message: res.message,
+                statusMessage: res.body
             };
         },
     },
