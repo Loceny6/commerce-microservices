@@ -1,5 +1,5 @@
-import {GetProducts} from "@/application/usecases/get-products.ts";
-import {MockProductRepository as repoStub, fakeProducts, fakeTotal} from "../__mocks__/product-repository.mock.ts";
+import {GetProducts} from "@/application/usecases/get-products";
+import {MockProductRepository as repoStub, fakeProducts, fakeTotal} from "../__mocks__/product-repository.mock";
 
 describe('ListProducts use case (unit)', () => {
     it('doit renvoyer products et totalItems', async () => {

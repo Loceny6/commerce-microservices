@@ -1,10 +1,10 @@
 import {Request, Response} from 'express'
 import {PrismaProductRepository} from '@/infrastructure/prisma/prisma-product.repository'
-import {GetProducts} from '@/application/usecases/get-products.ts'
-import {successResponse, errorResponse} from '@/interface/utils/api-response.utils.ts'
-import {buildPagination, getPagination} from "../utils/pagination.ts";
-import {CreateProduct} from "@/application/usecases/create-product.ts";
-import {UpdateProduct} from "@/application/usecases/update-product.ts";
+import {GetProducts} from '@/application/usecases/get-products'
+import {successResponse, errorResponse} from '@/interface/utils/api-response.utils'
+import {buildPagination, getPagination} from "../utils/pagination";
+import {CreateProduct} from "@/application/usecases/create-product";
+import {UpdateProduct} from "@/application/usecases/update-product";
 
 export async function getAllProducts(req: Request, res: Response) {
     const path = req.originalUrl

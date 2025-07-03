@@ -1,5 +1,5 @@
-import {Product} from "@/domain/entities/product.entity.ts";
-import {CreateProductDTO, UpdateProductDTO} from "@/application/dtos/product.dtos.ts";
+import {Product} from "@/domain/entities/product.entity";
+import {CreateProductDTO, UpdateProductDTO} from "@/application/dtos/product.dtos";
 
 export interface IProductRepository {
     getById(id: number): Promise<Product | null>;

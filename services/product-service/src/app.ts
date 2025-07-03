@@ -1,9 +1,9 @@
 import express from "express";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
-import { swaggerSpec } from "@/infrastructure/swagger/swagger.config.ts";
-import productRoutes from "@/interface/routes/product.routes.ts";
-import authenticateToken from "@/interface/middlewares/auth.middleware.ts";
+import { swaggerSpec } from "@/infrastructure/swagger/swagger.config";
+import productRoutes from "@/interface/routes/product.routes";
+import authenticateToken from "@/interface/middlewares/auth.middleware";
 import { loggerMiddleware } from "@/shared/logger";
 import {
     metricsHandler,

@@ -1,6 +1,6 @@
-import {IProductRepository} from "@/domain/repositories/product.repository.ts";
-import {UpdateProductDTO} from "@/application/dtos/product.dtos.ts";
-import {Product} from "@/domain/entities/product.entity.ts";
+import {IProductRepository} from "@/domain/repositories/product.repository";
+import {UpdateProductDTO} from "@/application/dtos/product.dtos";
+import {Product} from "@/domain/entities/product.entity";
 
 export class UpdateProduct {
     constructor(private readonly repo: IProductRepository) {

@@ -1,6 +1,6 @@
-import {IProductRepository} from "@/domain/repositories/product.repository.ts";
-import {Product} from "@/domain/entities/product.entity.ts";
-import {CreateProductDTO, UpdateProductDTO} from "@/application/dtos/product.dtos.ts";
+import {IProductRepository} from "@/domain/repositories/product.repository";
+import {Product} from "@/domain/entities/product.entity";
+import {CreateProductDTO, UpdateProductDTO} from "@/application/dtos/product.dtos";
 
 export const fakeProducts: Product[] = [
     new Product(1, 'A', 'Description A', 'Category A', 10),

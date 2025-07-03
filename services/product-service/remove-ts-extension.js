@@ -1,7 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 
-const baseDir = path.resolve(__dirname, './src') // <-- adapte si besoin
+const baseDir = path.resolve(__dirname, './tests') // <-- adapte si besoin
 
 function processFile(filePath) {
   const content = fs.readFileSync(filePath, 'utf-8')

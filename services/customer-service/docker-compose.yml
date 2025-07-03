@@ -43,6 +43,7 @@ services:
 
 #  nginx:
 #    image: nginx:latest
+#    container_name: customer-nginx
 #    ports:
 #      - "8083:80"
 #    volumes:
@@ -54,7 +55,7 @@ services:
 
   prometheus:
     image: prom/prometheus
-    container_name: prometheus
+    container_name: customer-prometheus
     volumes:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yml
     ports:
@@ -62,7 +63,7 @@ services:
 
   grafana:
     image: grafana/grafana
-    container_name: grafana
+    container_name: customer-grafana
     ports:
       - "3003:3003"
     environment:

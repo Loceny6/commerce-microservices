@@ -1,7 +1,7 @@
-import {Product} from "@/domain/entities/product.entity.ts";
-import {IProductRepository} from "@/domain/repositories/product.repository.ts";
-import {prismaClient} from "./prisma-client.ts";
-import {CreateProductDTO, UpdateProductDTO} from "@/application/dtos/product.dtos.ts";
+import {Product} from "@/domain/entities/product.entity";
+import {IProductRepository} from "@/domain/repositories/product.repository";
+import {prismaClient} from "./prisma-client";
+import {CreateProductDTO, UpdateProductDTO} from "@/application/dtos/product.dtos";
 
 export class PrismaProductRepository implements IProductRepository {
     async save(data: CreateProductDTO): Promise<Product> {
