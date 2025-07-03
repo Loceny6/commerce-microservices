@@ -1,0 +1,75 @@
+services:
+  customer-service:
+    build: .
+    container_name: 'customer-service'
+    ports:
+      - "5003:5003"
+    depends_on:
+      - customer-db
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@customer-db:5432/${DB_NAME}?schema=public
+      API_TOKEN: ${API_TOKEN}
+    command: >
+      sh -c "
+        npm run prisma:deploy &&
+        npm run dev
+      "
+
+  customer-db:
+    image: postgres:15
+    restart: always
+    container_name: 'customer-db'
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - customer-data:/app
+
+  redis:
+    image: redis:7
+    container_name: customer-redis
+    ports:
+      - "6383:6383"
+    depends_on:
+      - customer-db
+
+#  nginx:
+#    image: nginx:latest
+#    ports:
+#      - "8083:80"
+#    volumes:
+#      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+#    depends_on:
+#      - server-1
+#      - server-2
+#      - server-3
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9093:9093"
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3003:3003"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - customer-grafana-data:/var/lib/grafana
+volumes:
+  customer-data:
+  customer-grafana-data:

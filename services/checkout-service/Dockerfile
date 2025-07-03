@@ -1,29 +1,35 @@
-FROM node:20-alpine AS builder
+
+FROM node:20-slim AS build
 
 WORKDIR /app
 
-COPY ./package*.json ./
+COPY package*.json ./
 RUN npm install
+
 COPY . .
-COPY ./prisma ./prisma
-COPY ./tsconfig.json ./
-COPY ./src/lib ./src/lib
-COPY ./docs/swagger ./docs/swagger
 
-RUN npm run generate
+RUN npm run prisma:generate
 
-FROM node:20-alpine
+FROM node:20-slim
 
 WORKDIR /app
 
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/src/lib ./src/lib
-COPY --from=builder /app/tsconfig.json  ./tsconfig.json
-COPY --from=builder /app/backend ./backend
-COPY --from=builder /app/docs/swagger ./docs/swagger
+COPY --from=build /app/src ./src
+COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./
+COPY --from=build /app/tsconfig.json  ./
+#COPY --from=build /app/docs/swagger ./docs/swagger
 
-EXPOSE 5000
+RUN apt-get update && \
+    apt-get install -y netcat-openbsd && \
+    apt-get install -y openssl && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 
-CMD ["npm", "run","server"]
+ENV NODE_ENV=production
+
+EXPOSE 5001
+
+ENV TSCONFIG_PATHS_TS_CONFIG=./tsconfig.json
+CMD ["npm", "run", "dev"]
+

@@ -1,7 +1,7 @@
-import {ICustomerRepository} from '@/domain/repositories/ICustomerRepository.ts';
-import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
-import {Customer} from "@/domain/entities/Customer.ts";
-import {CreateCustomerDto} from "@/application/dtos/create-customer-dto.ts";
+import {ICustomerRepository} from '@/domain/repositories/ICustomerRepository';
+import {prisma} from "@/infrastructure/prisma/prisma-client";
+import {Customer} from "@/domain/entities/Customer";
+import {CreateCustomerDto} from "@/application/dtos/create-customer-dto";
 
 
 export class PrismaCustomerRepository implements ICustomerRepository {

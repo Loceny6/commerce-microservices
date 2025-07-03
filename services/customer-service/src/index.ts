@@ -1,5 +1,5 @@
 import app from "@/app";
-import {connectRedis} from "@/infrastructure/redis/redis-client.ts";
+import {connectRedis} from "@/infrastructure/redis/redis-client";
 async function bootstrap() {
     try {
         const port = process.env.PORT ?? 5003;
