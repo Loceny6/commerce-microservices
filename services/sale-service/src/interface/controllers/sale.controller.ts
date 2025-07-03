@@ -15,7 +15,7 @@ export async function getAllSales(req: Request, res: Response) {
         const pagination = buildPagination(page, size, totalItems)
         return res.status(200).json(successResponse(sales, path, 'Ventes récupérée avec succès', pagination))
     } catch (err: any) {
-        return res.status(500).json(errorResponse(path, 'Erreur serveur lors de la récupération des ventes', 500))
+        return res.status(500).json(errorResponse(path, 'Erreur serveur lors de la récupération des ventes', 500, err.message))
     }
 }
 export async function createSale(req: Request, res: Response) {
@@ -31,6 +31,6 @@ export async function createSale(req: Request, res: Response) {
         return res.status(201).json(successResponse(sale, path, 'Vente créer avec succès'))
     } catch (err: any) {
         console.error('createSale error:', err)
-        return res.status(500).json(errorResponse(path, 'Erreur serveur pendant création de la vente', 500))
+        return res.status(500).json(errorResponse(path, 'Erreur serveur pendant création de la vente', 500, err.message))
     }
 }

@@ -1,0 +1,76 @@
+services:
+  sale-service:
+    build: .
+    container_name: 'sale-service'
+    ports:
+      - "5005:5005"
+    depends_on:
+      - sale-db
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@sale-db:5432/${DB_NAME}?schema=public
+      API_TOKEN: ${API_TOKEN}
+    command: >
+      sh -c "
+        npm run prisma:deploy &&
+        npm run dev
+      "
+
+  sale-db:
+    image: postgres:15
+    restart: always
+    container_name: 'sale-db'
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - sale-data:/app
+
+  redis:
+    image: redis:7
+    container_name: sale-redis
+    ports:
+      - "6385:6379"
+    depends_on:
+      - sale-db
+
+#  nginx:
+#    image: nginx:latest
+#    container_name: sale-nginx
+#    ports:
+#      - "8085:80"
+#    volumes:
+#      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+#    depends_on:
+#      - server-1
+#      - server-2
+#      - server-3
+
+  prometheus:
+    image: prom/prometheus
+    container_name: sale-prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9095:9090"
+
+  grafana:
+    image: grafana/grafana
+    container_name: sale-grafana
+    ports:
+      - "3005:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - sale-grafana-data:/var/lib/grafana
+volumes:
+  sale-data:
+  sale-grafana-data:

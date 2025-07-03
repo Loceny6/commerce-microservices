@@ -6,7 +6,9 @@
   "scripts": {
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name init",
-    "prisma:push": "prisma prisma db push",
+    "prisma:push": "prisma db push",
+    "prisma:deploy": "prisma migrate deploy",
+    "studio": "prisma studio",
     "dev": "ts-node-dev -r tsconfig-paths/register src/index.ts",
     "test": "dotenv -e .env.test -- jest",
     "studio:test": "dotenv -e .env.test -- prisma studio",
