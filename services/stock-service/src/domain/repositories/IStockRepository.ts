@@ -1,6 +1,6 @@
 import { Stock } from '../entities/Stock';
-import {GetStockDTO} from "@/application/dtos/get-stock.dto.ts";
-import {UpdateStockDTO} from "@/application/dtos/update-stock.dto.ts";
+import {GetStockDTO} from "@/application/dtos/get-stock.dto";
+import {UpdateStockDTO} from "@/application/dtos/update-stock.dto";
 
 export interface IStockRepository {
     create(stock: Omit<Stock, 'id' | 'createdAt' | 'updatedAt'>): Promise<Stock>;

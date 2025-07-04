@@ -1,4 +1,3 @@
-// interfaces/routes/sale.routes.ts
 import {Router} from 'express'
 import {createProduct, getAllProducts, updateProduct} from '@/interface/controllers/product.controller'
 

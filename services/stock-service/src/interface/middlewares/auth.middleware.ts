@@ -3,7 +3,7 @@ import dotenv from 'dotenv'
 dotenv.config()
 
 import {Request, Response, NextFunction} from 'express'
-import {errorResponse} from "../utils/api-response.utils.ts";
+import {errorResponse} from "../utils/api-response.utils";
 
 const VALID_TOKEN = process.env.API_TOKEN
 

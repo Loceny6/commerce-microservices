@@ -22,7 +22,7 @@ router.put('/stocks/:stockId', async (req, res) => {
 router.get('/stores/:storeId/stocks', async (req, res) => {
     await getStoreStocksController(req, res)
 });
-router.get('/stores/:storeId/product/:productId/stock', async (req, res) => {
+router.get('/stores/:storeId/products/:productId/stock', async (req, res) => {
     await getStoreProductStocksController(req, res)
 });
 

@@ -1,14 +1,18 @@
 import {Request, Response} from 'express';
-import {PrismaStockRepository} from '@/infrastructure/prisma/PrismaStockRepository.ts';
-import {CreateStockUseCase} from '@/application/usecases/create-stock.usecase.ts';
-import {UpdateStockUseCase} from '@/application/usecases/update-stock.usecase.ts';
-import {GetStocksByStoreUseCase} from '@/application/usecases/get-store-stock.usecase.ts';
+import {PrismaStockRepository} from '@/infrastructure/prisma/PrismaStockRepository';
+import {CreateStockUseCase} from '@/application/usecases/create-stock.usecase';
+import {UpdateStockUseCase} from '@/application/usecases/update-stock.usecase';
+import {GetStocksByStoreUseCase} from '@/application/usecases/get-store-stock.usecase';
 import {errorResponse, successResponse} from '../utils/api-response.utils';
-import {buildPagination, getPagination} from "@/interface/utils/pagination.ts";
-import {GetStoreProductStockUsecase} from "@/application/usecases/get-store-product-stock.usecase.ts";
+import {buildPagination, getPagination} from "@/interface/utils/pagination";
+import {GetStoreProductStockUsecase} from "@/application/usecases/get-store-product-stock.usecase";
+import {StoreApiClient} from "@/infrastructure/http/StoreApiClient";
+import {ProductApiClient} from "@/infrastructure/http/ProductApiClient";
 
 const repo = new PrismaStockRepository();
-const createStock = new CreateStockUseCase(repo);
+const storeClient = new StoreApiClient();
+const productClient = new ProductApiClient();
+const createStock = new CreateStockUseCase(repo, storeClient, productClient);
 const updateStockQty = new UpdateStockUseCase(repo);
 const getStocksByStore = new GetStocksByStoreUseCase(repo);
 const getStoreProductStock = new GetStoreProductStockUsecase(repo);

@@ -1,5 +1,5 @@
-import {IStockRepository} from "@/domain/repositories/IStockRepository.ts";
-import {GetStockDTO} from "@/application/dtos/get-stock.dto.ts";
+import {IStockRepository} from "@/domain/repositories/IStockRepository";
+import {GetStockDTO} from "@/application/dtos/get-stock.dto";
 
 export class GetStocksByStoreUseCase {
     constructor(private readonly repo: IStockRepository) {

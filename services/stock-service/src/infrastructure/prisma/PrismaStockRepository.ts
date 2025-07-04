@@ -1,8 +1,8 @@
-import {IStockRepository} from '@/domain/repositories/IStockRepository.ts';
-import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
-import {Stock} from "@/domain/entities/Stock.ts";
-import {GetStockDTO} from "@/application/dtos/get-stock.dto.ts";
-import {UpdateStockDTO} from "@/application/dtos/update-stock.dto.ts";
+import {IStockRepository} from '@/domain/repositories/IStockRepository';
+import {prisma} from "@/infrastructure/prisma/prisma-client";
+import {Stock} from "@/domain/entities/Stock";
+import {GetStockDTO} from "@/application/dtos/get-stock.dto";
+import {UpdateStockDTO} from "@/application/dtos/update-stock.dto";
 
 
 export class PrismaStockRepository implements IStockRepository {

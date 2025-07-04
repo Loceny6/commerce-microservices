@@ -1,7 +1,7 @@
-import {GetStocksByStoreUseCase} from '@/application/usecases/get-store-stock.usecase.ts';
+import {GetStocksByStoreUseCase} from '@/application/usecases/get-store-stock.usecase';
 import { IStockRepository } from '@/domain/repositories/IStockRepository';
 import { Stock } from '@/domain/entities/Stock';
-import {GetStockDTO} from "@/application/dtos/get-stock.dto.ts";
+import {GetStockDTO} from "@/application/dtos/get-stock.dto";
 
 describe('GetStocksByStoreUseCase', () => {
     const stocks = [new Stock(1, 2, 5, 15, new Date(), new Date())];

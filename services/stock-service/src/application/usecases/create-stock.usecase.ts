@@ -1,10 +1,17 @@
-import { IStockRepository } from '@/domain/repositories/IStockRepository.ts';
-import { Stock } from '@/domain/entities/Stock.ts';
-import {CreateStockDTO} from "@/application/dtos/create-stock.dto.ts";
+import {IStockRepository} from '@/domain/repositories/IStockRepository';
+import {Stock} from '@/domain/entities/Stock';
+import {CreateStockDTO} from "@/application/dtos/create-stock.dto";
 
 export class CreateStockUseCase {
-    constructor(private readonly repo: IStockRepository) {}
+    constructor(private readonly stockRepo: IStockRepository, private readonly storeRepo: IStoreRepository, private readonly productRepo: IProductRepository) {
+    }
     async execute(input: CreateStockDTO): Promise<Stock> {
-        return this.repo.create(input);
+        if (!(await this.productRepo.exists(input.productId))) {
+            throw new Error(`Produit ${input.productId} introuvable`);
+        }
+        if (!(await this.storeRepo.exists(input.storeId))) {
+            throw new Error(`Magasin ${input.storeId} introuvable`);
+        }
+        return this.stockRepo.create(input);
     }
 }
