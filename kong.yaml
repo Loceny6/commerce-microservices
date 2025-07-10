@@ -1,0 +1,74 @@
+_format_version: "3.0"
+
+services:
+  - name: cart-service 
+    url: http://cart-service:5001 
+    routes:
+      - name: cart-route 
+        paths:
+          - /api/v1/cart 
+        strip_path: false 
+        methods:
+          - GET
+          - POST
+          - DELETE
+
+  - name: customer-service 
+    url: http://customer-service:5003 
+    routes:
+      - name: customer-route 
+        paths:
+          - /api/v1/customers
+        strip_path: false
+        methods:
+          - POST
+
+  - name: product-service 
+    url: http://product-service:5004 
+    routes:
+      - name: product-route 
+        paths:
+          - /api/v1/products 
+        strip_path: false 
+        methods:
+          - GET
+          - POST
+          - PUT
+
+  - name: sale-service 
+    url: http://sale-service:5005 
+    routes:
+      - name: sale-route 
+        paths:
+          - /api/v1/sales 
+        strip_path: false 
+        methods:
+          - GET
+          - POST
+
+  - name: stock-service 
+    url: http://stock-service:5006 
+    routes:
+      - name: stock-route 
+        paths:
+          - /api/v1/stocks 
+        strip_path: false 
+        methods:
+          - PUT
+          - POST
+      - name: stock-store-route 
+        paths:
+          - /api/v1/stores 
+        strip_path: false 
+        methods:
+          - GET
+plugins:
+  - name: key-auth 
+    config:
+      key_names:
+        - X-API-Key
+
+consumers:
+  - username: log430-consumer 
+    keyauth_credentials:
+      - key: log430_secret_key_123 

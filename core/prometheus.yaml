@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'node-backend'
+    static_configs:
+      - targets: ['server-1:5000', 'server-2:5000', 'server-3:5000']
+
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['host.docker.internal:9100']

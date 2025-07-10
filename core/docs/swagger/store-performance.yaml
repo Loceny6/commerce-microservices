@@ -1,0 +1,74 @@
+openapi: 3.0.0
+info:
+  title: API Multi-Magasins
+  version: 1.0.0
+  description: Performances globales des magasins
+
+paths:
+  /api/v1/stores/performance:
+    get:
+      summary: Visualiser les performances globales des magasins
+      description: Retourne une liste paginée avec les KPIs de chaque magasin (ventes, revenus, stock).
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+          description: Numéro de la page
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          description: Nombre d’éléments par page
+      responses:
+        '200':
+          description: Performances récupérées
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorePerformanceResponse'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    StorePerformanceResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorePerformance'
+        pagination:
+          $ref: './components.yaml#/components/schemas/Pagination'
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+
+    StorePerformance:
+      type: object
+      properties:
+        storeId:
+          type: integer
+        storeName:
+          type: string
+        totalSales:
+          type: integer
+        totalRevenue:
+          type: number
+        totalStock:
+          type: integer

@@ -1,3 +1,3 @@
-interface IStoreRepository {
+export interface IStoreRepository {
     exists(storeId: number): Promise<boolean>
 }

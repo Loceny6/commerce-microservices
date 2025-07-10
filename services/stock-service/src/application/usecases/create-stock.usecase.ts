@@ -1,6 +1,8 @@
 import {IStockRepository} from '@/domain/repositories/IStockRepository';
 import {Stock} from '@/domain/entities/Stock';
 import {CreateStockDTO} from "@/application/dtos/create-stock.dto";
+import {IStoreRepository} from "@/domain/repositories/IStoreRepository.ts";
+import {IProductRepository} from "@/domain/repositories/IProductRepository.ts";
 
 export class CreateStockUseCase {
     constructor(private readonly stockRepo: IStockRepository, private readonly storeRepo: IStoreRepository, private readonly productRepo: IProductRepository) {

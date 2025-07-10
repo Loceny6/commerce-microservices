@@ -2,7 +2,7 @@ import {createClient} from 'redis';
 import * as process from "node:process";
 
 const redisClient = createClient(
-    {url: process.env.NODE_ENV === 'production' ? 'redis://redis:6379' : 'redis://localhost:6379'});
+    {url: process.env.NODE_ENV === 'production' ? 'redis://redis:6379' : 'redis://localhost:6386'});
 
 redisClient.on('error', (err) => {
     console.error('Redis error:', err);

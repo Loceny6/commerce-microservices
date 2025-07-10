@@ -14,6 +14,9 @@ services:
         npm run prisma:deploy &&
         npm run dev
       "
+    networks:
+      - stock-net
+      - log430-net
 
   stock-db:
     image: postgres:15
@@ -32,6 +35,9 @@ services:
       retries: 5
     volumes:
       - stock-data:/app
+    networks:
+      - stock-net
+
 
   redis:
     image: redis:7
@@ -40,7 +46,8 @@ services:
       - "6386:6379"
     depends_on:
       - stock-db
-
+    networks:
+      - stock-net
 #  nginx:
 #    image: nginx:latest
 #    container_name: stock-nginx
@@ -52,6 +59,8 @@ services:
 #      - server-1
 #      - server-2
 #      - server-3
+#    networks:
+#      - stock-net
 
   prometheus:
     image: prom/prometheus
@@ -60,6 +69,8 @@ services:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yml
     ports:
       - "9096:9090"
+    networks:
+      - stock-net
 
   grafana:
     image: grafana/grafana
@@ -71,6 +82,14 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
       - stock-grafana-data:/var/lib/grafana
+    networks:
+      - stock-net
+
 volumes:
   stock-data:
   stock-grafana-data:
+
+networks:
+  stock-net:
+  log430-net:
+    external: true

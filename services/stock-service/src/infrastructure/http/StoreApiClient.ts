@@ -1,6 +1,7 @@
 import axios from "axios";
+import {IStoreRepository} from "@/domain/repositories/IStoreRepository.ts";
 
-export class StoreApiClient implements IStoreRepository{
+export class StoreApiClient implements IStoreRepository {
     constructor(private readonly baseUrl: string = process.env.STORE_SERVICE_URL!) {}
     async exists(storeId: number): Promise<boolean> {
         try {

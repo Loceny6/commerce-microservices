@@ -4,7 +4,7 @@ async function bootstrap() {
     try {
         const port = process.env.PORT ?? 5006;
         await connectRedis();
-        app.listen(port, () => {
+        app.listen(5006,'0.0.0.0',  () => {
             console.log(`Stock Service running on port ${port}`)
         });
     }catch(err) {

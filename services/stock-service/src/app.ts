@@ -3,7 +3,7 @@ import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "@/infrastructure/swagger/swagger.config";
 import stockRoutes from "@/interface/routes/stock.routes";
-import authenticateToken from "@/interface/middlewares/auth.middleware";
+import storeRoutes from "@/interface/routes/store.routes";
 import { loggerMiddleware } from "@/shared/logger";
 import {
     metricsHandler,
@@ -25,13 +25,10 @@ app.use(cors({
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
 }));
 
-app.use("/api/v1", (req, res, next) => {
-    authenticateToken(req, res, next);
-});
-
 // Swagger
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 //les autres routes
-app.use("/api/v1", stockRoutes);
+app.use("/api/v1/stocks", stockRoutes);
+app.use("/api/v1/stores", storeRoutes);
 
 export default app;
