@@ -9,7 +9,5 @@ export  function corsMiddleware(req: Request, res: Response, next: NextFunction)
             message: 'Accès interdit : cette origine est bloquée par la politique CORS.',
         })
     }
-
-    // Pas d'en-tête Origin → requête serveur à serveur ou outil local (curl/Postman)
     next()
 }

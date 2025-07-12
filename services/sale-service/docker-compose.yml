@@ -14,6 +14,9 @@ services:
         npm run prisma:deploy &&
         npm run dev
       "
+    networks:
+      - sale-net
+      - log430-net
 
   sale-db:
     image: postgres:15
@@ -32,6 +35,8 @@ services:
       retries: 5
     volumes:
       - sale-data:/app
+    networks:
+      - sale-net
 
   redis:
     image: redis:7
@@ -40,6 +45,8 @@ services:
       - "6385:6379"
     depends_on:
       - sale-db
+    networks:
+      - sale-net
 
 #  nginx:
 #    image: nginx:latest
@@ -52,6 +59,8 @@ services:
 #      - server-1
 #      - server-2
 #      - server-3
+#      networks:
+#        - sale-net
 
   prometheus:
     image: prom/prometheus
@@ -60,6 +69,8 @@ services:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yml
     ports:
       - "9095:9090"
+    networks:
+      - sale-net
 
   grafana:
     image: grafana/grafana
@@ -71,6 +82,14 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
       - sale-grafana-data:/var/lib/grafana
+    networks:
+      - sale-net
+
 volumes:
   sale-data:
   sale-grafana-data:
+
+networks:
+  sale-net:
+  log430-net:
+    external: true

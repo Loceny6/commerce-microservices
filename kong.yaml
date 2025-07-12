@@ -13,6 +13,16 @@ services:
           - POST
           - DELETE
 
+  - name: checkout-service
+    url: http://checkout-service:5002
+    routes:
+      - name: checkout-route
+        paths:
+          - /api/v1/checkout
+        strip_path: false
+        methods:
+          - POST
+
   - name: customer-service 
     url: http://customer-service:5003 
     routes:
@@ -66,7 +76,7 @@ plugins:
   - name: key-auth 
     config:
       key_names:
-        - X-API-Key
+        - apikey
 
 consumers:
   - username: log430-consumer 

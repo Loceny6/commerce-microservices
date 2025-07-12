@@ -1,5 +1,5 @@
-import {PrismaClient} from '@prisma/client'
 import {logger} from '@/shared/logger'
+import {PrismaClient} from "@prisma/client";
 const prismaExtended = new PrismaClient().$extends({
     query: {
         $allModels: {

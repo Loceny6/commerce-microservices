@@ -3,7 +3,6 @@ import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "@/infrastructure/swagger/swagger.config.ts";
 import checkoutRoutes from "@/interface/routes/checkout.routes.ts";
-import authenticateToken from "@/interface/middlewares/auth.middleware.ts";
 import { loggerMiddleware } from "@/shared/logger";
 import {
     metricsHandler,
@@ -23,11 +22,8 @@ app.use(metricsMiddleware);
 app.get("/metrics", metricsHandler);
 
 app.use(corsMiddleware);
-app.use("/api/v1", (req, res, next) => {
-    authenticateToken(req, res, next);
-});
-app.use(bodyParser.json());
-app.use('/api/v1', checkoutRoutes);
+
+app.use('/api/v1/checkout', checkoutRoutes);
 // Swagger
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 

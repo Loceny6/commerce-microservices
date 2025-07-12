@@ -14,7 +14,10 @@ services:
         npm run prisma:deploy &&
         npm run dev
       "
-
+    networks:
+      - cart-net
+      - log430-net
+        
   cart-db:
     image: postgres:15
     restart: always
@@ -32,28 +35,61 @@ services:
       retries: 5
     volumes:
       - cart-data:/app
-
+    networks:
+      - cart-net
 
   redis:
     image: redis:7
-    container_name: redis
+    container_name: cart-redis
     ports:
-      - "6379:6379"
+      - "6381:6379"
     depends_on:
       - cart-db
+    networks:
+      - cart-net
 
+  #  nginx:
+  #    image: nginx:latest
+  #    container_name: cart-nginx
+  #    ports:
+  #      - "8081:80"
+  #    volumes:
+  #      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #    depends_on:
+  #      - server-1
+  #      - server-2
+  #      - server-3
+  #  networks:
+  #    - cart-net
 
+  prometheus:
+    image: prom/prometheus
+    container_name: cart-prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9091:9090"
+    networks:
+      - cart-net
 
-  # (optionnel)
-  pgadmin:
-    image: dpage/pgadmin4
+  grafana:
+    image: grafana/grafana
+    container_name: cart-grafana
+    ports:
+      - "3001:3000"
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@example.com
-      PGADMIN_DEFAULT_PASSWORD: admin
-    ports:
-      - "5050:80"
-    depends_on:
-      - cart-db
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - cart-grafana-data:/var/lib/grafana
+    networks:
+      - cart-net
 
 volumes:
   cart-data:
+  cart-grafana-data:
+
+networks:
+  cart-net:
+  log430-net:
+    external: true

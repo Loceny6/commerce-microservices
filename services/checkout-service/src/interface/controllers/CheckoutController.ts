@@ -13,7 +13,7 @@ const checkoutUC = new CheckoutUseCase(
 );
 
 export const checkoutController = async (req: Request, res: Response) => {
-    const customerId = parseInt(req.params.customerId, 10);
+    const {customerId} = req.body
     if (isNaN(customerId)) {
         return res.status(400).json(errorResponse(req.originalUrl, 'ID client invalide', 400));
     }
@@ -21,6 +21,6 @@ export const checkoutController = async (req: Request, res: Response) => {
         const sale = await checkoutUC.execute(customerId);
         return res.status(201).json(successResponse(sale, req.originalUrl, 'vente finalisé avec succès'));
     } catch (err: any) {
-        return res.status(400).json(errorResponse(req.originalUrl, err.message, 400));
+        return res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur pendant le checkout', 500, err.message));
     }
 };

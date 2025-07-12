@@ -9,7 +9,6 @@ export class PrismaCartRepository implements ICartRepository {
         await prisma.cartItem.deleteMany({
             where: { Cart: { customerId } }
         })
-
     }
     async addItem(
         input: AddCartDTO
@@ -26,7 +25,7 @@ export class PrismaCartRepository implements ICartRepository {
                 include: {items: true},
             });
         }
-        const existing = cartRecord.items.find(i  => i.productId === input.productId);
+        const existing = cartRecord.items.find((i:CartItem)  => i.productId === input.productId);
         if (existing) {
             await prisma.cartItem.update({
                 where: {id: existing.id},
@@ -38,6 +37,7 @@ export class PrismaCartRepository implements ICartRepository {
                     cartId: cartRecord.id,
                     quantity: input.quantity,
                     productId: input.productId,
+                    unitPrice: input.unitPrice,
                 },
             });
         }
@@ -45,7 +45,7 @@ export class PrismaCartRepository implements ICartRepository {
             where: {id: cartRecord.id},
             include: {items: true},
         });
-        const items = updated?.items.map(i => new CartItem(i.id, i.cartId, i.productId, i.quantity));
+        const items = updated?.items.map(i => new CartItem(i.id, i.cartId, i.productId, i.quantity, i.unitPrice));
         return new Cart(updated!.id, updated!.customerId, items!, updated!.createdAt,  updated!.updatedAt);
     }
 
@@ -58,7 +58,7 @@ export class PrismaCartRepository implements ICartRepository {
             return new Cart(null, customerId, [], new Date(), new Date());
         }
         const items: CartItem[] = cartRecord.items.map(
-            (i: CartItem) => new CartItem(i.id, i.cartId, i.productId, i.quantity)
+            (i: CartItem) => new CartItem(i.id, i.cartId, i.productId, i.quantity, i.unitPrice)
         );
         return new Cart(cartRecord.id, cartRecord.customerId, items, cartRecord.createdAt, cartRecord.updatedAt);
     }

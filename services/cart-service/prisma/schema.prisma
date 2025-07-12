@@ -21,5 +21,6 @@ model CartItem {
   cartId    Int
   productId Int
   quantity  Int
+  unitPrice Int
   Cart      Cart @relation(fields: [cartId], references: [id])
 }

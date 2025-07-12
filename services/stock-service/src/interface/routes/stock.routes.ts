@@ -13,7 +13,7 @@ router.post('/', async (req, res) => {
 });
 
 // Mettre à jour un stock existant
-router.put('/:stockId', async (req, res) => {
+router.put('/', async (req, res) => {
     await updateStockController(req, res)
 });
 

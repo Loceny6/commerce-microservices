@@ -14,7 +14,9 @@ services:
         npm run prisma:deploy &&
         npm run dev
       "
-
+    networks:
+      - customer-net
+      - log430-net
   customer-db:
     image: postgres:15
     restart: always
@@ -32,7 +34,9 @@ services:
       retries: 5
     volumes:
       - customer-data:/app
-
+    networks:
+      - customer-net
+        
   redis:
     image: redis:7
     container_name: customer-redis
@@ -40,7 +44,9 @@ services:
       - "6383:6383"
     depends_on:
       - customer-db
-
+    networks:
+      - customer-net
+        
 #  nginx:
 #    image: nginx:latest
 #    container_name: customer-nginx
@@ -52,6 +58,8 @@ services:
 #      - server-1
 #      - server-2
 #      - server-3
+#  networks:
+#    - customer-net
 
   prometheus:
     image: prom/prometheus
@@ -60,7 +68,9 @@ services:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yml
     ports:
       - "9093:9093"
-
+    networks:
+      - customer-net
+        
   grafana:
     image: grafana/grafana
     container_name: customer-grafana
@@ -71,6 +81,14 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
       - customer-grafana-data:/var/lib/grafana
+    networks:
+      - customer-net        
+
 volumes:
   customer-data:
   customer-grafana-data:
+
+networks:
+  customer-net:
+  log430-net:
+    external: true

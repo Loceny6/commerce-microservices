@@ -34,9 +34,6 @@ export const createStockController = async (req: Request, res: Response) => {
 
 export const updateStockController = async (req: Request, res: Response) => {
     const path = req.originalUrl
-    const stockId = parseInt(req.params.storeId, 10);
-
-    if (isNaN(stockId)) return res.status(400).json(errorResponse(req.originalUrl, 'ID stock invalide.', 400));
     try {
         const {storeId, productId, quantity} = req.body;
         if (!quantity || quantity <= 0) {
