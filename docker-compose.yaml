@@ -64,10 +64,41 @@
         - "8001:8001"  # Admin API HTTP
         - "8002:8002"  # Kong Manager HTTP
 
+    kong-prometheus:
+      image: prom/prometheus
+      container_name: kong-prometheus
+      volumes:
+        - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+      ports:
+        - "9090:9090"
+      networks:
+        - kong-net
+
+    kong-grafana:
+      image: grafana/grafana
+      container_name: kong-grafana
+      ports:
+        - "3000:3000"
+      networks:
+        - kong-net
+      volumes:
+        - kong_grafana_data:/var/lib/grafana
+
+    logstash:
+      image: docker.elastic.co/logstash/logstash:8.13.0
+      container_name: logstash
+      ports:
+        - "5044:5044"
+      volumes:
+        - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+      networks:
+        - kong-net
+
   networks:
     kong-net:
     log430-net:
       external: true
 
   volumes:
-    kong_db_data: {}  # Named volume to persist Postgres data across container restarts
+    kong_db_data:
+    kong_grafana_data:

@@ -1,8 +1,8 @@
 _format_version: "3.0"
 
 services:
-  - name: cart-service 
-    url: http://cart-service:5001 
+  - name: cart-service
+    host: cart-upstream
     routes:
       - name: cart-route 
         paths:
@@ -72,11 +72,35 @@ services:
         strip_path: false 
         methods:
           - GET
+
+upstreams:
+  - name: cart-upstream
+    algorithm: round-robin
+    targets:
+      - target: cart-service-0:5000
+      - target: cart-service-1:5001
+
 plugins:
   - name: key-auth 
     config:
       key_names:
         - apikey
+
+  - name: http-log
+    config:
+      http_endpoint: http://logstash:5044
+      method: POST
+  - name: prometheus
+
+  - name: cors
+    config:
+      origins: "http://localhost:3000"
+      methods: "GET, POST, PUT, DELETE, OPTIONS"
+      headers: "Authorization, Content-Type"
+      exposed_headers: "Authorization"
+      credentials: true
+      max_age: 3600
+
 
 consumers:
   - username: log430-consumer 

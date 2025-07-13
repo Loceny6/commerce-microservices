@@ -28,7 +28,7 @@ RUN apt-get update && \
 
 ENV NODE_ENV=production
 
-EXPOSE 5002
+EXPOSE 5001
 
 ENV TSCONFIG_PATHS_TS_CONFIG=./tsconfig.json
 CMD ["npm", "run", "dev"]

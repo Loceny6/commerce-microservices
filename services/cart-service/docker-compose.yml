@@ -1,14 +1,34 @@
 services:
-  cart-service:
+  cart-service-0:
     build: .
-    container_name: 'cart-service'
+    container_name: 'cart-service-0'
+    ports:
+      - "5000:5000"
+    depends_on:
+      - cart-db
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@cart-db:5432/${DB_NAME}?schema=public
+      PORT: 5000
+
+    command: >
+      sh -c "
+        npm run prisma:deploy &&
+        npm run dev
+      "
+    networks:
+      - cart-net
+      - log430-net
+
+  cart-service-1:
+    build: .
+    container_name: 'cart-service-1'
     ports:
       - "5001:5001"
     depends_on:
       - cart-db
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@cart-db:5432/${DB_NAME}?schema=public
-      API_TOKEN: ${API_TOKEN}
+      PORT: 5001
     command: >
       sh -c "
         npm run prisma:deploy &&
