@@ -3,9 +3,9 @@ export const swaggerOptions: swaggerJsdoc.Options = {
     definition: {
         openapi: '3.0.0',
         info: {
-            title: 'API Multi-Magasins',
+            title: 'Core Service API',
+            description: 'API pour la gestion des utilisateurs et des magasins.',
             version: '1.0.0',
-            description: 'Documentation Swagger de l’API REST pour la gestion multi-magasins.',
         },
         components: {
             securitySchemes: {
@@ -19,12 +19,12 @@ export const swaggerOptions: swaggerJsdoc.Options = {
         security: [{ bearerAuth: [] }],
         servers: [
             {
-                url: 'http://localhost:5000',
+                url: 'http://localhost:5009/api/v1',
                 description: 'Serveur local de développement',
             },
         ],
     },
-    apis: ['./docs/swagger/**/*.yaml'],
+    apis: ['./docs/swagger/**/*.yml'],
 }
 
 export const swaggerSpec = swaggerJsdoc(swaggerOptions)

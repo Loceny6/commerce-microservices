@@ -29,6 +29,6 @@ app.use(cors({
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 //les autres routes
 app.use("/api/v1/stocks", stockRoutes);
-app.use("/api/v1/stores", storeRoutes);
+app.use("/api/v1/stocks/stores", storeRoutes);
 
 export default app;

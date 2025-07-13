@@ -1,0 +1,290 @@
+openapi: 3.0.0
+info:
+  title: Core Service API
+  description: API pour la gestion des utilisateurs et des magasins (headOffices et stores)
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5009/api/v1
+
+paths:
+  /users:
+    post:
+      summary: Créer un utilisateur
+      tags: [User]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '200':
+          description: Utilisateur créé avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Erreur de validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/{id}:
+    get:
+      summary: Récupérer un utilisateur par ID
+      tags: [User]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Utilisateur trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: ID invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /stores/headOffices:
+    post:
+      summary: Créer un siège social (headOffice)
+      tags: [Store]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeadOfficeInput'
+      responses:
+        '200':
+          description: Siège créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeadOfficeResponse'
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /stores:
+    post:
+      summary: Créer un magasin
+      tags: [Store]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreInput'
+      responses:
+        '200':
+          description: Magasin créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreResponse'
+        '400':
+          description: Erreur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /stores/{id}:
+    get:
+      summary: Obtenir un magasin par ID
+      tags: [Store]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Magasin récupéré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreResponse'
+        '400':
+          description: Erreur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    UserInput:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - email
+        - password
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          type: string
+          enum: [MANAGER, EMPLOYEE]
+        storeId:
+          type: integer
+        headOfficeId:
+          type: integer
+
+    UserResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+            password:
+              type: string
+            role:
+              type: string
+            storeId:
+              type: integer
+            headOfficeId:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+        timestamp:
+          type: string
+        path:
+          type: string
+
+    HeadOfficeInput:
+      type: object
+      required: [name, adresse]
+      properties:
+        name:
+          type: string
+        adresse:
+          type: string
+
+    HeadOfficeResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            adresse:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+        timestamp:
+          type: string
+        path:
+          type: string
+
+    StoreInput:
+      type: object
+      required: [name, type, address, headOfficeId]
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        type:
+          type: string
+          enum: [REGULAR, LOGISTICS]
+        headOfficeId:
+          type: integer
+
+    StoreResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            type:
+              type: string
+            headOfficeId:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+        timestamp:
+          type: string
+        path:
+          type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string

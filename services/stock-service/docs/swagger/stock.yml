@@ -5,10 +5,10 @@ info:
   version: 1.0.0
 
 servers:
-  - url: http://localhost:5006/api/v1
+  - url: http://localhost:5006/api/v1/stocks
 
 paths:
-  /stocks:
+  /:
     post:
       summary: Créer un nouveau stock
       tags: [Stock]

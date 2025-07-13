@@ -9,7 +9,7 @@ export const swaggerOptions: swaggerJsdoc.Options = {
         },
         servers: [
             {
-                url: 'http://localhost:5002',
+                url: 'http://localhost:5002/api/v1',
                 description: 'Serveur local de développement',
             },
         ],

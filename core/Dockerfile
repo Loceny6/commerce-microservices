@@ -19,7 +19,7 @@ COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/tsconfig.json  ./
-#COPY --from=build /app/docs/swagger ./docs/swagger
+COPY --from=build /app/docs/swagger ./docs/swagger
 
 RUN apt-get update && \
     apt-get install -y netcat-openbsd && \
@@ -27,8 +27,6 @@ RUN apt-get update && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
-
-EXPOSE 5007
 
 ENV TSCONFIG_PATHS_TS_CONFIG=./tsconfig.json
 CMD ["npm", "run", "dev"]

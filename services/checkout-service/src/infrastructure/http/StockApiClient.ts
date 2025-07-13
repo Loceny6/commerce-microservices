@@ -13,7 +13,7 @@ export class StockApiClient implements IStockRepository {
     async getAvailable(storeId: number, productId: number): Promise<number> {
         try {
             const res = await axios.get(
-                `${this.baseUrl}/api/v1/stores/${storeId}/products/${productId}/stock`,
+                `${this.baseUrl}/api/v1/stocks/stores/${storeId}/products/${productId}/stock`,
                 {
                     headers: {
                         "apikey": `${KONG_API_KEY}`
