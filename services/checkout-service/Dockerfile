@@ -16,7 +16,7 @@ COPY --from=build /app/src ./src
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/tsconfig.json  ./
-#COPY --from=build /app/docs/swagger ./docs/swagger
+COPY --from=build /app/docs/swagger ./docs/swagger
 
 
 ENV NODE_ENV=production

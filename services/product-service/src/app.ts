@@ -25,7 +25,10 @@ app.use(cors({
 }));
 
 // Swagger
-app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {explorer: true}));
+app.get('/api/docs-json', (_req, res) => {
+    res.json(swaggerSpec);
+});
 //les autres routes
 app.use("/api/v1/products", productRoutes);
 

@@ -1,0 +1,175 @@
+paths:
+  /sales:
+    get:
+      summary: Récupérer toutes les ventes
+      tags: [Sales]
+      responses:
+        '200':
+          description: Liste des ventes récupérées avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleListResponse'
+
+    post:
+      summary: Créer une nouvelle vente
+      tags: [Sales]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleInput'
+      responses:
+        '200':
+          description: Vente créée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleListResponse'
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    SaleItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        saleId:
+          type: integer
+        productId:
+          type: integer
+        quantity:
+          type: integer
+        price:
+          type: number
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        saleId:
+          type: integer
+        amount:
+          type: number
+        method:
+          type: string
+
+    Sale:
+      type: object
+      properties:
+        id:
+          type: integer
+        userType:
+          type: string
+        userId:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        total:
+          type: number
+        storeId:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleItem'
+        payment:
+          $ref: '#/components/schemas/Payment'
+        saleReturn:
+          nullable: true
+
+    SaleInput:
+      type: object
+      required:
+        - userId
+        - userType
+        - storeId
+        - items
+        - payment
+      properties:
+        userId:
+          type: integer
+        userType:
+          type: string
+        storeId:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, quantity, price]
+            properties:
+              productId:
+                type: integer
+              quantity:
+                type: integer
+              unitPrice:
+                type: number
+        payment:
+          type: object
+          required: [amount, method]
+          properties:
+            amount:
+              type: number
+            method:
+              type: string
+
+    SaleListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sale'
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+        pagination:
+          type: object
+          properties:
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            itemsByPage:
+              type: integer
+            currentPage:
+              type: integer
+            nextPage:
+              type: integer
+              nullable: true
+            previousPage:
+              type: integer
+              nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string

@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "Cart Service API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Add Item to Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": 1,\n  \"productId\": 101,\n  \"quantity\": 2,\n  \"unitPrice\": 1000\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5004/api/v1/cart/items",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5004",
+          "path": [
+            "api",
+            "v1",
+            "cart",
+            "items"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Cart by Customer ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5004/api/v1/cart/customer/1/items",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5004",
+          "path": [
+            "api",
+            "v1",
+            "cart",
+            "customer",
+            "1",
+            "items"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Clear Cart by Customer ID",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5004/api/v1/cart/customer/1/clear",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5004",
+          "path": [
+            "api",
+            "v1",
+            "cart",
+            "customer",
+            "1",
+            "clear"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Sale Service API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Sales",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5005/api/v1/sales",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5005",
+          "path": [
+            "api",
+            "v1",
+            "sales"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Sale",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 1,\n  \"userType\": \"customer\",\n  \"storeId\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1,\n      \"price\": 1000\n    }\n  ],\n  \"payment\": {\n    \"amount\": 1000,\n    \"method\": \"CARD\"\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5005/api/v1/sales",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5005",
+          "path": [
+            "api",
+            "v1",
+            "sales"
+          ]
+        }
+      }
+    }
+  ]
+}

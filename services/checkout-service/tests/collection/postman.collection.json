@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "Checkout Service API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Checkout Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": 1\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5002/api/v1/checkout",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5002",
+          "path": [
+            "api",
+            "v1",
+            "checkout"
+          ]
+        }
+      }
+    }
+  ]
+}

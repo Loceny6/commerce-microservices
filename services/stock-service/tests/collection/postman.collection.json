@@ -1,0 +1,110 @@
+{
+  "info": {
+    "name": "Stock Service API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Stocks of Store 1",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:5006/api/v1/stores/1/stocks",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5006",
+          "path": [
+            "api",
+            "v1",
+            "stores",
+            "1",
+            "stocks"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Stock of Product 1 in Store 1",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:5006/api/v1/stores/1/products/1/stock",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5006",
+          "path": [
+            "api",
+            "v1",
+            "stores",
+            "1",
+            "products",
+            "1",
+            "stock"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create New Stock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"storeId\": 1,\n  \"quantity\": 10\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5006/api/v1/stocks",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5006",
+          "path": [
+            "api",
+            "v1",
+            "stocks"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Existing Stock",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"storeId\": 1,\n  \"quantity\": 25\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5006/api/v1/stocks",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5006",
+          "path": [
+            "api",
+            "v1",
+            "stocks"
+          ]
+        }
+      }
+    }
+  ]
+}

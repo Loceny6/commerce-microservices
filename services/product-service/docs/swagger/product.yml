@@ -1,0 +1,149 @@
+openapi: 3.0.0
+info:
+  title: Product Service API
+  description: API pour la gestion des produits
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5004/api/v1
+
+paths:
+  /products:
+    get:
+      summary: Récupérer tous les produits
+      tags: [Products]
+      responses:
+        '200':
+          description: Liste des produits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListResponse'
+
+    post:
+      summary: Créer un nouveau produit
+      tags: [Products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: Produit créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+
+  /products/{id}:
+    put:
+      summary: Mettre à jour un produit
+      tags: [Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '200':
+          description: Produit mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+          format: float
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProductInput:
+      type: object
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+          format: float
+
+    ProductResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Product'
+
+    ProductListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+        pagination:
+          type: object
+          properties:
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            itemsByPage:
+              type: integer
+            currentPage:
+              type: integer
+            nextPage:
+              type: integer
+              nullable: true
+            previousPage:
+              type: integer
+              nullable: true

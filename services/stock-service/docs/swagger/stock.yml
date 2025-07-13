@@ -1,0 +1,216 @@
+openapi: 3.0.0
+info:
+  title: Stock & Store Service API
+  description: API pour la gestion des stocks et des magasins
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5006/api/v1
+
+paths:
+  /stocks:
+    post:
+      summary: Créer un nouveau stock
+      tags: [Stock]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockInput'
+      responses:
+        '201':
+          description: Stock créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockResponse'
+        '400':
+          description: Paramètres invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Mettre à jour un stock existant
+      tags: [Stock]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockInput'
+      responses:
+        '200':
+          description: Stock mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockResponse'
+        '400':
+          description: Paramètres invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /stores/{storeId}/stocks:
+    get:
+      summary: Récupérer les stocks d’un magasin
+      tags: [Stock]
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Stocks récupérés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreStockListResponse'
+        '400':
+          description: Paramètres invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /stores/{storeId}/products/{productId}/stock:
+    get:
+      summary: Récupérer le stock d’un produit spécifique d'un magasin
+      tags: [Stock]
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Stock du produit dans le magasin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockResponse'
+        '400':
+          description: Paramètres invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Stock:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        storeId:
+          type: integer
+        quantity:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    StockInput:
+      type: object
+      required:
+        - productId
+        - storeId
+        - quantity
+      properties:
+        productId:
+          type: integer
+        storeId:
+          type: integer
+        quantity:
+          type: integer
+
+    StockResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Stock'
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+
+    StoreStockListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            stocks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Stock'
+            totalItems:
+              type: integer
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+        pagination:
+          type: object
+          properties:
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            itemsByPage:
+              type: integer
+            currentPage:
+              type: integer
+            nextPage:
+              type: integer
+              nullable: true
+            previousPage:
+              type: integer
+              nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        success:
+          type: boolean
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string

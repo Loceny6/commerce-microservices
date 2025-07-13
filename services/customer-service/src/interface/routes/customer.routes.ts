@@ -5,7 +5,6 @@ import {
 
 const router = Router();
 
-
 router.post('/', async (req, res) => {
     await createCustomerController(req, res);
 });
