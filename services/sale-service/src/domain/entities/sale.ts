@@ -6,12 +6,12 @@ export class Sale {
     constructor(
         public readonly id: number,
         public readonly userType: string,
-        public readonly date: Date,
+        public readonly createdAt: Date,
         public readonly userId: number,
         public readonly total: number,
         public readonly storeId: number,
         public readonly items: SaleItem[],
-        public readonly payment: Payment | null,
-        public readonly saleReturn: SaleReturn | null
+        public readonly payment?: Payment | null,
+        public readonly saleReturn?: SaleReturn | null
     ) {}
 }

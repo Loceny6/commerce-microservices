@@ -6,9 +6,12 @@ services:
       - "5009:5009"
     depends_on:
       - core-db
+      - redis
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@core-db:5432/${DB_NAME}?schema=public
       API_TOKEN: ${API_TOKEN}
+      BASE_URL: ${BASE_URL}
+      KONG_API_KEY: ${KONG_API_KEY}
     command: >
       sh -c "
         npm run prisma:deploy &&

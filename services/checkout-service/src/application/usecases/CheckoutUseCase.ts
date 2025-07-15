@@ -13,7 +13,6 @@ export class CheckoutUseCase {
     ) {
     }
     async execute(customerId: number): Promise<Sale> {
-        // 1. Récupère les items du panier
         const items = await this.cartRepo.getItems(customerId);
         if (items.length === 0) throw new Error('Panier vide');
         let total = 0;

@@ -5,9 +5,49 @@ import {Payment} from '@/domain/entities/payment'
 import {SaleReturn} from '@/domain/entities/sale-return'
 import {ReturnedItem} from '@/domain/entities/returned-item'
 import {prismaClient} from "./prisma-client.ts";
-import {CreateSaleDTO} from "@/application/dtos/sale.dtos.ts";
+import {SaleDTO} from "@/application/dtos/sale.dtos";
 
 export class PrismaSaleRepository implements ISaleRepository {
+    async getBetweenDates(startDate: Date, endDate: Date): Promise<Sale[]> {
+        const sales = await prismaClient.sale.findMany({
+            where: {
+                createdAt: {
+                    gte: startDate,
+                    lte: endDate,
+                },
+            },
+            include: {
+                items: true,
+                payment: true,
+                saleReturn: {
+                    include: {
+                        items: true
+                    }
+                }
+            },
+        });
+
+        return sales.map((s) => new Sale(
+            s.id,
+            s.userType,
+            s.createdAt,
+            s.userId,
+            s.total,
+            s.storeId,
+            s.items.map(i => new SaleItem(i.id, i.saleId, i.productId, i.quantity, i.unitPrice)),
+            s.payment ? new Payment(s.payment.id, s.payment.saleId, s.payment.paidAmount, s.payment.method) : null,
+            s.saleReturn
+                ? new SaleReturn(
+                    s.saleReturn.id,
+                    s.saleReturn.saleId,
+                    s.saleReturn.returnedAt,
+                    s.saleReturn.items.map(
+                        ri => new ReturnedItem(ri.id, ri.saleItemId, ri.quantity, ri.saleReturnId)
+                    )
+                )
+                : null
+        ));
+    }
     getById(id: number): Promise<Sale | null> {
         throw new Error('Method not implemented.')
     }
@@ -49,13 +89,13 @@ export class PrismaSaleRepository implements ISaleRepository {
                 )
                 : null
 
-            return new Sale(s.id,s.userType, s.createdAt, s.userId, s.total, s.storeId, items, payment, saleReturn)
+            return new Sale(s.id, s.userType, s.createdAt, s.userId, s.total, s.storeId, items, payment, saleReturn)
         })
 
         return {sales, totalItems}
     }
 
-    async create(data: CreateSaleDTO) {
+    async create(data: SaleDTO) {
         const total = data.items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0)
         const created = await prismaClient.sale.create({
             data: {

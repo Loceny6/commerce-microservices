@@ -1,34 +1,23 @@
 @startuml
-actor User
+actor Client
 
-node "Client Web\n(Navigateur)" as client {
-  component "React UI"
+node "Kong Gateway" as Kong {
+  [key-auth plugin]
+  [jwt plugin]
 }
 
-node "NGINX (Load Balancer)" as nginx
-
-node "Serveur \nBackend  N" as backend {
-  component "API REST" as Serveur
-  component "Prisma"
+node "core serveur" {
+  component "Express API"
+  component "Prisma ORM"
+  database "Redis"
 }
 
+database "PostgreSQL DB" as Postgres
 
+Client -- Kong : Requête API HTTP  port 8000
+Kong -- "Express API" : API HTTP port 5009
 
-
-node "Redis (Cache)" as redis
-
-node "Base de données" {
-  database "Postgres"
-}
-
-User --> "React UI": HTTP
-"React UI" --> nginx: Appels API (HTTP)
-
-nginx --> Serveur: Load Balancing
-
-Serveur --> "Prisma"
-
-"Prisma" --> "Base de données": TCP 5432
-
-Serveur --> redis: Cache
+"Express API" -- "Redis" : caching
+"Express API" -- "Prisma ORM"
+"Prisma ORM" -- Postgres : TCP 5432
 @enduml

@@ -5,7 +5,7 @@ async function bootstrap() {
         const port = process.env.PORT ?? 5009;
         await connectRedis();
         app.listen(port, () => {
-            console.log(`Sale Service running on port ${port}`)
+            console.log(`Core app running on port ${port}`)
         });
     }catch(err) {
         console.error("Échec du démarrage :", err)

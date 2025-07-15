@@ -4,6 +4,7 @@ import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "@/infrastructure/swagger/swagger.config.ts";
 import storeRoutes from "@/interface/routes/store.routes.ts";
 import userRoutes from "@/interface/routes/user.routes.ts";
+import reportRoutes from "@/interface/routes/report.routes.ts";
 import authenticateToken from "@/interface/middlewares/auth.middleware.ts";
 import { loggerMiddleware } from "@/shared/logger";
 import {
@@ -35,5 +36,6 @@ app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 //les autres routes
 app.use("/api/v1/stores", storeRoutes);
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/report", reportRoutes);
 
 export default app;

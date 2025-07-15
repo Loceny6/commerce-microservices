@@ -4,6 +4,6 @@ export class SaleItem {
         public readonly saleId: number,
         public readonly productId: number,
         public readonly quantity: number,
-        public readonly price: number
+        public readonly unitPrice: number
     ) {}
 }

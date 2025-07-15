@@ -1,89 +1,26 @@
 @startuml
-package "log430-commerce"{
-  package "app" {
-    [page.tsx] as p1
-    [layout.tsx]
-    [globals.css]
-  package "store/[storeId]/stocks" {
-    [page.tsx] as p2
+package "Core Service" {
+  package "Application" {
+    [UseCases] --> [DTOs]
   }
 
-  package "dashboard" {
-    [page.tsx] as p3
-    [DashboardClient.tsx]
-  }
-package "actions" {
-  [updateProduct.ts]
-  [createReplenishmentRequest.ts]
-}
-}
-package "docs" {
-  package "adr"{
-    ['*.md]
-  }
-  package architecture_4plus1{
-    ['*.puml]
-  }
-  package swagger{
-    ['*.md]
-  }
-}
-package "lib" {
-  [prisma.ts]
-  [redis.ts]
-  [swagger.config.ts]
-}
-
-package "components" {
-  [ProductEditForm.tsx]
-}
-
-package "tests" {
-    package "__mocks__" {
-    [prisma.ts] as prismaTest
-    }
-    package "collections" {
-      [postman.collection.json]
-    }
-
-    package "api"{
-    }
-    
-    package "frontend"{
-    }
-    
-    package "performance"{
-      [load-test.js]
-    }
-  ['*.test.ts]
-}
-
-package "prisma" {
-    [schema.prisma]
-    [seed.ts]
-}
-
-package "backend/"{
-  package "controllers/"{
-    [/*.controller.ts]
-  }
-  package "middlewares/"{
-        [/*.middleware.ts]
-  }
-  package "routes/" {
-    [/*.route.ts]
-  }
-  package "services/" {
-     [`*.service.ts]
-  }
-  package "types/"
-  package "utils/"
-  [server.ts]
+  package "Domain" {
+    [Entities] --> [Repositories]
+    [UseCases] --> [Repositories]
   }
 
-  [Dockerfile]
-  [docker-compose.yaml]
-  [nginx.conf]
-  [prometheus.yaml]
+  package "Infrastructure" {
+    [PrismaAdapter] --> [Repositories]
+    [RedisAdapter]
+  }
+
+  package "Interface" {
+    [Controllers] --> [UseCases]
+    [Routes] --> [Controllers]
+    [Middlewares] --> [Routes]
+  }
+
+  [Interface] --> [Application]
+  [Interface] --> [Domain]
 }
 @enduml

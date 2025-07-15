@@ -9,6 +9,7 @@ import {
     metricsMiddleware,
 } from "@/interface/middlewares/metrics.middleware.ts";
 import dotenv from "dotenv";
+import authenticateToken from "@/interface/middlewares/auth.middleware.ts";
 
 dotenv.config();
 const app = express();
@@ -26,6 +27,9 @@ app.use(cors({
 
 // Swagger
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use("/api/v1", (req, res, next) => {
+    authenticateToken(req, res, next);
+});
 //les autres routes
 app.use("/api/v1/sales", saleRoutes);
 

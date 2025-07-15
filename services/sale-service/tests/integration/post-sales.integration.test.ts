@@ -4,7 +4,7 @@ import {execSync} from 'child_process'
 import request from 'supertest'
 import app from '@/app'
 import {prismaClient} from "@/infrastructure/prisma/prisma-client.ts";
-import {CreateSaleDTO} from "@/application/dtos/sale.dtos.ts";
+import {SaleDTO} from "@/application/dtos/sale.dtos.ts";
 
 jest.setTimeout(30000)
 
@@ -31,7 +31,7 @@ describe('Sales Service Integration', () => {
     })
 
     it('POST /sales creates a new sale', async () => {
-        const payload : CreateSaleDTO = {
+        const payload : SaleDTO = {
             userId: 2,
             userType: 'customer',
             storeId: 1,

@@ -2,7 +2,10 @@
 import { Request, Response, NextFunction } from "express";
 import redisClient from "@/infrastructure/redis/redis-client.ts";
 import {errorResponse} from "@/interface/utils/api-response.utils.ts";
-const cacheEnabled = process.env.CACHE_ENABLED === "true";
+import dotenv from "dotenv";
+
+dotenv
+const cacheEnabled = process.env.CACHE_ENABLED==="true";
 export function cache(keyGenerator: (req: Request) => string, expiration = 60) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!cacheEnabled || req.query.noCache === "true") {

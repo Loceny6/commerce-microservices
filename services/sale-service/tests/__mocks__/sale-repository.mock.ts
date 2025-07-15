@@ -22,6 +22,7 @@ export const MockProductRepository: jest.Mocked<ISaleRepository> = {
     create: jest.fn(),
     findAll: jest.fn(),
     delete: jest.fn(),
+    getBetweenDates: jest.fn(),
     getMany: jest.fn().mockResolvedValue({ sales: [fakeSale], totalItems: fakeTotal }),
     // countAll: jest.fn().mockResolvedValue(fakeTotal),
 }

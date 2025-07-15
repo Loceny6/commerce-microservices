@@ -18,6 +18,12 @@ services:
         methods:
           - POST
           - GET
+      - name: report-route
+        paths:
+          - /api/v1/report
+        strip_path: false
+        methods:
+          - GET
 
   - name: cart-service
     host: cart-upstream

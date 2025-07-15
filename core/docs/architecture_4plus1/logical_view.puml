@@ -1,6 +1,15 @@
 @startuml
 hide empty members
 Skinparam Style strictuml
+enum UserRole {
+  MANAGER
+  EMPLOYEE
+}
+enum StoreType {
+  REGULAR
+  LOGISTICS
+  ONLINE
+}
 
 class User {
   firstName: String
@@ -22,35 +31,8 @@ class Store {
   type: StoreType
 }
 
-class Stock {
-  quantity: Int
-}
-
-class Product {
-  name: String
-  description: String
-  category: String
-  price: Float
-  createdAt: DateTime
-  updatedAt: DateTime
-}
-
-class ReplenishmentRequest {
-  quantity: Int
-  status: ReplenishmentStatus
-  createdAt: DateTime
-}
-
-' Relations
-User "1..*"--"0..1" Store : travaille dans >
-User "1..*"--"1" HeadOffice : travaille pour >
-
-Store -- HeadOffice : dépend de >
-Store "1" -- "1..*" Stock : possède >
-Store "1"-u- "0..*" ReplenishmentRequest : envoie >
-
-ReplenishmentRequest "0..*"--"1"Product : pour >
-
-Product "1"--"1..*" Stock : a >
-
+User --> Store : travaille pour >
+User --> HeadOffice : appartient à >
+Store --> HeadOffice : dépend de >
 @enduml
+

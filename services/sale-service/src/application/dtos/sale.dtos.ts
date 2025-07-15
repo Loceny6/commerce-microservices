@@ -1,6 +1,6 @@
 import {Sale} from "@/domain/entities/sale.ts";
 
-export interface CreateSaleDTO {
+export interface SaleDTO {
     userId: number,
     userType: string,
     storeId: number

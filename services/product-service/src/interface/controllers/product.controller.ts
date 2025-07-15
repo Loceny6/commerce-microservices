@@ -5,14 +5,15 @@ import {successResponse, errorResponse} from '@/interface/utils/api-response.uti
 import {buildPagination, getPagination} from "../utils/pagination";
 import {CreateProduct} from "@/application/usecases/create-product";
 import {UpdateProduct} from "@/application/usecases/update-product";
+import {GetOneProduct} from "@/application/usecases/get-one-product.ts";
+
+const repo = new PrismaProductRepository()
 
 export async function getAllProducts(req: Request, res: Response) {
     const path = req.originalUrl
 
     try {
         const {page: currentPage, size: itemsByPage, skip} = getPagination(req.query)
-
-        const repo = new PrismaProductRepository()
         const usecase = new GetProducts(repo)
         const {products, totalItems} = await usecase.execute(skip, itemsByPage)
         const pagination = buildPagination(currentPage, itemsByPage, totalItems)
@@ -36,7 +37,6 @@ export async function createProduct(req: Request, res: Response) {
                 .json(errorResponse(path, 'Le nom et le prix sont requis.', 400))
         }
 
-        const repo = new PrismaProductRepository()
         const usecase = new CreateProduct(repo)
         const product = await usecase.execute({name, description, category, price})
 
@@ -47,10 +47,29 @@ export async function createProduct(req: Request, res: Response) {
             .json(errorResponse(path, "Erreur serveur lors de la création du produit.", 500, err.message))
     }
 }
+export async function getProductByIdController(req: Request, res: Response) {
+    const path = req.originalUrl
+    const id = parseInt(req.params.id)
+    try {
+        if (!id || isNaN(id)) {
+            return res
+                .status(400)
+                .json(errorResponse(path, 'Id manquant ou non definit', 400))
+        }
+
+        const usecase = new GetOneProduct(repo)
+        const product = await usecase.execute(id)
+        return res.status(200).json(successResponse(product, path, 'Product récupérer avec success'))
+    } catch (err: any) {
+        return res
+            .status(500)
+            .json(errorResponse(path, "Erreur serveur lors de la récupération du produit.", 500, err.message))
+    }
+}
 export async function updateProduct(req: Request, res: Response) {
     const path = req.originalUrl
     try {
-        const id = parseInt(req.params.id, 10)
+        const id = parseInt(req.params.id)
         if (isNaN(id)) {
             return res
                 .status(400)
@@ -70,7 +89,6 @@ export async function updateProduct(req: Request, res: Response) {
         }
 
         const dto = { name, description, category, price }
-        const repo = new PrismaProductRepository()
         const usecase = new UpdateProduct(repo)
         const updated = await usecase.execute(id, dto)
         return res.status(200).json(successResponse(updated, path, `le produit ${id} à été mis à jour avec succès`))
