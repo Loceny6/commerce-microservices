@@ -1,0 +1,7 @@
+@startuml
+left to right direction
+rectangle "Système de gestion de produit" {
+  usecase "Gérer un produit" as UC1
+}
+"Admin logistic" --> UC1
+@enduml

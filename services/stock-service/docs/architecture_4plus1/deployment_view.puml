@@ -1,0 +1,23 @@
+@startuml
+actor "Client (frontend ou service)" as Client
+
+node "API Gateway" as gateway {
+  [Kong]
+}
+
+node "sale service" {
+  component "Express API"
+  component "Prisma ORM"
+  database "Redis"
+}
+node "Base de données" {
+  database "Postgres"
+}
+
+Client -- Kong : Requête API HTTP  port 8000
+Kong -- "Express API" : API HTTP port 5005
+
+"Express API" -- "Redis" : caching
+"Express API" -- "Prisma ORM"
+"Prisma ORM" -- Postgres : TCP 5435
+@enduml

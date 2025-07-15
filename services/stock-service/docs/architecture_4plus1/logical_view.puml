@@ -1,0 +1,77 @@
+@startuml
+skinparam style strictuml
+hide empty members
+
+package "Application" {
+  class GetSaleUseCase
+  class GetSaleBetweenDatesUseCase
+  class CreateSaleUseCase
+}
+
+package "Domain" {
+  package "entities" {
+    class Sale
+    class SaleItem
+    class SaleReturn
+    class SaleReturnItem
+    class Payment
+  }
+
+  package "repositories" {
+    class ISaleRepository
+    class IStockRepository
+  }
+
+  Sale --> SaleItem
+  Sale --> SaleReturn
+  Sale --> Payment
+  SaleReturn --> SaleReturnItem
+}
+
+package "Infrastructure" {
+  package prisma {
+    class PrismaSaleRepository
+  }
+
+  package redis {
+    class RedisClient
+  }
+
+  package http {
+    class StockApiClient
+  }
+
+  PrismaSaleRepository ..|> ISaleRepository
+  StockApiClient ..|> IStockRepository
+}
+
+package "Interface" {
+  package controllers {
+    class SaleController
+  }
+
+  package routes {
+    class SaleRoutes
+  }
+
+  package middlewares {
+    class AuthMiddleware
+    class CacheMiddleware
+  }
+
+  SaleRoutes --> AuthMiddleware
+  SaleRoutes --> CacheMiddleware
+  CacheMiddleware --> SaleController
+  CacheMiddleware --> RedisClient
+
+  SaleController --> CreateSaleUseCase
+  SaleController --> GetSaleBetweenDatesUseCase
+  SaleController --> GetSaleUseCase
+}
+
+CreateSaleUseCase --> ISaleRepository
+CreateSaleUseCase --> IStockRepository
+GetSaleUseCase --> ISaleRepository
+GetSaleBetweenDatesUseCase --> ISaleRepository
+
+@enduml
