@@ -7,6 +7,17 @@ export const swaggerOptions: swaggerJsdoc.Options = {
             description: 'API pour la gestion des ventes',
             version: '1.0.0',
         },
+        components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT'
+                }
+            }
+        },
+        security: [{ bearerAuth: [] }],
+
         servers: [
             {
                 url: 'http://localhost:5005/api/v1',

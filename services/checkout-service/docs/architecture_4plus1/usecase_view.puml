@@ -1,11 +1,8 @@
 @startuml
 left to right direction
-rectangle "Système de gestion panier" {
-  usecase "Ajouter ou mettre à jour\ndes items dans le panier" as UC1
-  usecase "Supprimer des items du panier" as UC2
+rectangle "Système de validation de commande" {
+  usecase "Vérifier et finaliser une commande" as UC1
 }
-
 Client --> UC1
-Client --> UC2
 
 @enduml

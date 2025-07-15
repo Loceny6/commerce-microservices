@@ -1,7 +1,7 @@
 @startuml
 |Client|
 start
-:Soumettre requête HTTP\n(api/v1/core + Bearer + API Key);
+:Soumettre requête HTTP:8000\n(Bearer + API Key);
 |Kong Gateway|
 :Vérifier API Key via key-auth;
 if (API Key invalide) then (oui)

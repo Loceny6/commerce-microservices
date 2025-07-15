@@ -1,26 +1,59 @@
 @startuml
-package "Core Service" {
-  package "Application" {
-    [UseCases] --> [DTOs]
+left to right direction
+
+package "Core" {
+
+  package "prisma" as prisma_schema {
+    [schema.prisma]
   }
 
-  package "Domain" {
-    [Entities] --> [Repositories]
-    [UseCases] --> [Repositories]
+  package "tests" {
+    package "unit"
+    package "integration"
+    package "performance"
   }
 
-  package "Infrastructure" {
-    [PrismaAdapter] --> [Repositories]
-    [RedisAdapter]
-  }
+  package "src" {
 
-  package "Interface" {
-    [Controllers] --> [UseCases]
-    [Routes] --> [Controllers]
-    [Middlewares] --> [Routes]
-  }
+    [app.ts]
+    [index.ts]
 
-  [Interface] --> [Application]
-  [Interface] --> [Domain]
+    package "Application" {
+      [UseCases] --> [DTOs]
+    }
+
+    package "Domain" {
+      [Entities] --> [Repositories]
+      [UseCases] --> [Repositories]
+    }
+
+    package "Infrastructure" {
+      package "prisma" {
+        [prisma-client.ts]
+        [Prisma.*.Repository.ts] --> [prisma-client.ts]
+      }
+      package "redis" {
+        [redis-client.ts]
+      }
+      package "http" {
+        [ProductApiClient.ts]
+        [SaleApiClient.ts]
+      }
+      [Prisma.*.Repository.ts] --> [Repositories]
+    }
+
+    package "Interface" {
+      [Controllers] --> [UseCases]
+      [Routes] --> [Controllers]
+      [Middlewares] --> [Routes]
+    }
+
+    package "shared" {
+      [logger.ts]
+    }
+
+    Interface --> Application
+    Interface --> Domain
+  }
 }
 @enduml

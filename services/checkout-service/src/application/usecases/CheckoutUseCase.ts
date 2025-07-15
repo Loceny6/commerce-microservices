@@ -1,7 +1,7 @@
 import {ICartRepository} from '@/domain/repositories/ICartRepository';
 import {IStockRepository} from '@/domain/repositories/IStockRepository';
 import {ISaleRepository} from '@/domain/repositories/ISaleRepository';
-import {Sale} from '@/domain/entities/Sale';
+import {Cart} from '@/domain/entities/Cart.ts';
 import {CreateSaleDTO} from "@/application/dtos/create-sale-dto.ts";
 import {UpdateStockDTO} from "@/application/dtos/update-stock-dto.ts";
 
@@ -12,7 +12,7 @@ export class CheckoutUseCase {
         private saleRepo: ISaleRepository
     ) {
     }
-    async execute(customerId: number): Promise<Sale> {
+    async execute(customerId: number): Promise<Cart> {
         const items = await this.cartRepo.getItems(customerId);
         if (items.length === 0) throw new Error('Panier vide');
         let total = 0;
@@ -21,12 +21,6 @@ export class CheckoutUseCase {
             if (avail < it.quantity) {
                 throw new Error(`Stock insuffisant pour produit ${it.productId}`);
             }
-            const dto: UpdateStockDTO = {
-                storeId: 1,
-                productId: it.productId,
-                quantity:  avail - it.quantity,
-            }
-            await this.stockRepo.updateStock(dto);
             total += it.quantity*it.unitPrice;
         }
 

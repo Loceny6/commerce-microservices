@@ -1,19 +1,45 @@
 @startuml
+skinparam style strictuml
 hide empty members
-Skinparam Style strictuml
 
-class Cart {
-  customerId: number
+package "Application" {
+  class CheckoutUseCase
 }
 
-class CartItem {
-    productId : number
-    quantity : number
-    unitPrice: number
+package "Domain" {
+
+  package "entities" {
+    class Cart
+    class CartItem
+  }
+
+  package "repositories" {
+    class ICartRepository
+    class ISaleRepository
+    class IStockRepository
+  }
 }
 
-' Relations
-CartItem "1..*"--"1" Cart : Content <
+package "Infrastructure/http" {
+  class StockApiClient
+  class CartApiClient
+  class SaleApiClient
+}
 
+package "Interface" {
+  class CheckoutController
+}
+
+CheckoutController --> CheckoutUseCase
+CheckoutUseCase --> ICartRepository
+CheckoutUseCase --> ISaleRepository
+CheckoutUseCase --> IStockRepository
+
+Cart --> CartItem
+
+' Implémentations concrètes (dépendances inversées)
+StockApiClient ..|> IStockRepository
+CartApiClient ..|> ICartRepository
+SaleApiClient ..|> ISaleRepository
 
 @enduml

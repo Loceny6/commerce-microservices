@@ -2,11 +2,11 @@ import { CheckoutUseCase } from '@/application/usecases/CheckoutUseCase';
 import { ICartRepository } from '@/domain/repositories/ICartRepository';
 import { IStockRepository } from '@/domain/repositories/IStockRepository';
 import { ISaleRepository } from '@/domain/repositories/ISaleRepository';
-import { SaleItem } from '@/domain/entities/SaleItem';
-import { Sale } from '@/domain/entities/Sale';
+import { CartItem } from '@/domain/entities/CartItem.ts';
+import { Cart } from '@/domain/entities/Cart.ts';
 
 describe('CheckoutUseCase', () => {
-    const dummyItems = [new SaleItem(1, 2, 10)];
+    const dummyItems = [new CartItem(1, 2, 10)];
     const mockCartRepo: Partial<ICartRepository> = {
         getItems: jest.fn().mockResolvedValue(dummyItems),
         clearCart: jest.fn().mockResolvedValue(undefined),
@@ -15,7 +15,7 @@ describe('CheckoutUseCase', () => {
         getAvailable: jest.fn().mockResolvedValue(5),
         updateStock: jest.fn().mockResolvedValue(undefined),
     };
-    const createdSale = new Sale(
+    const createdSale = new Cart(
         1,
         42,
         'customer',

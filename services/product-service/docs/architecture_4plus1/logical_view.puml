@@ -1,56 +1,51 @@
 @startuml
+skinparam style strictuml
 hide empty members
-Skinparam Style strictuml
 
-class User {
-  firstName: String
-  lastName: String
-  email: String
-  password: String
-  isConnected: Boolean
-  role: UserRole
+package "Application" {
+  class CreateProductUseCase
 }
 
-class HeadOffice {
-  name: String
-  adresse: String
+package "Domain" {
+  package "entities" {
+    class Product
+  }
+  package "repositories" {
+    class IProductRepository
+  }
+  IProductRepository --> Product
 }
 
-class Store {
-  name: String
-  adresse: String
-  type: StoreType
+package "Infrastructure" {
+  package prisma {
+    class PrismaProductRepository
+  }
+  package redis {
+    class RedisClient
+  }
+
+  PrismaProductRepository ..|> IProductRepository
 }
 
-class Stock {
-  quantity: Int
+package "Interface" {
+  package controllers {
+    class ProductController
+  }
+  package routes {
+    class ProductRoutes
+  }
+  package middlewares {
+    class AuthMiddleware
+    class CacheMiddleware
+  }
+
+  ProductRoutes --> AuthMiddleware
+  ProductRoutes --> ProductController
+  CacheMiddleware --> RedisClient
+  ProductController --> CreateProductUseCase
+  ProductController -r-> PrismaProductRepository
 }
 
-class Product {
-  name: String
-  description: String
-  category: String
-  price: Float
-  createdAt: DateTime
-  updatedAt: DateTime
-}
-
-class ReplenishmentRequest {
-  quantity: Int
-  status: ReplenishmentStatus
-  createdAt: DateTime
-}
-
-' Relations
-User "1..*"--"0..1" Store : travaille dans >
-User "1..*"--"1" HeadOffice : travaille pour >
-
-Store -- HeadOffice : dépend de >
-Store "1" -- "1..*" Stock : possède >
-Store "1"-u- "0..*" ReplenishmentRequest : envoie >
-
-ReplenishmentRequest "0..*"--"1"Product : pour >
-
-Product "1"--"1..*" Stock : a >
+CreateProductUseCase --> IProductRepository
 
 @enduml

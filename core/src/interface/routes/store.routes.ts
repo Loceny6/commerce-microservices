@@ -16,7 +16,7 @@ router.post('/', async (req, res) => {
     await createStoreController(req, res);
 });
 router.get('/:id', cache((req) => {
-        const id = safeQueryParam(req.query.id);
+        const id = safeQueryParam(req.params.id);
         return `stores:${id}`;
     }, 120),
     async (req, res) => {

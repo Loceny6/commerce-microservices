@@ -2,55 +2,18 @@
 hide empty members
 Skinparam Style strictuml
 
-class User {
-  firstName: String
-  lastName: String
-  email: String
-  password: String
-  isConnected: Boolean
-  role: UserRole
+class Cart {
+  customerId: number
 }
 
-class HeadOffice {
-  name: String
-  adresse: String
-}
-
-class Store {
-  name: String
-  adresse: String
-  type: StoreType
-}
-
-class Stock {
-  quantity: Int
-}
-
-class Product {
-  name: String
-  description: String
-  category: String
-  price: Float
-  createdAt: DateTime
-  updatedAt: DateTime
-}
-
-class ReplenishmentRequest {
-  quantity: Int
-  status: ReplenishmentStatus
-  createdAt: DateTime
+class CartItem {
+    productId : number
+    quantity : number
+    unitPrice: number
 }
 
 ' Relations
-User "1..*"--"0..1" Store : travaille dans >
-User "1..*"--"1" HeadOffice : travaille pour >
+CartItem "1..*"--"1" Cart : Content <
 
-Store -- HeadOffice : dépend de >
-Store "1" -- "1..*" Stock : possède >
-Store "1"-u- "0..*" ReplenishmentRequest : envoie >
-
-ReplenishmentRequest "0..*"--"1"Product : pour >
-
-Product "1"--"1..*" Stock : a >
 
 @enduml

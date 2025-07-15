@@ -1,56 +1,77 @@
 @startuml
+skinparam style strictuml
 hide empty members
-Skinparam Style strictuml
 
-class User {
-  firstName: String
-  lastName: String
-  email: String
-  password: String
-  isConnected: Boolean
-  role: UserRole
+package "Application" {
+  class GetSaleUseCase
+  class GetSaleBetweenDatesUseCase
+  class CreateSaleUseCase
 }
 
-class HeadOffice {
-  name: String
-  adresse: String
+package "Domain" {
+  package "entities" {
+    class Sale
+    class SaleItem
+    class SaleReturn
+    class SaleReturnItem
+    class Payment
+  }
+
+  package "repositories" {
+    class ISaleRepository
+    class IStockRepository
+  }
+
+  Sale --> SaleItem
+  Sale --> SaleReturn
+  Sale --> Payment
+  SaleReturn --> SaleReturnItem
 }
 
-class Store {
-  name: String
-  adresse: String
-  type: StoreType
+package "Infrastructure" {
+  package prisma {
+    class PrismaSaleRepository
+  }
+
+  package redis {
+    class RedisClient
+  }
+
+  package http {
+    class StockApiClient
+  }
+
+  PrismaSaleRepository ..|> ISaleRepository
+  StockApiClient ..|> IStockRepository
 }
 
-class Stock {
-  quantity: Int
+package "Interface" {
+  package controllers {
+    class SaleController
+  }
+
+  package routes {
+    class SaleRoutes
+  }
+
+  package middlewares {
+    class AuthMiddleware
+    class CacheMiddleware
+  }
+
+  SaleRoutes --> AuthMiddleware
+  SaleRoutes --> CacheMiddleware
+  CacheMiddleware --> SaleController
+  CacheMiddleware --> RedisClient
+
+  SaleController --> CreateSaleUseCase
+  SaleController --> GetSaleBetweenDatesUseCase
+  SaleController --> GetSaleUseCase
 }
 
-class Product {
-  name: String
-  description: String
-  category: String
-  price: Float
-  createdAt: DateTime
-  updatedAt: DateTime
-}
-
-class ReplenishmentRequest {
-  quantity: Int
-  status: ReplenishmentStatus
-  createdAt: DateTime
-}
-
-' Relations
-User "1..*"--"0..1" Store : travaille dans >
-User "1..*"--"1" HeadOffice : travaille pour >
-
-Store -- HeadOffice : dépend de >
-Store "1" -- "1..*" Stock : possède >
-Store "1"-u- "0..*" ReplenishmentRequest : envoie >
-
-ReplenishmentRequest "0..*"--"1"Product : pour >
-
-Product "1"--"1..*" Stock : a >
+CreateSaleUseCase --> ISaleRepository
+CreateSaleUseCase --> IStockRepository
+GetSaleUseCase --> ISaleRepository
+GetSaleBetweenDatesUseCase --> ISaleRepository
 
 @enduml

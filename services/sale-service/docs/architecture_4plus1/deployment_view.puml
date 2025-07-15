@@ -1,34 +1,23 @@
 @startuml
-actor User
+actor "Client (frontend ou service)" as Client
 
-node "Client Web\n(Navigateur)" as client {
-  component "React UI"
+node "API Gateway" as gateway {
+  [Kong]
 }
 
-node "NGINX (Load Balancer)" as nginx
-
-node "Serveur \nBackend  N" as backend {
-  component "API REST" as Serveur
-  component "Prisma"
+node "sale service" {
+  component "Express API"
+  component "Prisma ORM"
+  database "Redis"
 }
-
-
-
-
-node "Redis (Cache)" as redis
-
 node "Base de données" {
   database "Postgres"
 }
 
-User --> "React UI": HTTP
-"React UI" --> nginx: Appels API (HTTP)
+Client -- Kong : Requête API HTTP  port 8000
+Kong -- "Express API" : API HTTP port 5005
 
-nginx --> Serveur: Load Balancing
-
-Serveur --> "Prisma"
-
-"Prisma" --> "Base de données": TCP 5432
-
-Serveur --> redis: Cache
+"Express API" -- "Redis" : caching
+"Express API" -- "Prisma ORM"
+"Prisma ORM" -- Postgres : TCP 5435
 @enduml

@@ -1,34 +1,27 @@
 @startuml
-hide empty members
-skinparam style strictuml
+|Client|
+start
+:Soumettre requête HTTP:8000\n(Bearer + API Key);
+|Kong Gateway|
+:Vérifier API Key via key-auth;
+if (API Key invalide) then (oui)
+  :Retourner 401 Unauthorized;
+  stop
+endif
+:Proxy vers cart-service :5000 ou 5001;
 
-actor Utilisateur
-participant "Navigateur (Client Web)" as Browser
-participant "Serveur Next.js (SSR)" as Next
-participant "NGINX (Load Balancer API)" as Nginx
-participant "Backend Express (API)" as Express
-participant "Redis (Cache)" as Redis
+|cart-service N|
+:Vérifier token JWT;
+if (JWT invalide) then (oui)
+  :Retourner 401 Unauthorized;
+  stop
+endif
+:Exécuter le Use Case;
+:Accès base / cache (interne);
 
-Utilisateur -> Browser: Clique sur "Valider"
-Browser -> Next: GET /page (SSR)
-Next --> Browser: HTML + JS
+:Retourner réponse JSON;
 
-Browser -> Next: Effecture action 
-Next -> Nginx: Demande de datas
-Nginx -> Express: requête API REST de datas
-
-activate Express
-Express -> Redis: vérifie le cache
-alt Cache HIT
-    Redis --> Express: retourne datas
-else Cache MISS
-    Express -> ...: exécute logique métier (DB, etc.)
-    ... --> Express: résultat
-    Express -> Redis: stocke la réponse
-end
-deactivate Express
-
-Express --> Nginx: JSON
-Nginx --> Next: réponse API
-Next --> Browser: re-render la page avec les nouvelles données
+|Client|
+:Afficher réponse;
+stop
 @enduml

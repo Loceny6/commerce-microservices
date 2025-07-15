@@ -1,9 +1,8 @@
 @startuml
-actor Client
+actor "Client (frontend ou service)" as Client
 
-node "Kong Gateway" as Kong {
-  [key-auth plugin]
-  [jwt plugin]
+node "API Gateway" as gateway {
+  [Kong]
 }
 
 node "core serveur" {
@@ -12,7 +11,9 @@ node "core serveur" {
   database "Redis"
 }
 
-database "PostgreSQL DB" as Postgres
+node "Base de données" {
+  database "Postgres"
+}
 
 Client -- Kong : Requête API HTTP  port 8000
 Kong -- "Express API" : API HTTP port 5009

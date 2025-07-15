@@ -3,9 +3,7 @@ left to right direction
 
 package "cart-service" {
 
-  package "prisma" as prisma_schema {
-    [schema.prisma]
-  }
+
 
   package "tests" {
     package "unit"
@@ -28,15 +26,11 @@ package "cart-service" {
     }
 
     package "Infrastructure" {
-      package "prisma" {
-        [prisma-client.ts]
-        [Prisma.*.Repository.ts] --> [prisma-client.ts]
-      }
-      package "redis" {
-        [redis-client.ts]
+      package "http" {
+        [.*.ApiClient.ts]
+        [.*.ApiClient.ts]-->[Repositories]
       }
 
-      [Prisma.*.Repository.ts] --> [Repositories]
     }
 
     package "Interface" {

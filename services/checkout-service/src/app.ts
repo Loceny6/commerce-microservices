@@ -11,6 +11,7 @@ import {
 import dotenv from "dotenv";
 import bodyParser from "body-parser";
 import {corsMiddleware} from "@/interface/middlewares/cors.middleware.ts";
+import authenticateToken from "@/interface/middlewares/auth.middleware.ts";
 
 dotenv.config();
 const app = express();
@@ -22,7 +23,9 @@ app.use(metricsMiddleware);
 app.get("/metrics", metricsHandler);
 
 app.use(corsMiddleware);
-
+app.use("/api/v1", (req, res, next) => {
+    authenticateToken(req, res, next);
+});
 app.use('/api/v1/checkout', checkoutRoutes);
 // Swagger
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

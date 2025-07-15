@@ -50,19 +50,6 @@ services:
       - core-db
     networks:
       - core-net
-#  nginx:
-#    image: nginx:latest
-#    container_name: core-nginx
-#    ports:
-#      - "8089:80"
-#    volumes:
-#      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-#    depends_on:
-#      - server-1
-#      - server-2
-#      - server-3
-#    networks:
-#      - core-net
 
   prometheus:
     image: prom/prometheus
