@@ -2,17 +2,16 @@ name: Deplou cart-service
 on:
   push:
     paths:
-      - 'services/cart-service'
+      - 'services/cart-service/**'
     branches:
       - main
       - labo5
   pull_request:
     paths:
-      - 'services/cart-service'
+      - 'services/cart-service/**'
     branches:
       - main
       - labo5
-
 
 jobs:
   lint-test-build-publish:
