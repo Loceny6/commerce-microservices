@@ -3,7 +3,6 @@ import {IStockRepository} from '@/domain/repositories/IStockRepository';
 import {ISaleRepository} from '@/domain/repositories/ISaleRepository';
 import {Cart} from '@/domain/entities/Cart.ts';
 import {CreateSaleDTO} from "@/application/dtos/create-sale-dto.ts";
-import {UpdateStockDTO} from "@/application/dtos/update-stock-dto.ts";
 
 export class CheckoutUseCase {
     constructor(

@@ -1,8 +1,5 @@
 import request from 'supertest';
 import app from "@/app.ts";
-import path from "path";
-import dotenv from "dotenv";
-import {execSync} from "child_process";
 
 jest.setTimeout(30000)
 

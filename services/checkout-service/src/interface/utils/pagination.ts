@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {Pagination} from "@/interface/types/api-response.type.ts";
 
 export function getPagination(query: any) {

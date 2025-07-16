@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios';
 import {ICartRepository} from '@/domain/repositories/ICartRepository.ts';
 import {CartItem} from '@/domain/entities/CartItem.ts';

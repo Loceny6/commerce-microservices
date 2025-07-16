@@ -1,5 +1,4 @@
 import express from "express";
-import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "@/infrastructure/swagger/swagger.config.ts";
 import checkoutRoutes from "@/interface/routes/checkout.routes.ts";
@@ -9,7 +8,6 @@ import {
     metricsMiddleware,
 } from "@/interface/middlewares/metrics.middleware.ts";
 import dotenv from "dotenv";
-import bodyParser from "body-parser";
 import {corsMiddleware} from "@/interface/middlewares/cors.middleware.ts";
 import authenticateToken from "@/interface/middlewares/auth.middleware.ts";
 

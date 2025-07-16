@@ -1,7 +1,6 @@
 import axios from 'axios';
 import {IStockRepository} from '@/domain/repositories/IStockRepository.ts';
 import dotenv from "dotenv";
-import {UpdateStockDTO} from "@/application/dtos/update-stock-dto.ts";
 
 dotenv.config();
 const KONG_API_KEY = process.env.KONG_API_KEY!

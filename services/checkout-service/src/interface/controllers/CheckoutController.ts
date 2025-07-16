@@ -1,4 +1,4 @@
-// src/interface/controllers/CheckoutController.ts
+/* eslint-disable @typescript-eslint/no-explicit-any*/
 import {Request, Response} from 'express';
 import {CheckoutUseCase} from '@/application/usecases/CheckoutUseCase';
 import {CartApiClient} from '@/infrastructure/http/CartApiClient.ts';
