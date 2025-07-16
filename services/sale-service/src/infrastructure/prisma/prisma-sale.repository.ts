@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {ISaleRepository} from '@/domain/repositories/sale.repository'
 import {Sale} from '@/domain/entities/sale'
 import {SaleItem} from '@/domain/entities/sale-item'

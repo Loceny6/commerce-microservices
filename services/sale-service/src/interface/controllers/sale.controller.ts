@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {Request, Response} from 'express'
 import {PrismaSaleRepository} from '@/infrastructure/prisma/prisma-sale.repository'
 import {GetSales} from '@/application/usecases/get-sales'

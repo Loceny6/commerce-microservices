@@ -1,19 +1,30 @@
-name: log460-partie-2
+name: Deploy sale-service
 on:
   push:
-    branches: [main]
+    paths:
+      - 'services/sale-service/**'
+    branches:
+      - main
+      - labo5
   pull_request:
-    branches: [main]
+    paths:
+      - 'services/sale-service/**'
+    branches:
+      - main
+      - labo5
 
 jobs:
   lint-test-build-publish:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/sale-service
 
     services:
       postgres:
         image: postgres:15
         ports:
-          - 5433:5432
+          - 5431:5432
         env:
           POSTGRES_USER: test_user
           POSTGRES_PASSWORD: test_pass
@@ -32,7 +43,7 @@ jobs:
     env:
       DATABASE_URL: "postgresql://test_user:test_pass@localhost:5433/testdb?schema=public"
       API_TOKEN: 'test_api_token'
-      PORT: '5000'
+      PORT: '5001'
 
     steps:
       - name: Checkout code
@@ -47,19 +58,16 @@ jobs:
         run: npm install
 
       - name: Lint with eslint
-        run: npm run lint .
+        run: npx eslint .
 
       - name: Generate Prisma Client
-        run: npm run generate
+        run: npm run prisma:generate
 
       - name: Push DB schema
-        run: npx prisma migrate deploy
-
-      - name: Seed data in Database
-        run: npm run seed
+        run: npm run prisma:deploy
 
       - name: Start backend in background
-        run: npm run server & sleep 10
+        run: npm run dev & sleep 10
 
       - name: Run tests
         run: npm test
@@ -69,10 +77,10 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -f src/interfaces/http/Dockerfile -t docker.io/${{ secrets.DOCKER_USERNAME }}/log430-partie2:${{ env.IMAGE_TAG }} .
+          docker build -f src/interfaces/http/Dockerfile -t docker.io/${{ secrets.DOCKER_USERNAME }}/sale-service:${{ env.IMAGE_TAG }} .
 
       - name: Login to Docker Hub
         run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
       - name: Push image to Docker Hub
-        run: docker push docker.io/${{ secrets.DOCKER_USERNAME }}/log430-partie2:${{ env.IMAGE_TAG }}
+        run: docker push docker.io/${{ secrets.DOCKER_USERNAME }}/sale-service:${{ env.IMAGE_TAG }}

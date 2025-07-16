@@ -33,10 +33,16 @@ export function cache(keyGenerator: (req: Request) => string, expiration = 60) {
 }
 export async function invalidateCache(prefix: string, req: Request, res:Response) {
   try {
-    const keys = await redisClient.keys(`${prefix}:*`);
-    for (const k of keys) {
-      await redisClient.del(k);
+    if(await redisClient.keys(`${prefix}:*`)){
+      const keys = await redisClient.keys(`${prefix}:*`);
+      if(keys.length > 0){
+        for (const k of keys) {
+          await redisClient.del(k);
+        }
+      }
+
     }
+
   } catch (err:any) {
     res.status(500).json(errorResponse(req.originalUrl, `Erreur lors de l'invalidation du cache pour ${prefix}:`, 500, err.message));
 
