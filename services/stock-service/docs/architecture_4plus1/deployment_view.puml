@@ -5,7 +5,7 @@ node "API Gateway" as gateway {
   [Kong]
 }
 
-node "sale service" {
+node "stock service" {
   component "Express API"
   component "Prisma ORM"
   database "Redis"
@@ -15,9 +15,9 @@ node "Base de données" {
 }
 
 Client -- Kong : Requête API HTTP  port 8000
-Kong -- "Express API" : API HTTP port 5005
+Kong -- "Express API" : API HTTP port 5006
 
 "Express API" -- "Redis" : caching
 "Express API" -- "Prisma ORM"
-"Prisma ORM" -- Postgres : TCP 5435
+"Prisma ORM" -- Postgres : TCP 5436
 @enduml

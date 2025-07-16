@@ -69,17 +69,6 @@ cart-service/
 
 ---
 
-## Modèles de données (Prisma)
-
-L'application repose sur les modèles suivants définis avec Prisma :
-
-| Modèle                 | Description                         |
-|------------------------|-------------------------------------|
-| `Cart`                 | Panier associé à un client.         |
-| `CartItem`             | Items ajouté, associés à un panier. |
-
----
-
 ## Routes disponibles
 | Endpoint         | Description                               |
 |------------------|-------------------------------------------|

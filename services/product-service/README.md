@@ -71,16 +71,6 @@ product-service/
 
 ---
 
-## Modèles de données (Prisma)
-
-L'application repose sur les modèles suivants définis avec Prisma :
-
-| Modèle     | Description            |
-|------------|------------------------|
-| `Customer` | Répréentation produit. |
-
----
-
 ## Routes disponibles
 | Endpoint            | Description              |
 |---------------------|--------------------------|

@@ -3,34 +3,34 @@ skinparam style strictuml
 hide empty members
 
 package "Application" {
-  class GetSaleUseCase
-  class GetSaleBetweenDatesUseCase
-  class CreateSaleUseCase
+  class GetStoreStockUseCase
+  class GetProductStockUseCase
+  class CreateStockUseCase
+  class UpdateStockUseCase
+
+  CreateStockUseCase --> IStockRepository
+  CreateStockUseCase --> IProductRepository
+  CreateStockUseCase --> IStoreRepository
+  GetStoreStockUseCase --> IStockRepository
+  GetProductStockUseCase --> IStockRepository
+  UpdateStockUseCase --> IStockRepository
 }
 
 package "Domain" {
   package "entities" {
-    class Sale
-    class SaleItem
-    class SaleReturn
-    class SaleReturnItem
-    class Payment
+    class Stock
   }
 
   package "repositories" {
-    class ISaleRepository
     class IStockRepository
+    class IStoreRepository
+    class IProductRepository
   }
-
-  Sale --> SaleItem
-  Sale --> SaleReturn
-  Sale --> Payment
-  SaleReturn --> SaleReturnItem
 }
 
 package "Infrastructure" {
   package prisma {
-    class PrismaSaleRepository
+    class PrismaStockRepository
   }
 
   package redis {
@@ -38,20 +38,22 @@ package "Infrastructure" {
   }
 
   package http {
-    class StockApiClient
+    class ProductApiClient
+    class StoreApiClient
   }
 
-  PrismaSaleRepository ..|> ISaleRepository
-  StockApiClient ..|> IStockRepository
+  PrismaStockRepository ..|> IStockRepository
+  ProductApiClient ..|> IProductRepository
+  StoreApiClient ..|> IStoreRepository
 }
 
 package "Interface" {
   package controllers {
-    class SaleController
+    class StockController
   }
 
   package routes {
-    class SaleRoutes
+    class StockRoutes
   }
 
   package middlewares {
@@ -59,19 +61,15 @@ package "Interface" {
     class CacheMiddleware
   }
 
-  SaleRoutes --> AuthMiddleware
-  SaleRoutes --> CacheMiddleware
-  CacheMiddleware --> SaleController
+  StockRoutes --> AuthMiddleware
+  StockRoutes --> CacheMiddleware
+  CacheMiddleware --> StockController
   CacheMiddleware --> RedisClient
 
-  SaleController --> CreateSaleUseCase
-  SaleController --> GetSaleBetweenDatesUseCase
-  SaleController --> GetSaleUseCase
+  StockController --> CreateStockUseCase
+  StockController --> GetStoreStockUseCase
+  StockController --> GetProductStockUseCase
+  StockController --> UpdateStockUseCase
 }
-
-CreateSaleUseCase --> ISaleRepository
-CreateSaleUseCase --> IStockRepository
-GetSaleUseCase --> ISaleRepository
-GetSaleBetweenDatesUseCase --> ISaleRepository
 
 @enduml

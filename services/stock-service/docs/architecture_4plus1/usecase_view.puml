@@ -1,7 +1,25 @@
 @startuml
 left to right direction
-rectangle "Système de gestion de produit" {
-  usecase "Gérer un produit" as UC1
+skinparam style strictuml
+
+actor "Employé magasin" as Employee
+actor "Admin logistique" as Admin
+
+rectangle "Système de vente" {
+  usecase "Finalise une vente" as UC1
 }
-"Admin logistic" --> UC1
+
+rectangle "Système de checkout" {
+  usecase "Vérifier etfinaliser\nune commande" as UC4
+}
+
+rectangle "Système de gestion de stock" {
+  usecase "Mettre à jour le stock" as UC2
+  usecase "Créer un stock" as UC3
+}
+
+Employee --> UC1
+UC1 --> UC2 : déclenche automatiquement
+UC4 --> UC2 : déclenche automatiquement
+Admin -u-> UC3
 @enduml

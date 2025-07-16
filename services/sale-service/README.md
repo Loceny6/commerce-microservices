@@ -68,22 +68,11 @@ sale-service/
 ├── docker-compose.yml         # Services Docker
 └── README.md                  # Ce fichier
 ```
-
----
-
-## Modèles de données (Prisma)
-
-L'application repose sur les modèles suivants définis avec Prisma :
-
-| Modèle     | Description            |
-|------------|------------------------|
-| `Customer` | Répréentation vente. |
-
 ---
 
 ## Routes disponibles
-| Endpoint            | Description              |
-|---------------------|--------------------------|
+| Endpoint        | Description             |
+|-----------------|-------------------------|
 | `/api/v1/sales` | Endpoints lié aux vente |
 
 

@@ -1,6 +1,6 @@
-# Service vente – Services de gestion des ventes
+# Service stock – Services de gestion des stocks
 
-Ce projet représente le **service vente** d’un système de gestion multi-magasins et d'e-commerce, structuré autour de **Prisma**, **Express.js** et **TypeScript**.
+Ce projet représente le **service stock** d’un système de gestion multi-magasins et d'e-commerce, structuré autour de **Prisma**, **Express.js** et **TypeScript**.
 
 ---
 
@@ -27,7 +27,7 @@ git clone https://github.com/Loceny6/log430-partie2.git
 ````
 1. Se placer à la racine du service :
 ```bash
-cd services/sale-service
+cd services/stock-service
 ```
 2. Installer les dépendances
 ````bash
@@ -41,7 +41,7 @@ npm run generate
 ## Structure du projet
 
 ```text
-sale-service/
+stock-service/
 ├── prisma/                     # Schéma Prisma et client généré
 │   └── schema.prisma
 ├── src/
@@ -71,20 +71,10 @@ sale-service/
 
 ---
 
-## Modèles de données (Prisma)
-
-L'application repose sur les modèles suivants définis avec Prisma :
-
-| Modèle     | Description            |
-|------------|------------------------|
-| `Customer` | Répréentation vente. |
-
----
-
 ## Routes disponibles
-| Endpoint            | Description              |
-|---------------------|--------------------------|
-| `/api/v1/sales` | Endpoints lié aux vente |
+| Endpoint         | Description             |
+|------------------|-------------------------|
+| `/api/v1/stocks` | Endpoints lié aux vente |
 
 
 > Tous les endpoints doivent inclure un header d’authentification :
@@ -132,7 +122,7 @@ npm run lint
 
 ## Intégration et déploiement continu (CI/CD)
 
-Un pipeline est défini dans [.github/workflows/sale-service.yaml](../../.github/workflows/sale-service.yaml), déclenché à chaque push ou pull request sur la branche ``main``
+Un pipeline est défini dans [.github/workflows/stock-service.yaml](../../.github/workflows/stock-service.yaml), déclenché à chaque push ou pull request sur la branche ``main``
 Le pipeline effectue les étapes suivantes :
 
 * Lint du code

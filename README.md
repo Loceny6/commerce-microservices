@@ -65,22 +65,22 @@ log430-partie2/
 
 L'application repose sur les modèles suivants :
 
-| Modèle                 | Description                                                                                          |
-|------------------------|------------------------------------------------------------------------------------------------------|
-| `HeadOffice`           | Maison mère regroupant des magasins et des utilisateurs                                              |
-| `Store`                | Magasin physique : produits, ventes, utilisateurs                                                    |
-| `StoreType`            | Enumération : `REGULAR`, `LOGISTICS`                                                                 |
-| `User`                 | Utilisateur (employé, gestionnaire, ou admin maison mère)                                            |
-| `UserRole`             | Enumération : `EMPLOYEE`, `MANAGER`                                                                  |
-| `Product`              | Article : nom, description, prix, catégorie                                                          |
-| `Cart`                | Quantité d’un produit dans un magasin donné                                                          |
-| `Sale`                 | Vente avec produits, magasin, utilisateur                                                            |
-| `SaleItem`             | Article vendu (produit + quantité)                                                                   |
-| `Payment`              | Paiement lié à une vente                                                                             |
-| `PaymentMethod`        | Enumération : `CASH`, `CARD`                                                                         |
-| `Return`               | Retour d’une vente, avec raison                                                                      |
-| `ReturnedItem`         | Association entre retour et article retourné                                                         |
-| `ReplenishmentRequest` | Demande de réapprovisionnement envoyée au centre logistique                                          |
+| Modèle                 | Description                                                 |
+|------------------------|-------------------------------------------------------------|
+| `HeadOffice`           | Maison mère regroupant des magasins et des utilisateurs     |
+| `Store`                | Magasin physique : produits, ventes, utilisateurs           |
+| `StoreType`            | Enumération : `REGULAR`, `LOGISTICS`                        |
+| `User`                 | Utilisateur (employé, gestionnaire, ou admin maison mère)   |
+| `UserRole`             | Enumération : `EMPLOYEE`, `MANAGER`                         |
+| `Product`              | Article : nom, description, prix, catégorie                 |
+| `Cart`                 | Quantité d’un produit dans un magasin donné                 |
+| `Sale`                 | Vente avec produits, magasin, utilisateur                   |
+| `SaleItem`             | Article vendu (produit + quantité)                          |
+| `Payment`              | Paiement lié à une vente                                    |
+| `PaymentMethod`        | Enumération : `CASH`, `CARD`                                |
+| `Return`               | Retour d’une vente, avec raison                             |
+| `ReturnedItem`         | Association entre retour et article retourné                |
+| `ReplenishmentRequest` | Demande de réapprovisionnement envoyée au centre logistique |
 
 ---
 

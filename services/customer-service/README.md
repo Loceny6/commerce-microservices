@@ -71,16 +71,6 @@ customer-service/
 
 ---
 
-## Modèles de données (Prisma)
-
-L'application repose sur les modèles suivants définis avec Prisma :
-
-| Modèle     | Description           |
-|------------|-----------------------|
-| `Customer` | Répréentation client. |
-
----
-
 ## Routes disponibles
 | Endpoint            | Description              |
 |---------------------|--------------------------|

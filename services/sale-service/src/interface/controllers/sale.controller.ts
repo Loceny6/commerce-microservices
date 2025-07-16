@@ -5,8 +5,10 @@ import {CreateSale} from '@/application/usecases/create-sale'
 import {getPagination, buildPagination} from '../utils/pagination'
 import {errorResponse, successResponse} from "@/interface/utils/api-response.utils.ts";
 import {GetSalesBetweenDates} from "@/application/usecases/get-sales-between-dates.ts";
+import {StockApiClient} from "@/infrastructure/http/StockApiClient.ts";
 
 const repo = new PrismaSaleRepository()
+const stockClient = new StockApiClient()
 
 export async function getAllSalesController(req: Request, res: Response) {
     const path = req.originalUrl
@@ -28,7 +30,7 @@ export async function createSaleController(req: Request, res: Response) {
         if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0 || !payment?.amount || !payment?.method) {
             return res.status(400).json(errorResponse(path, 'Données de vente invalides.', 400))
         }
-        const uc = new CreateSale(repo)
+        const uc = new CreateSale(repo, stockClient)
         const sale = await uc.execute({userId, userType, storeId, items, payment})
         return res.status(201).json(successResponse(sale, path, 'Vente créer avec succès'))
     } catch (err: any) {
