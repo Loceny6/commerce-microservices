@@ -13,7 +13,6 @@ describe('CheckoutUseCase', () => {
     };
     const mockStockRepo: Partial<IStockRepository> = {
         getAvailable: jest.fn().mockResolvedValue(5),
-        updateStock: jest.fn().mockResolvedValue(undefined),
     };
     const createdSale = new Cart(
         1,
@@ -36,8 +35,7 @@ describe('CheckoutUseCase', () => {
     it('should process checkout successfully', async () => {
         const result = await uc.execute(42);
         expect(mockCartRepo.getItems).toHaveBeenCalledWith(42);
-        expect(mockStockRepo.getAvailable).toHaveBeenCalledWith(1);
-        expect(mockStockRepo.updateStock).toHaveBeenCalledWith({"productId": 1, "quantity": 2, "storeId": 0});
+        expect(mockStockRepo.getAvailable).toHaveBeenCalledWith(1, 1);
         expect(mockCartRepo.clearCart).toHaveBeenCalledWith(42);
         expect(mockSaleRepo.createSale).toHaveBeenCalled();
         expect(result).toBe(createdSale);
