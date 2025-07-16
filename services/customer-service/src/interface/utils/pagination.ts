@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {Pagination} from "@/interface/types/api-response.type";
-
 export function getPagination(query: any) {
     const page = parseInt(query.page as string) || 1
     const size = parseInt(query.size as string) || 10

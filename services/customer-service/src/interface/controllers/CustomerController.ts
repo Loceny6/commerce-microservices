@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
 import { PrismaCustomerRepository } from '@/infrastructure/prisma/PrismaCustomerRepository';
 import { CreateCustomerUseCase } from '@/application/usecases/CreateCustomerUseCase';
