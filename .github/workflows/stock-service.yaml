@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - 'services/stock-service/**'
+      - '.github/workflows/stock-service.yaml'
     branches:
       - main
       - labo5
   pull_request:
     paths:
       - 'services/stock-service/**'
+      - '.github/workflows/stock-service.yaml'
     branches:
       - main
       - labo5

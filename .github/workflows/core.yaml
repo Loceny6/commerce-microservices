@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - 'core/**'
+      - '.github/workflows/core.yaml'
     branches:
       - main
       - labo5
   pull_request:
     paths:
       - 'core/**'
+      - '.github/workflows/core.yaml'
     branches:
       - main
       - labo5

@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - 'services/cart-service/**'
+      - '.github/workflows/cart-service.yaml'
     branches:
       - main
       - labo5
   pull_request:
     paths:
       - 'services/cart-service/**'
+      - '.github/workflows/cart-service.yaml'
     branches:
       - main
       - labo5

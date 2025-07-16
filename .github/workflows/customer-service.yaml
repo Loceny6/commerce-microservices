@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - 'services/customer-service/**'
+      - '.github/workflows/customer-service.yaml'
     branches:
       - main
       - labo5
   pull_request:
     paths:
       - 'services/customer-service/**'
+      - '.github/workflows/customer-service.yaml'
     branches:
       - main
       - labo5
