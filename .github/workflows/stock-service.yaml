@@ -70,7 +70,7 @@ jobs:
         run: npm run dev & sleep 10
 
       - name: Run tests
-        run: npm test
+        run: npx jest
 
       - name: Set image tag
         run: echo "IMAGE_TAG=$(echo $GITHUB_SHA | cut -c1-8)" >> $GITHUB_ENV
