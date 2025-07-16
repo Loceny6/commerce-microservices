@@ -7,6 +7,7 @@
     "start": "ts-node-dev -r tsconfig-paths/register dist/src/index.js",
     "dev": "ts-node-dev -r tsconfig-paths/register src/index.ts",
     "test": "dotenv -e .env.test -- jest",
+    "lint": "eslint .",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name init",
     "prisma:deploy": "prisma migrate deploy",

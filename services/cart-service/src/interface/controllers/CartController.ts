@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
 import { AddToCartUseCase } from '@/application/usecases/AddToCartUseCase';
 import { GetCartUseCase } from '@/application/usecases/GetCartUseCase';

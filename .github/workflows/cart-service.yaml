@@ -1,4 +1,4 @@
-name: Deplou cart-service
+name: Deploy cart-service
 on:
   push:
     paths:
