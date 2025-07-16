@@ -4,7 +4,7 @@ import redisClient from "@/infrastructure/redis/redis-client.ts";
 import {errorResponse} from "@/interface/utils/api-response.utils.ts";
 import dotenv from "dotenv";
 
-dotenv
+dotenv.config();
 const cacheEnabled = process.env.CACHE_ENABLED==="true";
 export function cache(keyGenerator: (req: Request) => string, expiration = 60) {
   return async (req: Request, res: Response, next: NextFunction) => {

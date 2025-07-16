@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios';
 import {ISaleRepository} from '@/domain/repositories/ISaleRepository.ts';
 import {Sale} from '@/domain/entities/Sale';
@@ -35,8 +36,8 @@ export class SaleApiClient implements ISaleRepository {
                 sale.totalAmount,
                 sale.createdAt
             );
-        } catch (error) {
-            throw new Error(`Échec de la création de la vente`);
+        } catch (error:any) {
+            throw new Error(`Échec de la création de la vente ${error}`);
         }
     }
     async getSalesBetween(startDate: Date, endDate: Date) {

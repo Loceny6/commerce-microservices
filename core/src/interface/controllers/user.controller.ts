@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {Request, Response} from 'express';
 import {CreateUserUseCase} from '@/application/usecases/CreateUserUseCase.ts';
 import {GetUserUseCase} from '@/application/usecases/GetUserUseCase.ts';

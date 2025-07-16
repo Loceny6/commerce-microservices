@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {Request, Response} from "express";
 import {ProductApiClient} from "@/infrastructure/http/ProductApiClient.ts";
 import {SaleApiClient} from "@/infrastructure/http/SaleApiClient.ts";

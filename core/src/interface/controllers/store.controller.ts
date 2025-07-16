@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {Request, Response} from 'express';
 import {CreateStoreUseCase} from '@/application/usecases/CreateStoreUseCase.ts';
 import {GetStoreUseCase} from '@/application/usecases/GetStoreUseCase.ts';
@@ -5,8 +6,7 @@ import {PrismaStoreRepository} from '@/infrastructure/prisma/PrismaStoreReposito
 import {errorResponse, successResponse} from '../utils/api-response.utils';
 import {CreateSaleUsecase} from "@/application/usecases/CreateSaleUsecase.ts";
 import {SaleApiClient} from "@/infrastructure/http/SaleApiClient.ts";
-import {GenerateSalesReport} from "@/application/usecases/GenerateSalesReport.ts";
-import {ProductApiClient} from "@/infrastructure/http/ProductApiClient.ts";
+
 
 const storeRepo = new PrismaStoreRepository();
 

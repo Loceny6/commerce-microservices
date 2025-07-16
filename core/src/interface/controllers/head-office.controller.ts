@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
 import { CreateHeadOfficeUseCase } from '@/application/usecases/CreateHeadOfficeUseCase';
 import { PrismaHeadOfficeRepository } from '@/infrastructure/prisma/PrismaHeadOfficeRepository.ts';

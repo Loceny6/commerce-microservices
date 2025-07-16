@@ -1,9 +1,8 @@
-import {PrismaClient, UserRole} from '@prisma/client';
 import {IUserRepository} from '@/domain/repositories/IUserRepository.ts';
 import {User} from '@/domain/entities/User.ts';
 import {CreateUserDTO} from "@/application/dtos/create-user.dto.ts";
+import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
 
-const prisma = new PrismaClient();
 
 export class PrismaUserRepository implements IUserRepository {
     async create(

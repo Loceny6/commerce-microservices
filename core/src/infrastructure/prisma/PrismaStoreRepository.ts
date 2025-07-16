@@ -1,7 +1,6 @@
 import {IStoreRepository} from '@/domain/repositories/IStoreRepository.ts';
 import {Store} from '@/domain/entities/Store.ts';
 import {prisma} from "@/infrastructure/prisma/prisma-client.ts";
-import {StoreType} from "@prisma/client";
 import {CreateStoreDTO} from "@/application/dtos/create-store.dto.ts";
 
 export class PrismaStoreRepository implements IStoreRepository {
