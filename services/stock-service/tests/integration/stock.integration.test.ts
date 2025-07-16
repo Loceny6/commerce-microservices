@@ -4,8 +4,6 @@ import path from "path";
 import dotenv from "dotenv";
 import app from "@/app";
 import {execSync} from "child_process";
-
-
 jest.setTimeout(30000)
 
 dotenv.config({
