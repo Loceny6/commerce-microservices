@@ -2,13 +2,13 @@ name: Deploy core
 on:
   push:
     paths:
-      - 'services/core/**'
+      - 'core/**'
     branches:
       - main
       - labo5
   pull_request:
     paths:
-      - 'services/core/**'
+      - 'core/**'
     branches:
       - main
       - labo5

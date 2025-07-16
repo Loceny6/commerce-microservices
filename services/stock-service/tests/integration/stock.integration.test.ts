@@ -1,7 +1,10 @@
 import request from 'supertest';
+import {prisma} from "@/infrastructure/prisma/prisma-client";
 import path from "path";
 import dotenv from "dotenv";
 import app from "@/app";
+import {execSync} from "child_process";
+
 
 jest.setTimeout(30000)
 
@@ -13,6 +16,17 @@ dotenv.config({
 const API_TOKEN = process.env.API_TOKEN
 
 describe('Stock integration', () => {
+    beforeAll(async () => {
+        execSync('npx prisma migrate reset -f --skip-generate', {
+            cwd: process.cwd(),
+            stdio: 'inherit',
+            env: {...process.env}
+        })
+    });
+
+    afterAll(async () => {
+        await prisma.$disconnect();
+    });
 
     it('should create, update and fetch stocks with pagination', async () => {
         // CREATE
