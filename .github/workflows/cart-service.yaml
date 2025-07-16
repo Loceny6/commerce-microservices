@@ -24,7 +24,7 @@ jobs:
       postgres:
         image: postgres:15
         ports:
-          - 5431:5432
+          - 5432:5432
         env:
           POSTGRES_USER: test_user
           POSTGRES_PASSWORD: test_pass
@@ -41,7 +41,7 @@ jobs:
           - "6379:6379"
 
     env:
-      DATABASE_URL: "postgresql://test_user:test_pass@localhost:5433/testdb?schema=public"
+      DATABASE_URL: "postgresql://test_user:test_pass@localhost:5432/testdb?schema=public"
       API_TOKEN: 'test_api_token'
       PORT: '5001'
 

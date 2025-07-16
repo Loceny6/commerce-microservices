@@ -9,8 +9,8 @@ describe('UpdateStockQuantityUseCase', () => {
     const uc = new UpdateStockUseCase(mockRepo as IStockRepository);
 
     it('should update quantity and return the stock', async () => {
-        const result = await uc.execute({ stockId: 1, quantity: 20 });
-        expect(mockRepo.updateQuantity).toHaveBeenCalledWith(1, 20);
+        const result = await uc.execute({ storeId: 1, productId:1, quantity: 20 });
+        expect(mockRepo.updateQuantity).toHaveBeenCalledWith({"productId": 1, "quantity": 20, "storeId": 1});
         expect(result.quantity).toBe(20);
     });
 });

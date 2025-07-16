@@ -15,18 +15,7 @@ dotenv.config({
 
 const API_TOKEN = process.env.API_TOKEN
 
-describe('Cart integration', () => {
-    beforeAll(async () => {
-        execSync('npx prisma migrate reset -f --skip-generate', {
-            cwd: process.cwd(),
-            stdio: 'inherit',
-            env: {...process.env}
-        })
-    });
-
-    afterAll(async () => {
-        await prisma.$disconnect();
-    });
+describe('Stock integration', () => {
 
     it('should create, update and fetch stocks with pagination', async () => {
         // CREATE

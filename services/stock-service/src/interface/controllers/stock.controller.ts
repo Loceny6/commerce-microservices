@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {Request, Response} from 'express';
 import {PrismaStockRepository} from '@/infrastructure/prisma/PrismaStockRepository';
 import {CreateStockUseCase} from '@/application/usecases/create-stock.usecase';
