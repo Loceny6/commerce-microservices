@@ -3,5 +3,5 @@ left to right direction
 rectangle "Système de gestion de client" {
   usecase "Gérer un compte utilisateur" as UC1
 }
-Customer --> UC1
+Client --> UC1
 @enduml

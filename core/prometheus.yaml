@@ -4,7 +4,7 @@ global:
 scrape_configs:
   - job_name: 'node-backend'
     static_configs:
-      - targets: ['server-1:5000', 'server-2:5000', 'server-3:5000']
+      - targets: ['core:5009']
 
   - job_name: 'node-exporter'
     static_configs:

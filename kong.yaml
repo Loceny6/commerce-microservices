@@ -115,6 +115,9 @@ plugins:
       http_endpoint: http://logstash:5044
       method: POST
   - name: prometheus
+    config:
+      latency_metrics: true
+      status_code_metrics: true
 
 #  - name: cors
 #    config:

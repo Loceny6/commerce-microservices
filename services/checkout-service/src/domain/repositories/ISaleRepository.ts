@@ -1,6 +1,5 @@
-import { Cart } from '../entities/Cart.ts';
-import {CreateSaleDTO} from "@/application/dtos/create-sale-dto.ts";
+import {SaleDto} from "@/application/dtos/sale-dto.ts";
 
 export interface ISaleRepository {
-    createSale(data: CreateSaleDTO): Promise<Cart>;
+    createSale(data: SaleDto): Promise<SaleDto>;
 }

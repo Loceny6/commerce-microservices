@@ -2,26 +2,32 @@ import { CheckoutUseCase } from '@/application/usecases/CheckoutUseCase';
 import { ICartRepository } from '@/domain/repositories/ICartRepository';
 import { IStockRepository } from '@/domain/repositories/IStockRepository';
 import { ISaleRepository } from '@/domain/repositories/ISaleRepository';
-import { CartItem } from '@/domain/entities/CartItem.ts';
-import { Cart } from '@/domain/entities/Cart.ts';
+import {SaleDto} from "@/application/dtos/sale-dto.ts";
+import {CartDTO} from "@/application/dtos/cart.dto.ts";
 
 describe('CheckoutUseCase', () => {
-    const dummyItems = [new CartItem(1, 2, 10)];
+    const dummyItems = [{productId:1, quantity:2, unitPrice:10 }];
+    const dummyCart: CartDTO = {
+        customerId: 1,
+        items: dummyItems
+    };
+
+    const dummyPayment = {amount:20, method: 'CASH'} as const;
     const mockCartRepo: Partial<ICartRepository> = {
-        getItems: jest.fn().mockResolvedValue(dummyItems),
-        clearCart: jest.fn().mockResolvedValue(undefined),
+        getCustomerCart: jest.fn().mockResolvedValue(dummyCart),
+        clearCustomerCart: jest.fn().mockResolvedValue(undefined),
     };
     const mockStockRepo: Partial<IStockRepository> = {
         getAvailable: jest.fn().mockResolvedValue(5),
     };
-    const createdSale = new Cart(
-        1,
-        42,
-        'customer',
-        dummyItems,
-        20,
-        new Date()
-    );
+
+    const createdSale: SaleDto = {
+        userId:1,
+        storeId:1,
+        userType: "CUSTOMER",
+        items:dummyItems,
+        payment:dummyPayment
+    }
     const mockSaleRepo: Partial<ISaleRepository> = {
         createSale: jest.fn().mockResolvedValue(createdSale),
     };
@@ -33,22 +39,25 @@ describe('CheckoutUseCase', () => {
     );
 
     it('should process checkout successfully', async () => {
-        const result = await uc.execute(42);
-        expect(mockCartRepo.getItems).toHaveBeenCalledWith(42);
+        const result = await uc.execute(1);
+        expect(mockCartRepo.getCustomerCart).toHaveBeenCalledWith(1);
         expect(mockStockRepo.getAvailable).toHaveBeenCalledWith(1, 1);
-        expect(mockCartRepo.clearCart).toHaveBeenCalledWith(42);
+        expect(mockCartRepo.clearCustomerCart).toHaveBeenCalledWith(1);
         expect(mockSaleRepo.createSale).toHaveBeenCalled();
         expect(result).toBe(createdSale);
     });
 
     it('should throw if cart is empty', async () => {
-        (mockCartRepo.getItems as jest.Mock).mockResolvedValueOnce([]);
-        await expect(uc.execute(42)).rejects.toThrow('Panier vide');
+        (mockCartRepo.getCustomerCart as jest.Mock).mockResolvedValueOnce({
+            customerId: 1,
+            items: []
+        });
+        await expect(uc.execute(1)).rejects.toThrow('Panier vide');
     });
 
     it('should throw if stock insufficient', async () => {
-        (mockCartRepo.getItems as jest.Mock).mockResolvedValueOnce(dummyItems);
+        (mockCartRepo.getCustomerCart as jest.Mock).mockResolvedValueOnce(dummyCart);
         (mockStockRepo.getAvailable as jest.Mock).mockResolvedValueOnce(1);
-        await expect(uc.execute(42)).rejects.toThrow('Stock insuffisant');
+        await expect(uc.execute(1)).rejects.toThrow('Stock insuffisant');
     });
 });

@@ -1,1 +1,0 @@
-export interface UpdateStockDTO{ storeId: number; productId:number, quantity: number }

@@ -8,10 +8,6 @@ package "Application" {
 
 package "Domain" {
 
-  package "entities" {
-    class Cart
-    class CartItem
-  }
 
   package "repositories" {
     class ICartRepository
@@ -35,7 +31,6 @@ CheckoutUseCase --> ICartRepository
 CheckoutUseCase --> ISaleRepository
 CheckoutUseCase --> IStockRepository
 
-Cart --> CartItem
 
 ' Implémentations concrètes (dépendances inversées)
 StockApiClient ..|> IStockRepository

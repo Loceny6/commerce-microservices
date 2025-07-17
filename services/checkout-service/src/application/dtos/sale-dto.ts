@@ -1,4 +1,4 @@
-export interface CreateSaleDTO {
+export interface SaleDto {
     userId: number,
     userType: string,
     storeId: number

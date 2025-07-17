@@ -4,7 +4,7 @@ actor Employee
 actor ResponsableLogistique
 actor Gestionnaire
 
-rectangle "Système de gestion multi magasin" {
+rectangle "Système central du multi magasin" {
   usecase "Consulter stock central et \ndéclencher réapprovisionnement" as UC2
   usecase "Visualiser performances des magasins" as UC3
   usecase "Effectuer une vente" as UC5

@@ -3,14 +3,15 @@ left to right direction
 skinparam style strictuml
 
 actor "Employé magasin" as Employee
-actor "Admin logistique" as Admin
+actor "Client en ligne" as Customer
+actor "Admin logistique"
 
 rectangle "Système de vente" {
   usecase "Finalise une vente" as UC1
 }
 
 rectangle "Système de checkout" {
-  usecase "Vérifier etfinaliser\nune commande" as UC4
+  usecase "Vérifier et finaliser\nune commande" as UC4
 }
 
 rectangle "Système de gestion de stock" {
@@ -21,5 +22,6 @@ rectangle "Système de gestion de stock" {
 Employee --> UC1
 UC1 --> UC2 : déclenche automatiquement
 UC4 --> UC2 : déclenche automatiquement
-Admin -u-> UC3
+"Admin logistique"-u-> UC3
+Customer --> UC4
 @enduml

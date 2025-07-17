@@ -1,7 +1,17 @@
 @startuml
 skinparam style strictuml
 hide empty members
+package "Domain" {
+  package "entities" {
+    class Stock
+  }
 
+  package "repositories" {
+    class IStockRepository
+    class IStoreRepository
+    class IProductRepository
+  }
+}
 package "Application" {
   class GetStoreStockUseCase
   class GetProductStockUseCase
@@ -16,26 +26,14 @@ package "Application" {
   UpdateStockUseCase --> IStockRepository
 }
 
-package "Domain" {
-  package "entities" {
-    class Stock
-  }
 
-  package "repositories" {
-    class IStockRepository
-    class IStoreRepository
-    class IProductRepository
-  }
-}
 
 package "Infrastructure" {
   package prisma {
     class PrismaStockRepository
   }
 
-  package redis {
-    class RedisClient
-  }
+
 
   package http {
     class ProductApiClient
@@ -52,19 +50,6 @@ package "Interface" {
     class StockController
   }
 
-  package routes {
-    class StockRoutes
-  }
-
-  package middlewares {
-    class AuthMiddleware
-    class CacheMiddleware
-  }
-
-  StockRoutes --> AuthMiddleware
-  StockRoutes --> CacheMiddleware
-  CacheMiddleware --> StockController
-  CacheMiddleware --> RedisClient
 
   StockController --> CreateStockUseCase
   StockController --> GetStoreStockUseCase

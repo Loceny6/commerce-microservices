@@ -20,9 +20,6 @@ package "Infrastructure" {
   package prisma {
     class PrismaProductRepository
   }
-  package redis {
-    class RedisClient
-  }
 
   PrismaProductRepository ..|> IProductRepository
 }
@@ -34,14 +31,7 @@ package "Interface" {
   package routes {
     class ProductRoutes
   }
-  package middlewares {
-    class AuthMiddleware
-    class CacheMiddleware
-  }
-
-  ProductRoutes --> AuthMiddleware
   ProductRoutes --> ProductController
-  CacheMiddleware --> RedisClient
   ProductController --> CreateProductUseCase
   ProductController -r-> PrismaProductRepository
 }

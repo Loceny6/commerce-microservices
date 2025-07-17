@@ -33,10 +33,6 @@ package "Infrastructure" {
     class PrismaSaleRepository
   }
 
-  package redis {
-    class RedisClient
-  }
-
   package http {
     class StockApiClient
   }
@@ -50,19 +46,7 @@ package "Interface" {
     class SaleController
   }
 
-  package routes {
-    class SaleRoutes
-  }
 
-  package middlewares {
-    class AuthMiddleware
-    class CacheMiddleware
-  }
-
-  SaleRoutes --> AuthMiddleware
-  SaleRoutes --> CacheMiddleware
-  CacheMiddleware --> SaleController
-  CacheMiddleware --> RedisClient
 
   SaleController --> CreateSaleUseCase
   SaleController --> GetSaleBetweenDatesUseCase

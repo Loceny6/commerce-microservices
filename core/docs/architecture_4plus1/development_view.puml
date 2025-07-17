@@ -1,6 +1,25 @@
 @startuml
 left to right direction
 
+package "log430-partie2" {
+  package "app" {
+    [page.tsx] as p1
+    [layout.tsx]
+    [globals.css]
+  package "store/[storeId]/stocks" {
+    [page.tsx] as p2
+  }
+
+  package "dashboard" {
+    [page.tsx] as p3
+    [DashboardClient.tsx]
+  }
+package "actions" {
+  [updateProduct.ts]
+  [createReplenishmentRequest.ts]
+}
+}
+
 package "Core" {
 
   package "prisma" as prisma_schema {
@@ -56,4 +75,6 @@ package "Core" {
     Interface --> Domain
   }
 }
+}
+
 @enduml

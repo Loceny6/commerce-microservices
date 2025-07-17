@@ -40,7 +40,6 @@ function metricsMiddleware(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-// Handler pour exposer /metrics à Prometheus
 function metricsHandler(req: Request, res: Response) {
   res.set("Content-Type", register.contentType);
   register.metrics().then((metrics) => {

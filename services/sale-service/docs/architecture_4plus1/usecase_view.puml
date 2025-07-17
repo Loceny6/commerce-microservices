@@ -1,7 +1,14 @@
 @startuml
 left to right direction
-rectangle "Système de gestion de produit" {
-  usecase "Gérer un produit" as UC1
+actor "Client en ligne" as Customer
+actor "Employé magasin" as Employee
+rectangle "Système de gestion de vente" {
+  usecase "Gérer une vente" as UC1
 }
-"Admin logistic" --> UC1
+rectangle "Système de checkout" {
+  usecase "Vérifier et finaliser\nune commande" as UC2
+}
+Employee --> UC1
+Customer --> UC2
+UC2-->UC1 : Déclenchement automatique
 @enduml

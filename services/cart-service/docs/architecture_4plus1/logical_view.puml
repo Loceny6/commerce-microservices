@@ -1,19 +1,43 @@
 @startuml
+left to right direction
+skinparam style strictuml
 hide empty members
-Skinparam Style strictuml
-
-class Cart {
-  customerId: number
+package "Application" {
+  class AddToCartUseCase
+  class ClearCartUseCase
+  class GetCartUseCase
 }
 
-class CartItem {
-    productId : number
-    quantity : number
-    unitPrice: number
+package "Domain" {
+
+  package "entities" {
+    class Cart
+    class CartItem
+  }
+
+  package "repositories" {
+    class ICartRepository
+  }
 }
 
-' Relations
-CartItem "1..*"--"1" Cart : Content <
+package "Infrastructure/prisma" {
+  class PrismaCartRepository
+}
+
+package "Interface" {
+  class CartController
+}
+
+CartController -l-> AddToCartUseCase
+CartController --> ClearCartUseCase
+CartController --> GetCartUseCase
+ClearCartUseCase --> ICartRepository
+GetCartUseCase --> ICartRepository
+AddToCartUseCase --> ICartRepository
+PrismaCartRepository .u.> ICartRepository
+
+
+
 
 
 @enduml

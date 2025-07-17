@@ -1,38 +1,77 @@
 @startuml
+left to right direction
+skinparam style strictuml
 hide empty members
-Skinparam Style strictuml
-enum UserRole {
-  MANAGER
-  EMPLOYEE
-}
-enum StoreType {
-  REGULAR
-  LOGISTICS
-  ONLINE
+
+package "Infrastructure" {
+    package "prisma"{
+        class PrismaHeadOfficeRepository
+        class PrismaStoreRepository
+        class PrismaUserRepository
+    }
+     package "http"{
+            class ProductApiClient
+            class SaleApiClient
+        }
 }
 
-class User {
-  firstName: String
-  lastName: String
-  email: String
-  password: String
-  isConnected: Boolean
-  role: UserRole
+package "Interface" {
+  class HeadOfficeController
+  class ReportController
+  class UserController
+  class StoreController
 }
 
-class HeadOffice {
-  name: String
-  adresse: String
+package "Domain" {
+  package "entities" {
+    class HeadOffice
+    class Store
+    class User
+  }
+
+  package "repositories" {
+    class IHeadOfficeRepository
+    class ISaleRepository
+    class IProductRepository
+    class IStoreRepository
+    class IUserRepository
+  }
 }
 
-class Store {
-  name: String
-  adresse: String
-  type: StoreType
+package "Application" {
+    class CreateHeadOfficeUseCase
+    class CreateSaleUseCase
+    class CreateStoreUseCase
+    class CreateUserUseCase
+    class GenerateSalesReport
+    class GetStoreUseCase
+    class GetUserUseCase
+
+    CreateHeadOfficeUseCase --> IHeadOfficeRepository
+    CreateSaleUseCase --> ISaleRepository
+    GenerateSalesReport --> ISaleRepository
+    CreateStoreUseCase --> IStoreRepository
+    GetStoreUseCase --> IStoreRepository
+    CreateUserUseCase --> IUserRepository
+    GetUserUseCase --> IUserRepository
+    GenerateSalesReport --> IProductRepository
 }
 
-User --> Store : travaille pour >
-User --> HeadOffice : appartient à >
-Store --> HeadOffice : dépend de >
+
+PrismaHeadOfficeRepository ..> IHeadOfficeRepository
+PrismaStoreRepository ..> IStoreRepository
+PrismaUserRepository ..> IUserRepository
+
+ProductApiClient ..> IProductRepository
+SaleApiClient ..> ISaleRepository
+
+ReportController --> GenerateSalesReport
+HeadOfficeController --> CreateHeadOfficeUseCase
+StoreController --> CreateStoreUseCase
+StoreController --> CreateSaleUseCase
+StoreController --> GetStoreUseCase
+UserController --> CreateUserUseCase
+UserController --> GetUserUseCase
+
+
 @enduml
-

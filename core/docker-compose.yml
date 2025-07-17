@@ -12,6 +12,7 @@ services:
       API_TOKEN: ${API_TOKEN}
       BASE_URL: ${BASE_URL}
       KONG_API_KEY: ${KONG_API_KEY}
+      CACHE_ENABLED: true
     command: >
       sh -c "
         npm run prisma:deploy &&

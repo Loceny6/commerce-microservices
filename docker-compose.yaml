@@ -73,6 +73,7 @@
         - "9090:9090"
       networks:
         - kong-net
+        - log430-net
 
     kong-grafana:
       image: grafana/grafana

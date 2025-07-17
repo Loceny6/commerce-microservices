@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios';
 import {ISaleRepository} from '@/domain/repositories/ISaleRepository.ts';
-import {Sale} from '@/domain/entities/Sale';
-import {CreateSaleDTO} from "@/application/dtos/create-sale-dto.ts";
+import {SaleDTO} from "@/application/dtos/sale-dto.ts";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -12,10 +11,8 @@ const BASE_URL = process.env.BASE_URL!
 const SALE_API_TOKEN = process.env.SALE_API_TOKEN!
 
 export class SaleApiClient implements ISaleRepository {
-    constructor() {
-    }
 
-    async createSale(data: CreateSaleDTO): Promise<Sale> {
+    async createSale(data: SaleDTO) {
         try {
             const res = await axios.post(
                 `${BASE_URL}/sales`,
@@ -27,15 +24,8 @@ export class SaleApiClient implements ISaleRepository {
                     }
                 }
             );
-            const sale = res.data.data;
-            return new Sale(
-                sale.id,
-                sale.userId,
-                'customer',
-                sale.items,
-                sale.totalAmount,
-                sale.createdAt
-            );
+            return res.data.data;
+
         } catch (error:any) {
             throw new Error(`Échec de la création de la vente ${error}`);
         }

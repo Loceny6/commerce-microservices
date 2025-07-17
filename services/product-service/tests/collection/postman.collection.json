@@ -8,7 +8,18 @@
       "name": "Get All Products",
       "request": {
         "method": "GET",
-        "header": [],
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{KONG_API_KEY}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SERVICE_API_TOKEN}}",
+            "type": "text"
+          }
+        ],
         "url": {
           "raw": "http://localhost:5004/api/v1/products",
           "protocol": "http",
@@ -25,6 +36,38 @@
       }
     },
     {
+      "name": "Get Product by Id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{KONG_API_KEY}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SERVICE_API_TOKEN}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5004/api/v1/products/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5004",
+          "path": [
+            "api",
+            "v1",
+            "products",
+            "1"
+          ]
+        }
+      }
+    },
+    {
       "name": "Create Product",
       "request": {
         "method": "POST",
@@ -32,6 +75,16 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "apikey",
+            "value": "{{KONG_API_KEY}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SERVICE_API_TOKEN}}",
+            "type": "text"
           }
         ],
         "body": {
@@ -61,6 +114,16 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "apikey",
+            "value": "{{KONG_API_KEY}}",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{SERVICE_API_TOKEN}}",
+            "type": "text"
           }
         ],
         "body": {

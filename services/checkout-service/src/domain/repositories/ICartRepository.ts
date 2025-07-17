@@ -1,6 +1,6 @@
-import { CartItem } from '../entities/CartItem.ts';
+import {CartDTO} from "@/application/dtos/cart.dto.ts";
 
 export interface ICartRepository {
-    getItems(customerId: number): Promise<CartItem[]>;
-    clearCart(customerId: number): Promise<void>;
+    getCustomerCart(customerId: number): Promise<CartDTO>;
+    clearCustomerCart(customerId: number): Promise<void>;
 }
