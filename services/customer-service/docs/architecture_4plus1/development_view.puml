@@ -1,7 +1,8 @@
 @startuml
-left to right direction
+'left to right direction
+title Vue de Développement du microservice customer-service (structure DDD)
 
-package "cart-service" {
+package "customer-service" {
 
   package "prisma" as prisma_schema {
     [schema.prisma]
@@ -13,6 +14,12 @@ package "cart-service" {
     package "performance"
   }
 
+    package "docs" {
+      package "adr"
+      package "4+1 views"
+      package "swagger"
+    }
+
   package "src" {
 
     [app.ts]
@@ -23,8 +30,10 @@ package "cart-service" {
     }
 
     package "Domain" {
-      [Entities] --> [Repositories]
+      [Entities]
+      [Repositories]
       [UseCases] --> [Repositories]
+
     }
 
     package "Infrastructure" {
@@ -42,15 +51,16 @@ package "cart-service" {
     package "Interface" {
       [Controllers] --> [UseCases]
       [Routes] --> [Controllers]
-      [Middlewares] --> [Routes]
+      package "middlewares"{
+       [cacheMiddleWare] --> [redis-client.ts]
+        }
+      [middlewares] --> [Routes]
     }
 
     package "shared" {
       [logger.ts]
     }
 
-    Interface --> Application
-    Interface --> Domain
   }
 }
 @enduml

@@ -1,4 +1,5 @@
 @startuml
+title Vue de processus de product service\n
 |Client|
 start
 :Soumettre requête HTTP:8000\n(Bearer + API Key);

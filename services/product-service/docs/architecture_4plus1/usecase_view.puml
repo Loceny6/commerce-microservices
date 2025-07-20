@@ -1,5 +1,6 @@
 @startuml
 left to right direction
+title Vue de cas d'utilisation de product service
 rectangle "Système de gestion de produit" {
   usecase "Gérer un produit" as UC1
 }

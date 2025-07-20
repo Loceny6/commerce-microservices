@@ -1,5 +1,6 @@
 @startuml
 left to right direction
+title Vue de Développement du microservice customer-service (structure DDD)
 
 package "cart-service" {
 
@@ -12,7 +13,11 @@ package "cart-service" {
     package "integration"
     package "performance"
   }
-
+    package "docs" {
+      package "adr"
+      package "4+1 views"
+      package "swagger"
+    }
   package "src" {
 
     [app.ts]
@@ -23,7 +28,8 @@ package "cart-service" {
     }
 
     package "Domain" {
-      [Entities] --> [Repositories]
+      [Entities]
+      [Repositories]
       [UseCases] --> [Repositories]
     }
 
@@ -42,15 +48,15 @@ package "cart-service" {
     package "Interface" {
       [Controllers] --> [UseCases]
       [Routes] --> [Controllers]
-      [Middlewares] --> [Routes]
+      package "middlewares"{
+            [cacheMiddleWare] --> [redis-client.ts]
+             }
+           [middlewares] --> [Routes]
     }
 
     package "shared" {
       [logger.ts]
     }
-
-    Interface --> Application
-    Interface --> Domain
   }
 }
 @enduml

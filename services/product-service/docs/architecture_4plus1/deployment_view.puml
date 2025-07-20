@@ -1,4 +1,5 @@
 @startuml
+title Vue de déploiment de "product service"
 actor "Client (frontend ou service)" as Client
 
 node "API Gateway" as gateway {

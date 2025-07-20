@@ -1,4 +1,5 @@
 @startuml
+title Vue logique de product service
 skinparam style strictuml
 hide empty members
 
