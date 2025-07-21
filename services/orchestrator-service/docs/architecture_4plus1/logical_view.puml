@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+skinparam style strictuml
+hide empty members
+package "Application" {
+  class AddToCartUseCase
+  class ClearCartUseCase
+  class GetCartUseCase
+}
+
+package "Domain" {
+
+  package "entities" {
+    class Cart
+    class CartItem
+  }
+
+  package "repositories" {
+    class ICartRepository
+  }
+}
+
+package "Infrastructure/prisma" {
+  class PrismaCartRepository
+}
+
+package "Interface" {
+  class CartController
+}
+
+CartController -l-> AddToCartUseCase
+CartController --> ClearCartUseCase
+CartController --> GetCartUseCase
+ClearCartUseCase --> ICartRepository
+GetCartUseCase --> ICartRepository
+AddToCartUseCase --> ICartRepository
+PrismaCartRepository .u.> ICartRepository
+
+
+
+
+
+@enduml

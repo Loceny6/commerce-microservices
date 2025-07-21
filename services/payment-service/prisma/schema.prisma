@@ -1,0 +1,23 @@
+generator client {
+    provider      = "prisma-client-js"
+    binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Payment {
+    id        Int           @id @default(autoincrement())
+    amount    Float
+    method    PaymentMethod
+    refunded    Boolean       @default(false)
+    createdAt DateTime      @default(now())
+    updatedAt DateTime      @updatedAt
+}
+
+enum PaymentMethod {
+    CASH
+    CARD
+}

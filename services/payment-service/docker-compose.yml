@@ -1,0 +1,82 @@
+services:
+  payment-service:
+    build: .
+    container_name: 'payment-service-0'
+    ports:
+      - "5007:5007"
+    depends_on:
+      - payment-db
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@payment-db:5432/${DB_NAME}?schema=public
+      PORT: 5007
+
+    command: >
+      sh -c "
+        npm run prisma:deploy &&
+        npm run dev
+      "
+    networks:
+      - payment-net
+      - log430-net
+        
+  payment-db:
+    image: postgres:15
+    restart: always
+    container_name: 'payment-db'
+    ports:
+      - "5437:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - payment-data:/app
+    networks:
+      - payment-net
+
+  redis:
+    image: redis:7
+    container_name: payment-redis
+    ports:
+      - "6387:6379"
+    depends_on:
+      - payment-db
+    networks:
+      - payment-net
+
+  prometheus:
+    image: prom/prometheus
+    container_name: payment-prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9097:9090"
+    networks:
+      - payment-net
+
+  grafana:
+    image: grafana/grafana
+    container_name: payment-grafana
+    ports:
+      - "3007:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - payment-grafana-data:/var/lib/grafana
+    networks:
+      - payment-net
+
+volumes:
+  payment-data:
+  payment-grafana-data:
+
+networks:
+  payment-net:
+  log430-net:
+    external: true

@@ -1,0 +1,9 @@
+import {ICartRepository} from "@/domain/repositories/ICartRepository";
+import {AddCartDTO} from "@/application/dtos/add-cart-dto";
+
+export class AddToCartUseCase {
+    constructor(private repo: ICartRepository) {}
+    async execute(input: AddCartDTO) {
+        return this.repo.addItem(input);
+    }
+}

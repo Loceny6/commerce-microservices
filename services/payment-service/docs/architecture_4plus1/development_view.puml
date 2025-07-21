@@ -1,0 +1,62 @@
+@startuml
+left to right direction
+title Vue de Développement du microservice customer-service (structure DDD)
+
+package "cart-service" {
+
+  package "prisma" as prisma_schema {
+    [schema.prisma]
+  }
+
+  package "tests" {
+    package "unit"
+    package "integration"
+    package "performance"
+  }
+    package "docs" {
+      package "adr"
+      package "4+1 views"
+      package "swagger"
+    }
+  package "src" {
+
+    [app.ts]
+    [index.ts]
+
+    package "Application" {
+      [UseCases] --> [DTOs]
+    }
+
+    package "Domain" {
+      [Entities]
+      [Repositories]
+      [UseCases] --> [Repositories]
+    }
+
+    package "Infrastructure" {
+      package "prisma" {
+        [prisma-client.ts]
+        [Prisma.*.Repository.ts] --> [prisma-client.ts]
+      }
+      package "redis" {
+        [redis-client.ts]
+      }
+
+      [Prisma.*.Repository.ts] --> [Repositories]
+    }
+
+    package "Interface" {
+      [Controllers] --> [UseCases]
+      [Routes] --> [Controllers]
+      package "middlewares"{
+            [cacheMiddleWare] --> [redis-client.ts]
+             }
+           [middlewares] --> [Routes]
+    }
+
+    package "shared" {
+      [logger.ts]
+    }
+  }
+}
+@enduml
