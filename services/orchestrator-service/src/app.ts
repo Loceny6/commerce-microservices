@@ -14,6 +14,7 @@ import { SaleApiClient } from "./infrastructure/http/SaleApiClient";
 import { StockApiClient } from "./infrastructure/http/StockApiClient";
 import { PaymentApiClient } from "./infrastructure/http/PaymentApiClient";
 import { CartApiClient } from "./infrastructure/http/CartApiClient";
+import { config } from "./config/config";
 
 const BASE_URL = process.env.BASE_URL!
 dotenv.config();
@@ -34,10 +35,10 @@ app.use(cors({
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Routes
-const saleClient = new SaleApiClient(BASE_URL);
-const cartClient = new CartApiClient(BASE_URL);
-const paymentClient = new PaymentApiClient(BASE_URL);
-const stockClient = new StockApiClient();
+const saleClient = new SaleApiClient(config.baseUrl!, config.services.sale.headers);
+const cartClient = new CartApiClient(config.baseUrl!, config.services.cart.headers);
+const paymentClient = new PaymentApiClient(config.baseUrl!, config.services.payment.headers);
+const stockClient = new StockApiClient(config.baseUrl!, config.services.stock.headers);
 
 const sagaController = new SagaController(stockClient, cartClient, paymentClient, saleClient);
 app.use("/api/v1/checkout", sagaRouter(sagaController));

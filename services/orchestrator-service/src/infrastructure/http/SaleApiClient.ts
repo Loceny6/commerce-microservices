@@ -3,18 +3,14 @@ import { SaleDTO } from "@/interface/dtos/sale.dto";
 import axios from "axios";
 
 export class SaleApiClient implements ISaleRepository {
-    constructor(private readonly baseUrl: string) { }
+    constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) { }
     async createSale(data: SaleDTO): Promise<SaleDTO> {
         try {
             const sale = await axios.post<SaleDTO>(
                 `${this.baseUrl}/sales`,
                 data,
                 {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        apikey: `${process.env.KONG_API_KEY}`,
-                        Authorization: `Bearer ${process.env.SALE_SERVICE_TOKEN}`,
-                    },
+                    headers: this.headers,
                 }
             );
             return sale.data;

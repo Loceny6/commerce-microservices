@@ -2,17 +2,13 @@ import { IPaymentRepository } from "@/domain/repositories/IPaymentRepository";
 import axios from "axios";
 
 export class PaymentApiClient implements IPaymentRepository {
-    constructor(private readonly baseUrl: string) {}
+    constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) {}
     async pay(data: { amount: number; method: string }): Promise<{ paymentId: number }> {
         const response = await axios.post(
             `${this.baseUrl}/payments`, 
             data,
             {
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: `${process.env.KONG_API_KEY}`,
-                    Authorization: `Bearer ${process.env.PAYMENT_SERVICE_TOKEN}`,
-                },
+                headers: this.headers,
             }
         );
         if (response.status !== 200) {
@@ -24,13 +20,9 @@ export class PaymentApiClient implements IPaymentRepository {
     async refund(paymentId: number): Promise<void> {
         const response = await axios.post(
             `${this.baseUrl}/payments/${paymentId}/refund`,
-            {}, // Assuming refund amount is 0 for full refund
+            {}, 
             {
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: `${process.env.KONG_API_KEY}`,
-                    Authorization: `Bearer ${process.env.PAYMENT_SERVICE_TOKEN}`,
-                },
+                headers: this.headers,
             }
         );
         if (response.status !== 200) {

@@ -9,7 +9,7 @@ if (API Key invalide) then (oui)
   :Retourner 401 Unauthorized;
   stop
 endif
-:Proxy vers cart-service :5004;
+:Proxy vers product-service :5004;
 
 |product-service|
 :Vérifier token JWT;

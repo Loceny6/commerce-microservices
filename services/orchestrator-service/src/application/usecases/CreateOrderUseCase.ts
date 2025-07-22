@@ -19,7 +19,7 @@ export class CreateOrderSaga {
         }
 
         for (const item of cart.items) {
-            if (!await this.stockRepository.checkStockAvailability(item.productId, item.quantity)) {
+            if (!await this.stockRepository.checkStockAvailability(1, item.productId, item.quantity)) {
 
                 throw new Error(`Insufficient stock for product ${item.productId}`);
             }
@@ -30,7 +30,7 @@ export class CreateOrderSaga {
         }
 
         try {
-            await this.stockRepository.reserve(cart.items);
+            await this.stockRepository.reserve(1,cart.items);
             const totalAmount = cart.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
             const payment = await this.paymentRepository.pay({ amount: totalAmount, method: 'CARD' });
             paymentId = payment.paymentId;
@@ -49,7 +49,7 @@ export class CreateOrderSaga {
             if (paymentId !== null) {
                 await this.paymentRepository.refund(paymentId);
             }
-            await this.stockRepository.release(cart.items);
+            await this.stockRepository.release(1,cart.items);
             return { status: 'CommandeAnnulée', reason: error.message };
         }
     }
