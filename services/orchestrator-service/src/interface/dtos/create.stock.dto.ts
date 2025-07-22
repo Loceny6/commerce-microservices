@@ -1,0 +1,1 @@
+export interface CreateStockDTO { productId: number; storeId: number; quantity: number }

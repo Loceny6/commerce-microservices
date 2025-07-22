@@ -1,1 +1,2 @@
 export interface AddCartDTO { customerId: number; productId: number; quantity: number; unitPrice: number }
+export interface CartDTO { customerId: number; items:{ productId: number; quantity: number; unitPrice: number} }

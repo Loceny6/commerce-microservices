@@ -1,1 +1,0 @@
-export interface AddCartDTO { customerId: number; productId: number; quantity: number; unitPrice: number }
