@@ -6,14 +6,14 @@ on:
             - ".github/workflows/saga-service.yaml"
         branches:
             - main
-            - labo5
+            - labo6
     pull_request:
         paths:
             - "services/saga-service/**"
             - ".github/workflows/saga-service.yaml"
         branches:
             - main
-            - labo5
+            - labo6
 
 jobs:
     lint-test-build-publish:

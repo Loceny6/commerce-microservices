@@ -9,7 +9,7 @@ export class CartApiClient implements ICartRepository {
 
     async getCartByCustomerId(customerId: number): Promise<any> {
         try {
-            const response = await axios.get(`${this.baseUrl}/carts/${customerId}`, { headers: this.headers });
+            const response = await axios.get(`${this.baseUrl}/cart/customer/${customerId}/items`, { headers: this.headers });
             return response.data;
         }
         catch (error:any) {

@@ -36,7 +36,19 @@ export const createStockController = async (req: Request, res: Response) => {
 export const updateStockController = async (req: Request, res: Response) => {
     const path = req.originalUrl
     try {
-        const { storeId, productId, quantity } = req.body;
+        const productId = parseInt(req.params.productId, 10);
+        const storeId = parseInt(req.params.storeId, 10);
+        if (isNaN(productId) || isNaN(storeId)) {
+            return res.status(400).json(errorResponse(path, "L'id du produit et du magasin sont obligatoires et doivent être des nombres"));
+        }
+        if (productId <= 0 || storeId <= 0) {
+            return res.status(400).json(errorResponse(path, "L'id du produit et du magasin doivent être supérieurs à zéro"));
+        }
+        if (!req.body.quantity || req.body.quantity <= 0) {
+            return res.status(400).json(errorResponse(path, "La quantité est obligatoire et doit être supérieure à zéro"));
+        }
+        
+        const { quantity } = req.body;
         if (!quantity || quantity <= 0) {
             return res.status(400).json(errorResponse(path, "La quantité est obligatoire et doit être supérieure à zéro"))
         }

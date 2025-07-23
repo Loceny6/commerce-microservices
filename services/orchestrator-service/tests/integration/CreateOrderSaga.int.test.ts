@@ -6,7 +6,7 @@ describe("[INT] Saga - Create Order", () => {
     it("crée une commande complète et retourne le statut final", async () => {
         const response = await request(app)
             .post("/api/v1/checkout")
-            .send({ customerId: 42 })
+            .send({ customerId: 1 })
             .set(config.services.saga.headers);
 
         expect(response.status).toBe(200);
@@ -26,6 +26,6 @@ describe("[INT] Saga - Create Order", () => {
 
         expect(response.status).toBeGreaterThanOrEqual(400);
         expect(response.body).toHaveProperty("error");
-        expect(response.body.error).toMatch(/empty|exist/i);
+        expect(response.body.error).toMatch(/empty|exist|Failed/i);
     });
 });

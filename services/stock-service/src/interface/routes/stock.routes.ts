@@ -1,7 +1,6 @@
 import {Router} from 'express';
 import {
     createStockController,
-    updateStockController,
 } from '@/interface/controllers/stock.controller';
 
 const router = Router();
@@ -12,9 +11,6 @@ router.post('/', async (req, res) => {
     await createStockController(req, res)
 });
 
-// Mettre à jour un stock existant
-router.put('/', async (req, res) => {
-    await updateStockController(req, res)
-});
+
 
 export default router;
