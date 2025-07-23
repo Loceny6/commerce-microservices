@@ -1,26 +1,33 @@
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "debian-openssl-3.0.x"]
+    provider      = "prisma-client-js"
+    binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
 }
 
-model Cart {
-  id         Int        @id @default(autoincrement())
-  customerId Int        @unique
-  items      CartItem[]
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+model SagaLog {
+    id          Int      @id @default(autoincrement())
+    customerId  Int
+    status      String
+    currentStep String
+    error       String?
+    createdAt   DateTime @default(now())
+
+    steps SagaStep[]
 }
 
-model CartItem {
-  id        Int  @id @default(autoincrement())
-  cartId    Int
-  productId Int
-  quantity  Int
-  unitPrice Int
-  Cart      Cart @relation(fields: [cartId], references: [id])
+model SagaStep {
+    id        Int      @id @default(autoincrement())
+    stepName  String
+    status    String // 'success' | 'failure'
+    timestamp DateTime
+    details   String?
+
+    sagaLogId Int
+    sagaLog   SagaLog @relation(fields: [sagaLogId], references: [id])
+
+    @@index([sagaLogId])
 }

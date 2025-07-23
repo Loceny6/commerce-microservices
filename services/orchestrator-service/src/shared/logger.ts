@@ -32,12 +32,15 @@ const options: Options<IncomingMessage, ServerResponse<IncomingMessage>> = {
         res(res) {
             return {
                 statusCode: res.statusCode,
-                statusMessage: res.body
             };
         },
     },
 };
 
 const loggerMiddleware = pinoHttp(options);
+const createLogger = (context: string) => {
+    return logger.child({ context });
+}
 
-export { logger, loggerMiddleware };
+
+export { logger, loggerMiddleware, createLogger };

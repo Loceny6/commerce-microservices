@@ -29,6 +29,7 @@ app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 const paymentRepository = new PrismaPaymentRepository();
 const paymentController = new PaymentController(paymentRepository);
+
 app.use("/api/v1/payments", paymentRouter(paymentController));
 
 export default app;

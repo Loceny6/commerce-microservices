@@ -1,13 +1,15 @@
 services:
   payment-service:
     build: .
-    container_name: 'payment-service-0'
+    container_name: 'payment-service'
     ports:
       - "5007:5007"
     depends_on:
       - payment-db
+      - redis
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@payment-db:5432/${DB_NAME}?schema=public
+      API_TOKEN: ${API_TOKEN}
       PORT: 5007
 
     command: >

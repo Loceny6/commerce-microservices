@@ -1,14 +1,14 @@
 services:
-  cart-service-0:
+  saga-service:
     build: .
-    container_name: 'cart-service-0'
+    container_name: 'saga-service'
     ports:
-      - "5000:5000"
+      - "5002:5002"
     depends_on:
-      - cart-db
+      - saga-db
     environment:
-      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@cart-db:5432/${DB_NAME}?schema=public
-      PORT: 5000
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@saga-db:5432/${DB_NAME}?schema=public
+      PORT: 5002
 
     command: >
       sh -c "
@@ -16,34 +16,15 @@ services:
         npm run dev
       "
     networks:
-      - cart-net
-      - log430-net
-
-  cart-service-1:
-    build: .
-    container_name: 'cart-service-1'
-    ports:
-      - "5001:5001"
-    depends_on:
-      - cart-db
-    environment:
-      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@cart-db:5432/${DB_NAME}?schema=public
-      PORT: 5001
-    command: >
-      sh -c "
-        npm run prisma:deploy &&
-        npm run dev
-      "
-    networks:
-      - cart-net
+      - saga-net
       - log430-net
         
-  cart-db:
+  saga-db:
     image: postgres:15
     restart: always
-    container_name: 'cart-db'
+    container_name: 'saga-db'
     ports:
-      - "5431:5432"
+      - "5432:5432"
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
@@ -54,62 +35,48 @@ services:
       timeout: 5s
       retries: 5
     volumes:
-      - cart-data:/app
+      - saga-data:/app
     networks:
-      - cart-net
+      - saga-net
 
   redis:
     image: redis:7
-    container_name: cart-redis
+    container_name: saga-redis
     ports:
-      - "6381:6379"
+      - "6382:6379"
     depends_on:
-      - cart-db
+      - saga-db
     networks:
-      - cart-net
-
-  #  nginx:
-  #    image: nginx:latest
-  #    container_name: cart-nginx
-  #    ports:
-  #      - "8081:80"
-  #    volumes:
-  #      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-  #    depends_on:
-  #      - server-1
-  #      - server-2
-  #      - server-3
-  #  networks:
-  #    - cart-net
+      - saga-net
 
   prometheus:
     image: prom/prometheus
-    container_name: cart-prometheus
+    container_name: saga-prometheus
     volumes:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yml
     ports:
-      - "9091:9090"
+      - "9092:9090"
     networks:
-      - cart-net
+      - saga-net
 
   grafana:
     image: grafana/grafana
-    container_name: cart-grafana
+    container_name: saga-grafana
     ports:
-      - "3001:3000"
+      - "3002:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
-      - cart-grafana-data:/var/lib/grafana
+      - saga-grafana-data:/var/lib/grafana
     networks:
-      - cart-net
+      - saga-net
 
 volumes:
-  cart-data:
-  cart-grafana-data:
+  saga-data:
+  saga-grafana-data:
 
 networks:
-  cart-net:
+  saga-net:
   log430-net:
     external: true

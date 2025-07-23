@@ -1,7 +1,7 @@
 import request from 'supertest';
 import app from '@/app';
 
-describe('Payment Integration (no mocks)', () => {
+describe('Payment Integration', () => {
     it('should create a payment (POST /api/v1/payments)', async () => {
         const res = await request(app)
             .post('/api/v1/payments')

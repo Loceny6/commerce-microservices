@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
-import { PrismaCartRepository } from '@/infrastructure/prisma/PrismaCartRepository';
 import { errorResponse, successResponse } from '../utils/api-response.utils';
 import { IStockRepository } from '@/domain/repositories/IStockRepository';
 import { ICartRepository } from '@/domain/repositories/ICartRepository';
 import { IPaymentRepository } from '@/domain/repositories/IPaymentRepository';
 import { ISaleRepository } from '@/domain/repositories/ISaleRepository';
 import { CreateOrderSaga } from '@/application/usecases/CreateOrderUseCase';
+import { PrismaSagaLogRepository } from '@/infrastructure/prisma/PrismaSagaLogRepository';
 
 
 export class SagaController {
@@ -14,12 +14,14 @@ export class SagaController {
     constructor(private readonly stockRepo: IStockRepository,
         private readonly cartRepo: ICartRepository,
         private readonly paymentRepo: IPaymentRepository,
-        private readonly saleRepo: ISaleRepository) {
+        private readonly saleRepo: ISaleRepository,
+        private readonly sagaRepo: PrismaSagaLogRepository) {
         this.uc = new CreateOrderSaga(
             this.cartRepo,
             this.stockRepo,
             this.paymentRepo,
             this.saleRepo,
+            this.sagaRepo
         );
     }
     createOrder = async (req: Request, res: Response) => {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ISaleRepository } from "@/domain/repositories/ISaleRepository";
 import { SaleDTO } from "@/interface/dtos/sale.dto";
 import axios from "axios";
@@ -16,7 +17,6 @@ export class SaleApiClient implements ISaleRepository {
             return sale.data;
         }
         catch (error: any) {
-            console.error('Error creating sale:', error);
             throw new Error(`Failed to create sale: ${error.message}`);
         }
     }
