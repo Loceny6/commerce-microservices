@@ -10,8 +10,8 @@ export class StockApiClient implements IStockRepository {
     async updateStock(input: UpdateStockDTO): Promise<void> {
         try {
             await axios.put(
-                `${BASEURL}/stocks`,
-                input,
+                `${BASEURL}/stocks/stores/${input.storeId}/products/${input.productId}`,
+                {quantity: input.quantity},
                 {
                     headers: {
                         apikey: `${KONG_API_KEY}`,
