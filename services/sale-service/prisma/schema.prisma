@@ -8,11 +8,6 @@ datasource db {
     url      = env("DATABASE_URL")
 }
 
-enum PaymentMethod {
-    CASH
-    CARD
-}
-
 model Sale {
     id         Int         @id @default(autoincrement())
     createdAt  DateTime    @default(now())
@@ -21,7 +16,7 @@ model Sale {
     storeId    Int
     total      Float
     items      SaleItem[]
-    payment    Payment?
+    paymentId  Int?
     saleReturn SaleReturn?
 
     @@index([storeId, createdAt])
@@ -35,16 +30,6 @@ model SaleItem {
     unitPrice  Float
     returnItem ReturnedItem?
     sale       Sale?         @relation(fields: [saleId], references: [id])
-
-    @@index([saleId])
-}
-
-model Payment {
-    id         Int           @id @default(autoincrement())
-    saleId     Int           @unique
-    paidAmount Float
-    method     PaymentMethod
-    sale       Sale          @relation(fields: [saleId], references: [id])
 
     @@index([saleId])
 }

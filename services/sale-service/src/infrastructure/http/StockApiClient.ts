@@ -1,17 +1,17 @@
-import {UpdateStockDTO} from "@/application/dtos/update-stock.dto.ts";
+import { UpdateStockDTO } from "@/application/dtos/update-stock.dto.ts";
 import axios from "axios";
-import {IStockRepository} from "@/domain/repositories/IStockRepository.ts";
+import { IStockRepository } from "@/domain/repositories/IStockRepository.ts";
 
 const BASEURL = process.env.BASE_URL;
 const KONG_API_KEY = process.env.KONG_API_KEY;
 const STOCK_API_TOKEN = process.env.STOCK_API_TOKEN;
 
 export class StockApiClient implements IStockRepository {
-    async updateStock(input: UpdateStockDTO): Promise<void> {
+    async reserveStock(input: UpdateStockDTO): Promise<void> {
         try {
             await axios.put(
                 `${BASEURL}/stocks/stores/${input.storeId}/products/${input.productId}`,
-                {quantity: input.quantity},
+                { quantity: input.quantity },
                 {
                     headers: {
                         apikey: `${KONG_API_KEY}`,

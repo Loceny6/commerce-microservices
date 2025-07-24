@@ -1,22 +1,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {Request, Response} from 'express'
-import {PrismaSaleRepository} from '@/infrastructure/prisma/prisma-sale.repository'
-import {GetSales} from '@/application/usecases/get-sales'
-import {CreateSale} from '@/application/usecases/create-sale'
-import {getPagination, buildPagination} from '../utils/pagination'
-import {errorResponse, successResponse} from "@/interface/utils/api-response.utils.ts";
-import {GetSalesBetweenDates} from "@/application/usecases/get-sales-between-dates.ts";
-import {StockApiClient} from "@/infrastructure/http/StockApiClient.ts";
+import { Request, Response } from 'express'
+import { PrismaSaleRepository } from '@/infrastructure/prisma/prisma-sale.repository'
+import { GetSales } from '@/application/usecases/get-sales'
+import { CreateSale } from '@/application/usecases/create-sale'
+import { getPagination, buildPagination } from '../utils/pagination'
+import { errorResponse, successResponse } from "@/interface/utils/api-response.utils.ts";
+import { GetSalesBetweenDates } from "@/application/usecases/get-sales-between-dates.ts";
+import { StockApiClient } from "@/infrastructure/http/StockApiClient.ts";
+import { PaymentApiClient } from '@/infrastructure/http/PaymentApiClient'
 
 const repo = new PrismaSaleRepository()
 const stockClient = new StockApiClient()
+const paymentClient = new PaymentApiClient()
 
 export async function getAllSalesController(req: Request, res: Response) {
     const path = req.originalUrl
     try {
-        const {page, size, skip} = getPagination(req.query)
+        const { page, size, skip } = getPagination(req.query)
         const uc = new GetSales(repo)
-        const {sales, totalItems} = await uc.execute(skip, size)
+        const { sales, totalItems } = await uc.execute(skip, size)
         const pagination = buildPagination(page, size, totalItems)
         return res.status(200).json(successResponse(sales, path, 'Ventes récupérée avec succès', pagination))
     } catch (err: any) {
@@ -27,12 +29,12 @@ export async function getAllSalesController(req: Request, res: Response) {
 export async function createSaleController(req: Request, res: Response) {
     const path = req.originalUrl
     try {
-        const {userId, userType, storeId, items, payment} = req.body
-        if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0 || !payment?.amount || !payment?.method) {
+        const { userId, userType, storeId, items, } = req.body
+        if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0 ) {
             return res.status(400).json(errorResponse(path, 'Données de vente invalides.', 400))
         }
-        const uc = new CreateSale(repo, stockClient)
-        const sale = await uc.execute({userId, userType, storeId, items, payment})
+        const uc = new CreateSale(repo, stockClient, paymentClient)
+        const sale = await uc.execute({userId, userType, storeId, items})
         return res.status(201).json(successResponse(sale, path, 'Vente créer avec succès'))
     } catch (err: any) {
         console.error('createSale error:', err)
@@ -45,7 +47,7 @@ export async function getSalesBetweenDatesController(
     res: Response
 ) {
     const path = req.originalUrl;
-    const {start, end} = req.query;
+    const { start, end } = req.query;
     if (!start || !end) {
         return res
             .status(400)
