@@ -18,7 +18,6 @@ describe("[INT] Saga - Create Order", () => {
     });
 
     it("retourne une erreur si le panier est vide", async () => {
-        // On suppose que le client 9999 n'a pas de panier
         const response = await request(app)
             .post("/api/v1/checkout")
             .send({ customerId: 9999 })
