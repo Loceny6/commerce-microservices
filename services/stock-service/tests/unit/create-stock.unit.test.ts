@@ -14,7 +14,7 @@ describe('CreateStockUseCase', () => {
     const mockProductRepo: IStoreRepository = {
         exists: jest.fn().mockResolvedValue(true),
     };
-    const uc = new CreateStockUseCase(mockRepo as IStockRepository, mockStoreRepo as IStoreRepository, mockProductRepo as IProductRepository);
+    const uc = new CreateStockUseCase(mockRepo as IStockRepository, mockStoreRepo, mockProductRepo as IProductRepository);
 
     it('should create a stock and return it', async () => {
         const result = await uc.execute({productId: 2, storeId: 3, quantity: 10});

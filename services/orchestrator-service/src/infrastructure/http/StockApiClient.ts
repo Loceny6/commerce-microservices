@@ -19,7 +19,7 @@ export class StockApiClient implements IStockRepository {
 
     async reserve(storeId: number, items: { productId: number; quantity: number }[]): Promise<void> {
         const promises = items.map(item =>
-            axios.put(`${this.baseUrl}/stocks/stores/${storeId}/products/${item.productId}`,
+            axios.put(`${this.baseUrl}/stocks/stores/${storeId}/products/${item.productId}/reserve`,
                 { quantity: item.quantity },
                 {
                     headers: this.headers
@@ -35,7 +35,7 @@ export class StockApiClient implements IStockRepository {
 
     async release(storeId: number, items: { productId: number; quantity: number }[]): Promise<void> {
         const promises = items.map(item =>
-            axios.put(`${this.baseUrl}/stocks/stores/${storeId}/products/${item.productId}`,
+            axios.put(`${this.baseUrl}/stocks/stores/${storeId}/products/${item.productId}/release`,
                 { quantity: item.quantity },
 
                 {

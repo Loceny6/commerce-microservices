@@ -18,7 +18,7 @@ describe("CreateOrderSaga", () => {
     let useCase: CreateOrderSaga;
 
     beforeEach(() => {
-        cartRepository = { getCartByCustomerId: jest.fn() };
+        cartRepository = { getCartByCustomerId: jest.fn(), clearCart: jest.fn() };
         stockRepository = {
             checkStockAvailability: jest.fn(),
             reserve: jest.fn(),
@@ -45,6 +45,7 @@ describe("CreateOrderSaga", () => {
         stockRepository.reserve.mockResolvedValue(undefined);
         paymentRepository.pay.mockResolvedValue({ paymentId: 123 });
         saleRepository.createSale.mockResolvedValue(undefined);
+        cartRepository.clearCart.mockResolvedValue(undefined);
         sagaLogRepository.saveSagaLog.mockResolvedValue(undefined);
 
         const result = await useCase.execute(42);

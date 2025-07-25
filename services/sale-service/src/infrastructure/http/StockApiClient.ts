@@ -10,7 +10,7 @@ export class StockApiClient implements IStockRepository {
     async reserveStock(input: UpdateStockDTO): Promise<void> {
         try {
             await axios.put(
-                `${BASEURL}/stocks/stores/${input.storeId}/products/${input.productId}`,
+                `${BASEURL}/stocks/stores/${input.storeId}/products/${input.productId}/reserve`,
                 { quantity: input.quantity },
                 {
                     headers: {

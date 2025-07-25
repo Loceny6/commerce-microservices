@@ -95,3 +95,41 @@ export const getStoreProductStocksController = async (req: Request, res: Respons
         return res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur lors de la récupération du stock.', 500, err.message));
     }
 }
+
+export const reserveStockController = async (req: Request, res: Response) => {
+    const path = req.originalUrl;
+    const storeId = parseInt(req.params.storeId, 10);
+    const productId = parseInt(req.params.productId, 10);
+    if (isNaN(storeId) || isNaN(productId) || productId <= 0 || storeId <= 0) {
+        return res.status(400).json(errorResponse(path, 'L\'id du magasin et du produit doivent être des nombres valides supérieurs à zéro.'));
+    }   
+    try {
+        const { quantity } = req.body;
+        if (!quantity || quantity <= 0) {
+            return res.status(400).json(errorResponse(path, 'La quantité est obligatoire et doit être supérieure à zéro.'));
+        }
+        const stock = await repo.reserveStock(storeId, productId, quantity);
+        return res.status(200).json(successResponse(stock, path, 'Stock réservé avec succès'));
+    } catch (err: any) {
+        return res.status(500).json(errorResponse(path, 'Erreur serveur lors de la réservation du stock.', 500, err.message));
+    }
+};
+
+export const releaseStockController = async (req: Request, res: Response) => {
+    const path = req.originalUrl;
+    const storeId = parseInt(req.params.storeId, 10);
+    const productId = parseInt(req.params.productId, 10);
+    if (isNaN(storeId) || isNaN(productId) || productId <= 0 || storeId <= 0) {
+        return res.status(400).json(errorResponse(path, 'L\'id du magasin et du produit doivent être des nombres valides supérieurs à zéro.'));
+    }   
+    try {
+        const { quantity } = req.body;
+        if (!quantity || quantity <= 0) {
+            return res.status(400).json(errorResponse(path, 'La quantité est obligatoire et doit être supérieure à zéro.'));
+        }
+        const stock = await repo.releaseStock(storeId, productId, quantity);
+        return res.status(200).json(successResponse(stock, path, 'Stock libéré avec succès'));
+    } catch (err: any) {
+        return res.status(500).json(errorResponse(path, 'Erreur serveur lors de la libération du stock.', 500, err.message));
+    }
+};

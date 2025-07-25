@@ -7,4 +7,6 @@ export interface IStockRepository {
     updateQuantity(data:UpdateStockDTO): Promise<Stock>;
     findByStore(storeId: number, take:number, skip:number): Promise<GetStockDTO>;
     findStoreProductStock(storeId:number, productId: number): Promise<Stock>;
+    reserveStock(storeId:number, productId:number,quantity: number): Promise<Stock>;
+    releaseStock(storeId:number, productId:number,quantity: number): Promise<Stock>;
 }
