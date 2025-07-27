@@ -17,16 +17,21 @@ export class CreateSale {
         if (data.items.some(item => item.unitPrice <= 0)) {
             throw new Error('Prix unitaire doit être supérieur à 0');
         }
-        const paymentId = await this.paymentRepo.pay({
-            amount: data.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
-            method: 'CASH' 
-        });
-        if (!paymentId) {
-            throw new Error('Échec du paiement');
-        }
-        data.paymentId = paymentId;
 
-        if (data.storeId === 1) {
+        if (!data.paymentId) {
+            const paymentId = await this.paymentRepo.pay({
+                amount: data.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
+                method: 'CASH'
+            });
+            if (!paymentId) {
+                throw new Error('Échec du paiement');
+            }
+            data.paymentId = paymentId;
+        }
+
+        const sale = this.repo.create(data)
+        
+        if (data.storeId !== 1) {
             for (const it of data.items) {
                 const dto: UpdateStockDTO = {
                     storeId: data.storeId,
@@ -36,6 +41,6 @@ export class CreateSale {
                 await this.stockRepo.reserveStock(dto);
             }
         }
-        return this.repo.create(data)
+        return sale
     }
 }

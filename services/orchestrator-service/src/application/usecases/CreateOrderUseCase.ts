@@ -95,12 +95,11 @@ export class CreateOrderSaga {
                 await this.paymentRepository.refund(paymentId);
                 this._addStep(sagaState, 'Remboursement effectué', 'success');
             }
-
             await this.stockRepository.release(1, cart.items);
             this._addStep(sagaState, 'Stock libéré', 'success');
 
             await this.sagaLogRepository.saveSagaLog(sagaState);
-            return sagaState;
+            throw sagaState;
         } finally {
             this._setupSagaMetrics(sagaState, start);
             await this.sagaLogRepository.saveSagaLog(sagaState);
