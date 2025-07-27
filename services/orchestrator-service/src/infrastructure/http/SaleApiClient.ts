@@ -5,16 +5,16 @@ import axios from "axios";
 
 export class SaleApiClient implements ISaleRepository {
     constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) { }
-    async createSale(data: SaleDTO): Promise<SaleDTO> {
+    async createSale(data: SaleDTO) {
         try {
-            const sale = await axios.post<SaleDTO>(
+            const sale = await axios.post(
                 `${this.baseUrl}/sales`,
                 data,
                 {
                     headers: this.headers,
                 }
             );
-            return sale.data;
+            return sale.data.data;
         }
         catch (error: any) {
             throw new Error(`Failed to create sale: ${error.message}`);

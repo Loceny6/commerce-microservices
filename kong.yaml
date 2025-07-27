@@ -107,6 +107,7 @@ services:
         strip_path: false
         methods:
           - GET
+          - PUT
 
   - name: saga-service 
     url: http://saga-service:5002 

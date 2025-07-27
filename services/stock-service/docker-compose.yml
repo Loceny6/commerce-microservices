@@ -9,6 +9,11 @@ services:
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@stock-db:5432/${DB_NAME}?schema=public
       API_TOKEN: ${API_TOKEN}
+      BASE_URL: ${BASE_URL}
+      KONG_API_KEY: ${KONG_API_KEY}
+      CORE_SERVICE_TOKEN: ${CORE_SERVICE_TOKEN}
+      PRODUCT_SERVICE_TOKEN: ${PRODUCT_SERVICE_TOKEN}
+
     command: >
       sh -c "
         npm run prisma:deploy &&

@@ -9,6 +9,13 @@ services:
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@saga-db:5432/${DB_NAME}?schema=public
       PORT: 5002
+      API_TOKEN: ${API_TOKEN}
+      BASE_URL: ${BASE_URL}
+      KONG_API_KEY: ${KONG_API_KEY}
+      SALE_SERVICE_TOKEN: ${SALE_SERVICE_TOKEN}
+      STOCK_SERVICE_TOKEN: ${STOCK_SERVICE_TOKEN}
+      PAYMENT_SERVICE_TOKEN: ${PAYMENT_SERVICE_TOKEN} 
+      CART_SERVICE_TOKEN: ${CART_SERVICE_TOKEN}
 
     command: >
       sh -c "

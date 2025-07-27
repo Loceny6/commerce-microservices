@@ -1,5 +1,4 @@
 import { SaleItem } from './sale-item.ts'
-import { Payment } from './payment.ts'
 import { SaleReturn } from './sale-return.ts'
 
 export class Sale {
@@ -11,7 +10,6 @@ export class Sale {
         public readonly total: number,
         public readonly storeId: number,
         public readonly items: SaleItem[],
-        public readonly payment?: Payment | null,
         public readonly saleReturn?: SaleReturn | null
     ) {}
 }

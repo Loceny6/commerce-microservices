@@ -14,32 +14,15 @@ export const sagaFailures = new client.Counter({
 });
 register.registerMetric(sagaFailures);
 
-
-export const sagaStepsReached = new client.Counter({
-    name: 'saga_steps_total',
-    help: 'Nombre de fois qu’une étape a été atteinte',
-    labelNames: ['step']
+export const sagaSuccess = new client.Counter({
+    name: 'saga_success_total',
+    help: 'Nombre total de sagas reussies'
 });
-register.registerMetric(sagaStepsReached);
+register.registerMetric(sagaFailures);
 
-export const sagaStepsDuration = new client.Histogram({
-    name: 'saga_step_duration_seconds',
-    help: 'Durée des étapes de la saga en secondes',
-    labelNames: ['step'],
-    buckets: [0.1, 0.3, 0.5, 1, 2, 5]
+export const sagaStatus = new client.Counter({
+    name: 'saga_status_total',
+    help: 'Nombre total de sagas terminées',
+    labelNames: ['sagaStatus'],
 });
-register.registerMetric(sagaStepsDuration);
-
-export const sagaStepsSuccess = new client.Counter({
-    name: 'saga_steps_success_total',
-    help: 'Nombre total d’étapes de saga réussies',
-    labelNames: ['step']
-});
-register.registerMetric(sagaStepsSuccess);
-
-export const sagaStepsFailure = new client.Counter({
-    name: 'saga_steps_failure_total',
-    help: 'Nombre total d’étapes de saga échouées',
-    labelNames: ['step']
-});
-register.registerMetric(sagaStepsFailure);
+register.registerMetric(sagaStatus);

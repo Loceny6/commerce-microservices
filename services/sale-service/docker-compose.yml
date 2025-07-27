@@ -13,6 +13,7 @@ services:
       BASE_URL: ${BASE_URL}
       KONG_API_KEY: ${KONG_API_KEY}
       STOCK_API_TOKEN: ${STOCK_API_TOKEN}
+      PAYMENT_API_TOKEN: ${PAYMENT_API_TOKEN}
     command: >
       sh -c "
         npm run prisma:deploy &&

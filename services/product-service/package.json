@@ -7,7 +7,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name init",
     "prisma:deploy": "prisma migrate deploy",
-    "prisma:push": "prisma prisma db push",
+    "prisma:push": "prisma db push",
     "studio": "prisma studio",
     "dev": "ts-node-dev -r tsconfig-paths/register src/index.ts",
     "test": "jest",

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CreateOrderSaga } from "@/application/usecases/CreateOrderUseCase";
-import { OrderState } from "@/domain/entities/OrderState";
+import { SagaState } from "@/domain/entities/OrderState";
 
 const mockCart = {
     items: [
@@ -49,7 +49,7 @@ describe("CreateOrderSaga", () => {
         sagaLogRepository.saveSagaLog.mockResolvedValue(undefined);
 
         const result = await useCase.execute(42);
-        expect(result.status).toBe(OrderState.Completed);
+        expect(result.status).toBe(SagaState.Completed);
         expect(stockRepository.reserve).toHaveBeenCalled();
         expect(paymentRepository.pay).toHaveBeenCalled();
         expect(saleRepository.createSale).toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe("CreateOrderSaga", () => {
         paymentRepository.refund.mockResolvedValue(undefined);
 
         const result = await useCase.execute(42);
-        expect(result.status).toBe(OrderState.Failed);
+        expect(result.status).toBe(SagaState.Failed);
         expect(paymentRepository.refund).toHaveBeenCalledWith(123);
         expect(stockRepository.release).toHaveBeenCalled();
         expect(sagaLogRepository.saveSagaLog).toHaveBeenCalled();

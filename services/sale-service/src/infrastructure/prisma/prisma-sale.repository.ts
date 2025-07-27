@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import {ISaleRepository} from '@/domain/repositories/sale.repository'
-import {Sale} from '@/domain/entities/sale'
-import {SaleItem} from '@/domain/entities/sale-item'
-import {Payment} from '@/domain/entities/payment'
-import {SaleReturn} from '@/domain/entities/sale-return'
-import {ReturnedItem} from '@/domain/entities/returned-item'
-import {prismaClient} from "./prisma-client.ts";
-import {SaleDTO} from "@/application/dtos/sale.dtos";
-
+import { ISaleRepository } from '@/domain/repositories/sale.repository'
+import { Sale } from '@/domain/entities/sale'
+import { SaleItem } from '@/domain/entities/sale-item'
+import { SaleReturn } from '@/domain/entities/sale-return'
+import { ReturnedItem } from '@/domain/entities/returned-item'
+import { prismaClient } from "./prisma-client.ts";
+import { SaleDTO } from "@/application/dtos/sale.dtos";
 export class PrismaSaleRepository implements ISaleRepository {
     async getBetweenDates(startDate: Date, endDate: Date): Promise<Sale[]> {
         const sales = await prismaClient.sale.findMany({
@@ -19,7 +17,6 @@ export class PrismaSaleRepository implements ISaleRepository {
             },
             include: {
                 items: true,
-                payment: true,
                 saleReturn: {
                     include: {
                         items: true
@@ -36,7 +33,6 @@ export class PrismaSaleRepository implements ISaleRepository {
             s.total,
             s.storeId,
             s.items.map(i => new SaleItem(i.id, i.saleId, i.productId, i.quantity, i.unitPrice)),
-            s.payment ? new Payment(s.payment.id, s.payment.saleId, s.payment.paidAmount, s.payment.method) : null,
             s.saleReturn
                 ? new SaleReturn(
                     s.saleReturn.id,
@@ -66,11 +62,10 @@ export class PrismaSaleRepository implements ISaleRepository {
             prismaClient.sale.findMany({
                 skip,
                 take,
-                orderBy: {createdAt: 'desc'},
+                orderBy: { createdAt: 'desc' },
                 include: {
                     items: true,
-                    payment: true,
-                    saleReturn: {include: {items: true}},
+                    saleReturn: { include: { items: true } },
                 },
             }),
             prismaClient.sale.count(),
@@ -78,9 +73,6 @@ export class PrismaSaleRepository implements ISaleRepository {
 
         const sales = rows.map(s => {
             const items = s.items.map(i => new SaleItem(i.id, i.saleId, i.productId, i.quantity, i.unitPrice))
-            const payment = s.payment
-                ? new Payment(s.payment.id, s.payment.saleId, s.payment.paidAmount, s.payment.method)
-                : null
             const saleReturn = s.saleReturn
                 ? new SaleReturn(
                     s.saleReturn.id,
@@ -90,10 +82,10 @@ export class PrismaSaleRepository implements ISaleRepository {
                 )
                 : null
 
-            return new Sale(s.id, s.userType, s.createdAt, s.userId, s.total, s.storeId, items, payment, saleReturn)
+            return new Sale(s.id, s.userType, s.createdAt, s.userId, s.total, s.storeId, items, saleReturn)
         })
 
-        return {sales, totalItems}
+        return { sales, totalItems }
     }
 
     async create(data: SaleDTO) {
@@ -104,23 +96,15 @@ export class PrismaSaleRepository implements ISaleRepository {
                 storeId: data.storeId,
                 total,
                 userType: data.userType,
-                items: {create: data.items},
-                payment: {
-                    create: {
-                        paidAmount: data.payment.amount,
-                        method: data.payment.method,
-                    },
-                },
+                items: { create: data.items },
             },
             include: {
                 items: true,
-                payment: true,
             },
         })
 
         const items = created.items.map(i => new SaleItem(i.id, i.saleId, i.productId, i.quantity, i.unitPrice))
-        const payment = new Payment(created.payment!.id, created.payment!.saleId, created.payment!.paidAmount, created.payment!.method)
 
-        return new Sale(created.id, created.userType, created.createdAt, created.userId, created.total, created.storeId, items, payment, null)
+        return new Sale(created.id, created.userType, created.createdAt, created.userId, created.total, created.storeId, items, null)
     }
 }
