@@ -94,6 +94,7 @@ export class PrismaSaleRepository implements ISaleRepository {
             data: {
                 userId: data.userId,
                 storeId: data.storeId,
+                paymentId: data.paymentId,
                 total,
                 userType: data.userType,
                 items: { create: data.items },

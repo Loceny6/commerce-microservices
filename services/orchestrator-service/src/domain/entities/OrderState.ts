@@ -4,6 +4,8 @@ export enum SagaStep {
     CheckStock = "Vérification du stock",
     ReserveStock = "Réservation du stock",
     ProcessPayment = "Traitement du paiement",
+    ReleaseStock = "Libération du stock",
+    RefundPayment = "Remboursement du paiement",
     RecordSale = "Enregistrement de la vente",
     ClearCart = "Nettoyage du panier",
 }

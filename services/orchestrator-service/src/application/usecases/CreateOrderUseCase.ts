@@ -75,9 +75,12 @@ export class CreateOrderSaga {
                 userId: customerId,
                 userType: 'CUSTOMER',
                 storeId: 1,
-                items: cart.items,
                 paymentId,
-                createdAt: new Date()
+                items: cart.items.map(item => ({
+                    productId: item.productId,
+                    quantity: item.quantity,
+                    unitPrice: item.unitPrice
+                })),
             });
             sagaState.status = SagaState.Completed;
             this._addStep(sagaState, 'Commande confirmé', 'success');
@@ -93,13 +96,13 @@ export class CreateOrderSaga {
 
             if (paymentId !== null) {
                 await this.paymentRepository.refund(paymentId);
-                this._addStep(sagaState, 'Remboursement effectué', 'success');
+                this._addStep(sagaState, SagaStep.RefundPayment, 'success');
             }
             await this.stockRepository.release(1, cart.items);
-            this._addStep(sagaState, 'Stock libéré', 'success');
+            this._addStep(sagaState, SagaStep.ReleaseStock, 'success');
 
             await this.sagaLogRepository.saveSagaLog(sagaState);
-            throw sagaState;
+            throw new Error("Saga échouée — voir logs ou stockage saga");
         } finally {
             this._setupSagaMetrics(sagaState, start);
             await this.sagaLogRepository.saveSagaLog(sagaState);
@@ -118,7 +121,7 @@ export class CreateOrderSaga {
     private _addStep(sagaState: OrderSagaState, stepName: string, status: 'success' | 'failure', details?: string) {
         sagaState.currentStep = stepName;
         sagaState.steps.push(this._createStep(stepName, status, details));
-        this.sagaLogger.info({ step: stepName, state: sagaState.status, customerId: sagaState.customerId });
+        this.sagaLogger.info({ step: stepName, stepStatus: status, state: sagaState.status, customerId: sagaState.customerId });
     }
 
 
