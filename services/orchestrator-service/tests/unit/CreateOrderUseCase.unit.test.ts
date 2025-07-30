@@ -20,7 +20,6 @@ describe("CreateOrderSaga", () => {
     beforeEach(() => {
         cartRepository = { getCartByCustomerId: jest.fn(), clearCart: jest.fn() };
         stockRepository = {
-            checkStockAvailability: jest.fn(),
             reserve: jest.fn(),
             release: jest.fn()
         };
@@ -41,11 +40,11 @@ describe("CreateOrderSaga", () => {
 
     it("crée une commande complète avec succès", async () => {
         cartRepository.getCartByCustomerId.mockResolvedValue(mockCart);
-        stockRepository.checkStockAvailability.mockResolvedValue(true);
-        stockRepository.reserve.mockResolvedValue(undefined);
-        paymentRepository.pay.mockResolvedValue({ paymentId: 123 });
-        saleRepository.createSale.mockResolvedValue(undefined);
-        cartRepository.clearCart.mockResolvedValue(undefined);
+        stockRepository.reserve.mockResolvedValue(true);
+        paymentRepository.pay.mockResolvedValue(123);
+        saleRepository.createSale.mockResolvedValue(true);
+        stockRepository.release.mockResolvedValue(true);
+        cartRepository.clearCart.mockResolvedValue(true);
         sagaLogRepository.saveSagaLog.mockResolvedValue(undefined);
 
         const result = await useCase.execute(42);
@@ -53,6 +52,7 @@ describe("CreateOrderSaga", () => {
         expect(stockRepository.reserve).toHaveBeenCalled();
         expect(paymentRepository.pay).toHaveBeenCalled();
         expect(saleRepository.createSale).toHaveBeenCalled();
+        expect(cartRepository.clearCart).toHaveBeenCalled();
         expect(sagaLogRepository.saveSagaLog).toHaveBeenCalled();
     });
 
@@ -61,24 +61,36 @@ describe("CreateOrderSaga", () => {
         await expect(useCase.execute(42)).rejects.toThrow("Cart is empty or does not exist");
     });
 
-    it("échoue si le stock est insuffisant", async () => {
+    it("échoue si la réservation du stock échoue", async () => {
         cartRepository.getCartByCustomerId.mockResolvedValue(mockCart);
-        stockRepository.checkStockAvailability.mockResolvedValueOnce(false);
-        await expect(useCase.execute(42)).rejects.toThrow("Insufficient stock for product 1");
+        stockRepository.reserve.mockResolvedValue(false);
+        await expect(useCase.execute(42)).rejects.toThrow("Failed to reserve stock");
     });
 
-    it("effectue un remboursement et libère le stock en cas d'échec du paiement", async () => {
+    it("effectue un remboursement et libère le stock en cas d'échec de paiement", async () => {
         cartRepository.getCartByCustomerId.mockResolvedValue(mockCart);
-        stockRepository.checkStockAvailability.mockResolvedValue(true);
-        stockRepository.reserve.mockResolvedValue(undefined);
-        paymentRepository.pay.mockResolvedValue({ paymentId: 123 });
+        stockRepository.reserve.mockResolvedValue(true);
+        paymentRepository.pay.mockResolvedValue(null); // paiement échoue
+        sagaLogRepository.saveSagaLog.mockResolvedValue(undefined);
+        stockRepository.release.mockResolvedValue(true);
+        paymentRepository.refund.mockResolvedValue(true);
+
+        await expect(useCase.execute(42)).rejects.toThrow("Payment failed");
+        expect(paymentRepository.refund).not.toHaveBeenCalled(); // pas de paiement à rembourser si pay retourne null
+        expect(stockRepository.release).toHaveBeenCalled();
+        expect(sagaLogRepository.saveSagaLog).toHaveBeenCalled();
+    });
+
+    it("effectue un remboursement et libère le stock en cas d'échec de création de vente", async () => {
+        cartRepository.getCartByCustomerId.mockResolvedValue(mockCart);
+        stockRepository.reserve.mockResolvedValue(true);
+        paymentRepository.pay.mockResolvedValue(123);
         saleRepository.createSale.mockRejectedValue(new Error("DB error"));
         sagaLogRepository.saveSagaLog.mockResolvedValue(undefined);
-        stockRepository.release.mockResolvedValue(undefined);
-        paymentRepository.refund.mockResolvedValue(undefined);
+        stockRepository.release.mockResolvedValue(true);
+        paymentRepository.refund.mockResolvedValue(true);
 
-        const result = await useCase.execute(42);
-        expect(result.status).toBe(SagaState.Failed);
+        await expect(useCase.execute(42)).rejects.toThrow("Échec de la création de la commande: DB error");
         expect(paymentRepository.refund).toHaveBeenCalledWith(123);
         expect(stockRepository.release).toHaveBeenCalled();
         expect(sagaLogRepository.saveSagaLog).toHaveBeenCalled();
