@@ -2,42 +2,47 @@
 left to right direction
 skinparam style strictuml
 hide empty members
+
 package "Application" {
-  class AddToCartUseCase
-  class ClearCartUseCase
-  class GetCartUseCase
+  class CreateOrderUseCase
 }
 
 package "Domain" {
-
-  package "entities" {
-    class Cart
-    class CartItem
-  }
-
   package "repositories" {
     class ICartRepository
+    class IStockRepository
+    class IPaymentRepository
+    class ISaleRepository
+    class ISagaRepository
   }
 }
 
 package "Infrastructure/prisma" {
-  class PrismaCartRepository
+  class PrismaSagaLogRepository
+}
+
+package "Infrastructure/http" {
+  class CartApiClient
+  class StockApiClient
+  class PaymentApiClient
+  class SaleApiClient
 }
 
 package "Interface" {
-  class CartController
+  class SagaController
 }
 
-CartController -l-> AddToCartUseCase
-CartController --> ClearCartUseCase
-CartController --> GetCartUseCase
-ClearCartUseCase --> ICartRepository
-GetCartUseCase --> ICartRepository
-AddToCartUseCase --> ICartRepository
-PrismaCartRepository .u.> ICartRepository
+SagaController --> CreateOrderUseCase
+CreateOrderUseCase --> ICartRepository
+CreateOrderUseCase --> IStockRepository
+CreateOrderUseCase --> IPaymentRepository
+CreateOrderUseCase --> ISaleRepository
+CreateOrderUseCase --> ISagaRepository
 
-
-
-
+CartApiClient .u.> ICartRepository
+StockApiClient .u.> IStockRepository
+PaymentApiClient .u.> IPaymentRepository
+SaleApiClient .u.> ISaleRepository
+PrismaSagaLogRepository .u.> ISagaRepository
 
 @enduml

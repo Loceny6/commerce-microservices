@@ -13,18 +13,24 @@ export const swaggerOptions: swaggerJsdoc.Options = {
                     type: 'http',
                     scheme: 'bearer',
                     bearerFormat: 'JWT'
+                },
+                ApiKeyAuth: {
+                    type: 'apiKey',
+                    in: 'header',
+                    name: 'apikey'
                 }
-            }
-        },
-        security: [{ bearerAuth: [] }],
-        servers: [
-            {
-                url: 'http://localhost:5001/api/v1',
-                description: "Serveur local de Cart Service",
             },
-        ],
+            security: [{ bearerAuth: [] }, { ApiKeyAuth: [] }],
+            servers: [
+                {
+                    url: 'http://localhost:5002/api/v1',
+                    description: "Serveur local de Cart Service",
+                },
+            ],
+        },
     },
     apis: ['./docs/swagger/**/*.yml'],
 }
+
 
 export const swaggerSpec = swaggerJsdoc(swaggerOptions)

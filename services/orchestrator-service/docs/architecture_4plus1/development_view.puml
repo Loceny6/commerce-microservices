@@ -41,6 +41,9 @@ package "cart-service" {
       package "redis" {
         [redis-client.ts]
       }
+      package "http" {
+        [.*.ApiClient.ts] --> [Repositories]
+      }
 
       [Prisma.*.Repository.ts] --> [Repositories]
     }

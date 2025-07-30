@@ -5,7 +5,7 @@ node "API Gateway" as gateway {
   [Kong]
 }
 
-node "cart service N" {
+node "orchestrator service N" {
   component "Express API"
   component "Prisma ORM"
   database "Redis"
@@ -16,7 +16,7 @@ node "Base de données" {
 }
 
 Client -- Kong : Requête API HTTP  port 8000
-Kong -- "Express API" : API HTTP port 5000 ou 5001
+Kong -- "Express API" : API HTTP port 5002
 
 "Express API" -- "Redis" : caching
 "Express API" -- "Prisma ORM"
