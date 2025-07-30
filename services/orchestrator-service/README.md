@@ -1,5 +1,3 @@
-
-
 # Orchestrator Saga Service
 
 Ce service implémente le pattern Saga pour l'orchestration des commandes dans une architecture microservices. Il gère la coordination des étapes métier (validation du panier, réservation du stock, paiement, création de la vente, etc.) et assure la résilience via des compensations en cas d'échec.
@@ -23,7 +21,7 @@ Ce service implémente le pattern Saga pour l'orchestration des commandes dans u
 -   Docker & Docker Compose
 -   Accès à une base PostgreSQL (provisionnée automatiquement via Docker)
 -   Accès à Redis (provisionné automatiquement via Docker)
--   Avoir lancer les services suivants : ``sale-service``, ``stock-service``,`` payment-service``, ``sale-service`` et ``core``
+-   Avoir lancer les services suivants : `sale-service`, `stock-service`,` payment-service`, `sale-service` et `core`
 -   Avoir lancé kong (à partir de la racine du projet)
 
 ## Pour démarrer le projet
@@ -58,8 +56,6 @@ npm run generate
 -   `API_TOKEN`, `BASE_URL`, `KONG_API_KEY` : configuration API et sécurité
 -   `SALE_SERVICE_TOKEN`, `STOCK_SERVICE_TOKEN`, `PAYMENT_SERVICE_TOKEN`, `CART_SERVICE_TOKEN` : tokens d'accès aux autres microservices
 
-
-
 ## Dépendances principales
 
 -   Express.js
@@ -68,10 +64,7 @@ npm run generate
 -   pino (logger)
 -   Jest (tests)
 
-
 Pour toute question, ouvrez une issue ou contactez l'équipe pédagogique.
-
-
 
 ## Structure du projet
 
@@ -101,12 +94,13 @@ orchestrator-service-service/
 ├── docker-compose.yml         # Services Docker
 └── README.md                  # Ce fichier
 ```
+
 ---
 
 ## Routes disponibles
 
-| Endpoint       | Description             |
-| -------------- | ----------------------- |
+| Endpoint            | Description           |
+| ------------------- | --------------------- |
 | `/api/v1/checkoout` | Endpoints lié au saga |
 
 > Tous les endpoints doivent inclure un header d’authentification :
@@ -123,14 +117,16 @@ Pour démarrer tous les services définis dans le docker-compose.yml :
 ```bash
 docker compose up --build -d
 ```
+
 > Le service sera accessible sur le port `5002`.
->  Cependant vous devez passer par kong pour les appels API
+> Cependant vous devez passer par kong pour les appels API
 
 Arrêt :
 
 ```bash
 docker compose down
 ```
+
 ---
 
 ## Observabilité
@@ -145,20 +141,20 @@ docker compose down
     -   Durée moyenne de completion des sagas
     -   État de la saga
 
-
 ---
 
 ## Tests
 
 ### Lancer les tests unitaires et d'intégration :
 
-- Lancer les tests unitaires
+-   Lancer les tests unitaires
 
 ```bash
 npm run test:unit
 ```
 
-- Lancer les tests d'intégrations
+-   Lancer les tests d'intégrations
+
 ```bash
 npm run test:integration
 ```
@@ -168,6 +164,36 @@ npm run test:integration
 Les tests peuvent être réalisés avec **Postman** ou via **Swagger**.
 
 > Des tests unitaires sont également réalisés pour les endpoints à l’aide de `Jest` et `supertest`
+
+---
+
+
+## Simulation des cas d’échec
+
+Pour tester la résilience de la saga, vous pouvez simuler différents scénarios d’échec :
+
+-   **Échec de validation du panier** : envoyez une commande avec un panier vide ou inexistant.
+-   **Échec de réservation du stock** : modifiez la quantité d’un produit pour dépasser le stock disponible, ou arrêtez temporairement le service `stock-service`.
+-   **Échec de paiement** : modifiez le token `PAYMENT_SERVICE_TOKEN` pour qu’il soit invalide, ou arrêtez le service `payment-service`.
+-   **Échec de création de vente** : arrêtez le service `sale-service` ou injectez une erreur dans le payload.
+
+
+Chaque échec déclenchera automatiquement les compensations prévues (remboursement, libération du stock, etc.), visibles dans les logs et les métriques Prometheus.
+
+### Exemple de requête API pour déclencher une saga
+
+```bash
+curl -X POST \
+  http://localhost:8000/api/v1/checkout \
+  -H "Authorization: Bearer <API_TOKEN>" \
+  -H "apikey: <KONG_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{ "customerId": 1 }'
+```
+
+Remplacez `<API_TOKEN>` et `<KONG_API_KEY>` par vos valeurs.
+
+Consultez les logs et Grafana pour observer le comportement de la saga en cas de succès ou d’échec.
 
 ---
 
