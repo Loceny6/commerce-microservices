@@ -1,47 +1,82 @@
-# Service panier – Services de gestion de panier des clients
 
-Ce projet représente le **service panier** d’un système de gestion multi-magasins et d'e-commerce, structuré autour de **Prisma**, **Express.js** et **TypeScript**.
 
----
+# Orchestrator Saga Service
 
-## Technologies utilisées
+Ce service implémente le pattern Saga pour l'orchestration des commandes dans une architecture microservices. Il gère la coordination des étapes métier (validation du panier, réservation du stock, paiement, création de la vente, etc.) et assure la résilience via des compensations en cas d'échec.
 
-- **TypeScript** – Langage principal
-- **Express.js** – Serveur web pour les routes API
-- **Prisma** – ORM pour l’accès à la base de données
-- **PostgreSQL** – Base de données relationnelle
-- **Redis** – Caching (optionnel)
-- **Pino** – Pour la gestion des logs
-- **Prometheus** – Pour la collecte des métriques
-- **grafana** – Pour la collecte des métriques
-- **Docker Compose** – Orchestration des services
-- **Jest + Supertest** – Tests unitaires et d’intégration
+## Fonctionnalités principales
 
----
+-   Orchestration des commandes clients via le pattern Saga
+-   Gestion des étapes :
+    -   Validation du panier
+    -   Réservation du stock
+    -   Paiement
+    -   Création de la vente
+    -   Nettoyage du panier
+-   Compensation automatique en cas d'échec (remboursement, libération du stock)
+-   Exposition de métriques Prometheus pour l'observabilité (succès/échecs par étape, taux global, durée, etc.)
+-   Journalisation détaillée (logs structurés)
+
+## Prérequis
+
+-   Node.js >= 18
+-   Docker & Docker Compose
+-   Accès à une base PostgreSQL (provisionnée automatiquement via Docker)
+-   Accès à Redis (provisionné automatiquement via Docker)
+-   Avoir lancer les services suivants : ``sale-service``, ``stock-service``,`` payment-service``, ``sale-service`` et ``core``
+-   Avoir lancé kong (à partir de la racine du projet)
 
 ## Pour démarrer le projet
+
 1. Cloner le dépôt :
 
-````bash
-git clone https://github.com/Loceny6/log430-partie2.git
-````
-1. Se placer à la racine du service :
 ```bash
-cd services/cart-service
+git clone https://github.com/Loceny6/log430-partie2.git
 ```
+
+1. Se placer à la racine du service :
+
+```bash
+cd services/orchestrator-service-service
+```
+
 2. Installer les dépendances
-````bash
+
+```bash
 npm install
-````
+```
+
 3. Créer un fichier `.env` à partir `.env.example`, ensuite générer le client prismaClient
+
 ```bash
 npm run generate
 ```
 
+## Variables d'environnement
+
+-   `DB_NAME`, `DB_USER`, `DB_PASSWORD` : configuration PostgreSQL
+-   `API_TOKEN`, `BASE_URL`, `KONG_API_KEY` : configuration API et sécurité
+-   `SALE_SERVICE_TOKEN`, `STOCK_SERVICE_TOKEN`, `PAYMENT_SERVICE_TOKEN`, `CART_SERVICE_TOKEN` : tokens d'accès aux autres microservices
+
+
+
+## Dépendances principales
+
+-   Express.js
+-   Prisma ORM
+-   prom-client (Prometheus)
+-   pino (logger)
+-   Jest (tests)
+
+
+Pour toute question, ouvrez une issue ou contactez l'équipe pédagogique.
+
+
+
 ## Structure du projet
 
 ```text
-cart-service/
+orchestrator-service-service/
 ├── prisma/                     # Schéma Prisma et client généré
 │   └── schema.prisma
 ├── src/
@@ -66,69 +101,97 @@ cart-service/
 ├── docker-compose.yml         # Services Docker
 └── README.md                  # Ce fichier
 ```
-
 ---
 
 ## Routes disponibles
-| Endpoint         | Description                               |
-|------------------|-------------------------------------------|
-| `/api/v1/cart`   | Endpoints lié au panier                   |
 
+| Endpoint       | Description             |
+| -------------- | ----------------------- |
+| `/api/v1/checkoout` | Endpoints lié au saga |
 
 > Tous les endpoints doivent inclure un header d’authentification :
-Authorization: Bearer <API_TOKEN> et apikey : <KONG_API_KEY>
+> Authorization: Bearer <API_TOKEN> et apikey : <KONG_API_KEY>
 
-> 
-Voir tous les détails dans la [documentation Swagger](./docs/swagger/)
+> Voir tous les détails dans la [documentation Swagger](./docs/swagger/)
 
 ---
+
 ## Lancement avec Docker Compose
+
 Pour démarrer tous les services définis dans le docker-compose.yml :
-````bash
+
+```bash
 docker compose up --build -d
-````
+```
+> Le service sera accessible sur le port `5002`.
+>  Cependant vous devez passer par kong pour les appels API
+
 Arrêt :
-````bash
+
+```bash
 docker compose down
-````
+```
+---
+
+## Observabilité
+
+-   **Prometheus** : http://localhost:9092
+-   **Grafana** : http://localhost:3002 (admin/admin)
+-   Tableaux de bord fournis pour :
+    -   Taux de succès par étape
+    -   Succès/Échec par étape
+    -   Taux de succès de la saga
+    -   Durée moyennes des sagas
+    -   Durée moyenne de completion des sagas
+    -   État de la saga
+
 
 ---
+
 ## Tests
 
-### Tests unitaires (Jest)
-Les tests valident les services métier avec Jest.
-```bash
-npm test
-```
-### Tests API
-Les tests peuvent être réalisés avec **Postman** ou via **Swagger**.
-> Des tests unitaires sont également réalisés pour les endpoints à l’aide de  `Jest` et `supertest`
+### Lancer les tests unitaires et d'intégration :
 
-### Les tests de charges
-Installer (si ce n'est pas encore faire) [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) puis exécuter :
+- Lancer les tests unitaires
+
 ```bash
-k6 run tests/perfermance/load-test.js
+npm run test:unit
 ```
+
+- Lancer les tests d'intégrations
+```bash
+npm run test:integration
+```
+
+### Tests API
+
+Les tests peuvent être réalisés avec **Postman** ou via **Swagger**.
+
+> Des tests unitaires sont également réalisés pour les endpoints à l’aide de `Jest` et `supertest`
+
 ---
+
 ## Analyse de code avec ESLint
 
 ESLint est intégré via Next.js. Pour analyser :
+
 ```bash
 npm run lint
 ```
+
 ---
 
 ## Intégration et déploiement continu (CI/CD)
 
-Un pipeline est défini dans [.github/workflows/cart-service.yaml](../../.github/workflows/cart-service.yaml), déclenché à chaque push ou pull request sur la branche ``main``
+Un pipeline est défini dans [.github/workflows/saga-service.yaml](../../.github/workflows/saga-service.yaml), déclenché à chaque push ou pull request sur la branche `main`
 Le pipeline effectue les étapes suivantes :
 
-* Lint du code
-* Tests unitaires
-* Build de l'image Docker
-* Publication automatique sur Docker Hub
+-   Lint du code
+-   Tests unitaires
+-   Build de l'image Docker
+-   Publication automatique sur Docker Hub
 
 Assurez-vous d'avoir configuré vos identifiants Docker Hub dans GitHub secrets:
 
-* `DOCKER_USERNAME`
-* `DOCKER_PASSWORD`
+-   `DOCKER_USERNAME`
+-   `DOCKER_PASSWORD`
