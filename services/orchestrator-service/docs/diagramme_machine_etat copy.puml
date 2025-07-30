@@ -1,0 +1,27 @@
+@startuml
+skinparam style strictuml
+skinparam state {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+  FontSize 12
+}
+
+[*] --> Pending : Début saga
+
+state Pending {
+  [*] --> ValidationPanier
+  ValidationPanier --> VérificationStock : Panier valide
+  VérificationStock --> RéservationStock : Stock suffisant
+  RéservationStock --> Paiement : Stock réservé
+  Paiement --> EnregistrementVente : Paiement OK
+  EnregistrementVente --> VidagePanier : Vente enregistrée
+  VidagePanier --> Completed : Panier vidé
+}
+
+Pending --> Failed : Échec à une étape
+
+Completed --> [*]
+Failed --> [*]
+
+@enduml

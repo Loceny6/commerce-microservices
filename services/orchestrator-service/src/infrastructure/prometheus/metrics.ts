@@ -18,7 +18,7 @@ export const sagaSuccess = new client.Counter({
     name: 'saga_success_total',
     help: 'Nombre total de sagas reussies'
 });
-register.registerMetric(sagaFailures);
+register.registerMetric(sagaSuccess);
 
 export const sagaStatus = new client.Counter({
     name: 'saga_status_total',
@@ -26,3 +26,17 @@ export const sagaStatus = new client.Counter({
     labelNames: ['sagaStatus'],
 });
 register.registerMetric(sagaStatus);
+
+export const sagaMachineStatus = new client.Counter({
+    name: 'saga_machine_status_total',
+    help: 'Nombre total de statuts de machine de saga',
+    labelNames: ['machineStatus'],
+});
+register.registerMetric(sagaMachineStatus);
+
+export const sagaSteps = new client.Counter({
+    name: 'saga_steps',
+    help: 'Nombre de steps dans une saga en cours',
+    labelNames: ['stepName', 'status'],
+});
+register.registerMetric(sagaSteps);

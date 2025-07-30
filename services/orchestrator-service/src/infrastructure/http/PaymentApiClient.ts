@@ -1,9 +1,10 @@
 import { IPaymentRepository } from "@/domain/repositories/IPaymentRepository";
+import { logger } from "@/shared/logger";
 import axios from "axios";
 
 export class PaymentApiClient implements IPaymentRepository {
     constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) { }
-    async pay(data: { amount: number; method: string }): Promise<{ paymentId: number }> {
+    async pay(data: { amount: number; method: string }): Promise<number | null> {
         try {
             const response = await axios.post(
                 `${this.baseUrl}/payments`,
@@ -12,12 +13,13 @@ export class PaymentApiClient implements IPaymentRepository {
                     headers: this.headers,
                 }
             );
-            return { paymentId: response.data.data.id };
+            return response.data.data.id;
         } catch (error: any) {
-            throw new Error(`Payment failed: ${error.message}`);
+            logger.error(`Payment failed: ${error.message}`);
+            return null;
         }
     }
-    async refund(paymentId: number) {
+    async refund(paymentId: number): Promise<boolean> {
         try {
             const response = await axios.post(
                 `${this.baseUrl}/payments/${paymentId}/refund`,
@@ -26,9 +28,10 @@ export class PaymentApiClient implements IPaymentRepository {
                     headers: this.headers,
                 }
             );
-            return response.data.data;
+            return response.data.success;
         } catch (error: any) {
-            throw new Error(`Refund failed: ${error.message}`);
+            logger.error(`Refund failed for payment ${paymentId}: ${error.message}`);
+            return false;
 
         }
     }

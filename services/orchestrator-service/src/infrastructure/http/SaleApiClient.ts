@@ -1,23 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ISaleRepository } from "@/domain/repositories/ISaleRepository";
 import { SaleDTO } from "@/interface/dtos/sale.dto";
+import { logger } from "@/shared/logger";
 import axios from "axios";
 
 export class SaleApiClient implements ISaleRepository {
     constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) { }
     async createSale(data: SaleDTO) {
         try {
-            const sale = await axios.post(
+            await axios.post(
                 `${this.baseUrl}/sales`,
                 data,
                 {
                     headers: this.headers,
                 }
             );
-            return sale.data.data;
+            return true;
         }
         catch (error: any) {
-            throw new Error(`Failed to create sale: ${error.message}`);
+            logger.error(`Failed to create sale: ${error.message}`);
+            return false;
         }
     }
 }

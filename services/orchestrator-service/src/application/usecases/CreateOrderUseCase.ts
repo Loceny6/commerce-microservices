@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { SagaState, SagaStep } from "@/domain/entities/OrderState";
+import { SagaMachineState, SagaState, SagaStep, SagaStepStatus } from "@/domain/entities/OrderState";
 import { ICartRepository } from "@/domain/repositories/ICartRepository";
 import { IPaymentRepository } from "@/domain/repositories/IPaymentRepository";
 import { ISagaRepository } from "@/domain/repositories/ISagaRepository";
 import { ISaleRepository } from "@/domain/repositories/ISaleRepository";
 import { IStockRepository } from "@/domain/repositories/IStockRepository";
-import { sagaDuration, sagaFailures, sagaStatus, sagaSuccess } from "@/infrastructure/prometheus/metrics";
+import { sagaDuration, sagaFailures, sagaStatus, sagaSuccess, sagaSteps, sagaMachineStatus } from "@/infrastructure/prometheus/metrics";
 import { OrderSagaState } from "@/interface/types/OrderSagaState";
 import { createLogger } from "@/shared/logger";
 
@@ -21,57 +21,51 @@ export class CreateOrderSaga {
 
     async execute(customerId: number): Promise<OrderSagaState> {
         let paymentId: number | null = null;
+        let isReserved: boolean = false;
         const start = Date.now();
         const sagaState: OrderSagaState = {
             customerId,
             status: SagaState.Pending,
-            currentStep: 'Démarrage de la commande',
-            steps: [this._createStep(SagaStep.Initialize, 'success')]
+            currentState: SagaMachineState.Initializing,
+            steps: []
         };
 
         const cart = await this.cartRepository.getCartByCustomerId(customerId);
-        if (!cart) {
-            sagaState.error = "Cart is empty or does not exist";
-            sagaState.status = SagaState.Failed;
-            this._addStep(sagaState, SagaStep.ValidateCart, 'failure', sagaState.error);
-            await this.sagaLogRepository.saveSagaLog(sagaState);
-            throw new Error("Cart is empty or does not exist");
-        }
-        if (!cart.items || cart.items.length === 0) {
-            sagaState.error = "Cart is empty or does not exist";
-            sagaState.status = SagaState.Failed;
-            this._addStep(sagaState, SagaStep.ValidateCart, 'failure', sagaState.error);
-            await this.sagaLogRepository.saveSagaLog(sagaState);
-            throw new Error("Cart is empty or does not exist");
-        }
-        this._addStep(sagaState, SagaStep.ValidateCart, 'success');
 
-        for (const item of cart.items) {
-            const available = await this.stockRepository.checkStockAvailability(1, item.productId, item.quantity);
-            if (!available) {
-                sagaState.error = `Insufficient stock for product ${item.productId}`;
-                sagaState.status = SagaState.Failed;
-                this._addStep(sagaState, SagaStep.CheckStock, 'failure', sagaState.error);
-                throw new Error(`Insufficient stock for product ${item.productId}`);
-            }
-        }
-        this._addStep(sagaState, SagaStep.CheckStock, 'success');
+
         try {
-            // Stock reservation
-            sagaState.currentStep = 'Réservation du stock'
-            await this.stockRepository.reserve(1, cart.items);
-            this._addStep(sagaState, SagaStep.ReserveStock, 'success');
+            // Vérification du panier
+            if (!cart || cart?.items.length === 0) {
+                const errorMessage = "Cart is empty or does not exist";
+                this.addStep(sagaState, SagaStep.ValidateCart, SagaStepStatus.CartValidationFailed, errorMessage);
+                throw new Error(errorMessage);
+            }
+            this.addStep(sagaState, SagaStep.ValidateCart, SagaStepStatus.CartValidationSuccess);
 
+            // Stock reservation
+            sagaState.currentState = SagaMachineState.ReservingStock;
+            isReserved = await this.stockRepository.reserve(1, cart.items);
+            if (!isReserved) {
+                const errorMessage = "Failed to reserve stock";
+                this.addStep(sagaState, SagaStep.ReserveStock, SagaStepStatus.StockReservationFailed, errorMessage);
+                throw new Error(errorMessage);
+            }
+            this.addStep(sagaState, SagaStep.ReserveStock, SagaStepStatus.StockReserved);
 
             // Paiement
-            sagaState.currentStep = 'Paiment'
+            sagaState.currentState = SagaMachineState.ProcessingPayment;
             const totalAmount = cart.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-            const payment = await this.paymentRepository.pay({ amount: totalAmount, method: 'CARD' });
-            paymentId = payment.paymentId;
-            this._addStep(sagaState, SagaStep.ProcessPayment, 'success');
+            paymentId = await this.paymentRepository.pay({ amount: totalAmount, method: 'CARD' });
+            if (!paymentId) {
+                const errorMessage = "Payment failed";
+                this.addStep(sagaState, SagaStep.ProcessPayment, SagaStepStatus.PaymentFailed, errorMessage);
+                throw new Error(errorMessage);
+            }
+            this.addStep(sagaState, SagaStep.ProcessPayment, SagaStepStatus.PaymentSuccess);
 
             // Création de la vente
-            await this.saleRepository.createSale({
+            sagaState.currentState = SagaMachineState.CreatingSale;
+            const isCreated = await this.saleRepository.createSale({
                 userId: customerId,
                 userType: 'CUSTOMER',
                 storeId: 1,
@@ -82,34 +76,54 @@ export class CreateOrderSaga {
                     unitPrice: item.unitPrice
                 })),
             });
+            if (!isCreated) {
+                const errorMessage = "Failed to create sale";
+                this.addStep(sagaState, SagaStep.CreateSale, SagaStepStatus.SaleRecordFailed, errorMessage);
+                throw new Error(errorMessage);
+            }
+            this.addStep(sagaState, SagaStep.CreateSale, SagaStepStatus.SaleRecorded);
+            
+            // Nettoyage du panier
+            sagaState.currentState = SagaMachineState.ClearingCart;
+            const isCleared = await this.cartRepository.clearCart(customerId);
+            this.addStep(sagaState, SagaStep.ClearCart, isCleared ? SagaStepStatus.CartCleared : SagaStepStatus.CartClearFailed, isCleared ? undefined : 'Failed to clear cart');
+            
             sagaState.status = SagaState.Completed;
-            this._addStep(sagaState, 'Commande confirmé', 'success');
-
-            await this.cartRepository.clearCart(customerId);
-            this._addStep(sagaState, 'Panier vidé', 'success');
-
+            this.addStep(sagaState, SagaStep.ConfirmOrder, SagaStepStatus.OrderConfirmed);
             return sagaState;
         } catch (error: any) {
             sagaState.error = error.message;
             sagaState.status = SagaState.Failed;
-            this._addStep(sagaState, 'Échec de la commande', 'failure', error.message);
-
-            if (paymentId !== null) {
-                await this.paymentRepository.refund(paymentId);
-                this._addStep(sagaState, SagaStep.RefundPayment, 'success');
-            }
-            await this.stockRepository.release(1, cart.items);
-            this._addStep(sagaState, SagaStep.ReleaseStock, 'success');
-
-            await this.sagaLogRepository.saveSagaLog(sagaState);
-            throw new Error("Saga échouée — voir logs ou stockage saga");
+            this.addStep(sagaState, SagaStep.ConfirmOrder, SagaStepStatus.OrderFailed, sagaState.error);
+            await this.processCompasation(paymentId, isReserved, sagaState, cart);
+            throw new Error("Échec de la création de la commande: " + error.message);
         } finally {
-            this._setupSagaMetrics(sagaState, start);
+            this.setupSagaMetrics(sagaState, start);
             await this.sagaLogRepository.saveSagaLog(sagaState);
         }
     }
 
-    private _createStep(stepName: string, status: 'success' | 'failure', details?: string) {
+    private async processCompasation(paymentId: number | null, isReserved: boolean, sagaState: OrderSagaState, cart: any): Promise<void> {
+        if (paymentId !== null) {
+            sagaState.currentState = SagaMachineState.RefundingPayment;
+            const isRefunded = await this.paymentRepository.refund(paymentId);
+            if (isRefunded) {
+                this.addStep(sagaState, SagaStep.RefundPayment, SagaStepStatus.PaymentRefunded);
+            }
+            this.addStep(sagaState, SagaStep.RefundPayment, SagaStepStatus.PaymentRefundFailed, 'Failed to refund payment');
+        }
+        if (isReserved) {
+            sagaState.currentState = SagaMachineState.ReleasingStock;
+            const isReleased = await this.stockRepository.release(1, cart.items);
+            if (!isReleased) {
+                this.addStep(sagaState, SagaStep.ReleaseStock, SagaStepStatus.StockReleaseFailed, 'Failed to release stock');
+            }
+            this.addStep(sagaState, SagaStep.ReleaseStock, SagaStepStatus.StockReleased);
+        }
+    }
+
+
+    private createStep(stepName: string, status: string, details?: string) {
         return {
             stepName,
             status,
@@ -118,14 +132,13 @@ export class CreateOrderSaga {
         };
     }
 
-    private _addStep(sagaState: OrderSagaState, stepName: string, status: 'success' | 'failure', details?: string) {
-        sagaState.currentStep = stepName;
-        sagaState.steps.push(this._createStep(stepName, status, details));
+    private addStep(sagaState: OrderSagaState, stepName: string, status: string, details?: string) {
+        sagaState.steps.push(this.createStep(stepName, status, details));
         this.sagaLogger.info({ step: stepName, stepStatus: status, state: sagaState.status, customerId: sagaState.customerId });
     }
 
 
-    private _setupSagaMetrics(sagaState: OrderSagaState, start: number): void {
+    private setupSagaMetrics(sagaState: OrderSagaState, start: number): void {
         if (sagaState.status === SagaState.Failed) {
             sagaFailures.inc();
         }
@@ -133,9 +146,11 @@ export class CreateOrderSaga {
             sagaSuccess.inc();
         }
         sagaStatus.inc({ sagaStatus: sagaState.status });
+        sagaMachineStatus.inc({ machineStatus: sagaState.currentState });
         const duration = (Date.now() - start) / 1000;
         sagaDuration.observe({ status: sagaState.status }, duration);
+        sagaState.steps.forEach(step => {
+            sagaSteps.inc({ stepName: step.stepName, status: step.status });
+        });
     }
-
-
 }

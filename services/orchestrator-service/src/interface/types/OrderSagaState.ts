@@ -2,14 +2,14 @@ import { SagaState } from "@/domain/entities/OrderState";
 
 export interface SagaStepLog {
     stepName: string;
-    status: 'success' | 'failure';
+    status: string;
     timestamp: string;
     details?: string;
 }
 export interface OrderSagaState {
     customerId: number;
     status: SagaState;
-    currentStep: string;
+    currentState: string;
     steps: SagaStepLog[]
     error?: string;
 }

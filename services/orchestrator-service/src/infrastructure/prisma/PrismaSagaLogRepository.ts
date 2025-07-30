@@ -10,7 +10,7 @@ export class PrismaSagaLogRepository implements ISagaRepository {
             data: {
                 customerId: state.customerId,
                 status: state.status,
-                currentStep: state.currentStep,
+                currentStep: state.currentState,
                 error: state.error,
                 steps: {
                     create: state.steps.map(step => ({

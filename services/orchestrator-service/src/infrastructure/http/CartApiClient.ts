@@ -18,11 +18,13 @@ export class CartApiClient implements ICartRepository {
         }
     }
 
-    async clearCart(customerId: number): Promise<void> {
+    async clearCart(customerId: number): Promise<boolean> {
         try {
             await axios.delete(`${this.baseUrl}/cart/customer/${customerId}/clear`, { headers: this.headers });
+            return true;
         } catch (error: any) {
-            throw new Error(`Failed to clear cart: ${error.message}`);
+            logger.error(`Failed to clear cart for customer ${customerId}: ${error.message}`);
+            return false;
         }
     }
 }

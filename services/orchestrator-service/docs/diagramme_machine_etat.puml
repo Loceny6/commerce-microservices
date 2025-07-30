@@ -1,0 +1,27 @@
+@startuml
+state CommandeEnCours #LightBlue
+state CommandeConfirmée #YellowGreen
+state CommandeÉchouée #Salmon
+
+[*] --> CommandeEnCours : Création de la commande
+
+CommandeEnCours --> ValidationDuPanier : Validation du panier
+ValidationDuPanier --> CommandeÉchouée : Panier vide ou inexistant
+ValidationDuPanier --> RéservationDuStock : Panier valide
+
+RéservationDuStock --> CommandeÉchouée : Stock insuffisant
+RéservationDuStock --> TraitementDuPaiement : Stock réservé
+
+TraitementDuPaiement --> CommandeÉchouée : Paiement échoué
+TraitementDuPaiement --> CréationDeLaVente : Paiement réussi
+
+CréationDeLaVente --> CommandeÉchouée : Erreur création vente
+CréationDeLaVente --> CommandeConfirmée : Vente créée
+
+CommandeConfirmée --> NettoyageDuPanier : Vidage du panier
+NettoyageDuPanier --> [*]
+
+CommandeÉchouée --> RemboursementDuPaiement : Remboursement (si paiement effectué)
+RemboursementDuPaiement --> LibérationDuStock : Libération du stock (si stock réservé)
+LibérationDuStock --> [*]
+@enduml
