@@ -2,14 +2,14 @@ name: Deploy saga-service
 on:
     push:
         paths:
-            - "services/saga-service/**"
+            - "services/orchestrator-service/**"
             - ".github/workflows/saga-service.yaml"
         branches:
             - main
             - labo6
     pull_request:
         paths:
-            - "services/saga-service/**"
+            - "services/orchestrator-service/**"
             - ".github/workflows/saga-service.yaml"
         branches:
             - main
@@ -20,7 +20,7 @@ jobs:
         runs-on: ubuntu-latest
         defaults:
             run:
-                working-directory: services/saga-service
+                working-directory: services/orchestrator-service
 
         services:
             postgres:
