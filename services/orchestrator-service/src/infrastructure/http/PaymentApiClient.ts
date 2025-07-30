@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { IPaymentRepository } from "@/domain/repositories/IPaymentRepository";
 import { logger } from "@/shared/logger";
 import axios from "axios";

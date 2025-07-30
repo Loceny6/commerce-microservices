@@ -1,5 +1,5 @@
 {
-    "name": "cart-service",
+    "name": "orchestrator-service",
     "version": "1.0.0",
     "description": "Service de gestion des ventes",
     "scripts": {
