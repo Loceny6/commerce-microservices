@@ -10,7 +10,7 @@ export enum SagaStep {
     ClearCart = "Nettoyage du panier",
     ConfirmOrder = "Confirmation de la commande",
     CreateSale = "Création de la vente",
-   
+
 
 }
 
@@ -19,38 +19,37 @@ export enum SagaState {
     Completed = 'CommandeConfirmée',
     Failed = 'CommandeÉchouée',
 }
-export enum SagaStepStatus {
-    PaymentSuccess = 'PaiementRéussi',
-    PaymentFailed = 'PaiementÉchoué',
-    StockReserved = 'StockRéservé',
-    StockReservationFailed = 'StockRéservationÉchouée',
-    StockReleased = 'StockLibéré',
-    StockReleaseFailed = 'StockLibérationÉchoué',
-    SaleRecorded = 'VenteEnregistrée',
-    SaleRecordFailed = 'VenteEnregistrementÉchoué',
-    CartCleared = 'PanierNettoyé',
-    CartClearFailed = 'PanierNettoyageÉchoué',
-    OrderConfirmed = 'CommandeConfirmée',
-    OrderFailed = 'CommandeÉchouée',
-    CartValidationSuccess = 'PanierValidé',
-    CartValidationFailed = 'PanierValidationÉchouée',
-    PaymentRefunded = 'PaiementRemboursé',
-    PaymentRefundFailed = 'PaiementRemboursementÉchoué',
-    
-
+export enum EventType {
+    OrderCreated = 'OrderCreated',
+    PaymentSuccess = 'PaymentSuccess',
+    PaymentFailed = 'PaymentFailed',
+    StockReserved = 'StockReserved',
+    StockReservationFailed = 'StockReservationFailed',
+    StockReleased = 'StockReleased',
+    StockReleaseFailed = 'StockReleaseFailed',
+    SaleRecorded = 'SaleRecorded',
+    SaleRecordFailed = 'SaleRecordFailed',
+    CartCleared = 'CartCleared',
+    CartClearFailed = 'CartClearFailed',
+    OrderConfirmed = 'OrderConfirmed',
+    OrderFailed = 'OrderFailed',
+    CartValidated = 'CartValidated',
+    CartValidationFailed = 'CartValidationFailed',
+    PaymentRefunded = 'PaymentRefunded',
+    PaymentRefundFailed = 'PaymentRefundFailed',
 }
 
 export enum SagaMachineState {
-    Initializing = 'EnCoursDInitialisation',
-    ValidatingCart = 'EnCoursDeValidationDuPanier',
-    CheckingStock = 'EnCoursDeVérificationDuStock',
-    ReservingStock = 'EnCoursDeRéservationDuStock',
-    ProcessingPayment = 'EnCoursDeTraitementDuPaiement',
-    ReleasingStock = 'EnCoursDeLibérationDuStock',
-    RefundingPayment = 'EnCoursDeRemboursementDuPaiement',
-    RecordingSale = 'EnCoursDEnregistrementDeLaVente',
-    ClearingCart = 'EnCoursDeNettoyageDuPanier',
-    CreatingSale = 'EnCoursDeCréationDeLaVente'
+    Initializing = 'Initializing',
+    ValidatingCart = 'ValidatingCart',
+    CheckingStock = 'CheckingStock',
+    ReservingStock = 'ReservingStock',
+    ProcessingPayment = 'ProcessingPayment',
+    ReleasingStock = 'ReleasingStock',
+    RefundingPayment = 'RefundingPayment',
+    RecordingSale = 'RecordingSale',
+    ClearingCart = 'ClearingCart',
+    CreatingSale = 'CreatingSale'
 }
 
 export const isValidOrderState = (state: string): state is SagaState => {

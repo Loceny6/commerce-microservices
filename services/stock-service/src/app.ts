@@ -11,9 +11,12 @@ import {
 } from "@/interface/middlewares/metrics.middleware.ts";
 import dotenv from "dotenv";
 import authenticateToken from "./interface/middlewares/auth.middleware";
+import { StockListener } from "./interface/listeners/StockListener";
+import { PrismaStockRepository } from "./infrastructure/prisma/PrismaStockRepository";
 
 dotenv.config();
 const app = express();
+
 
 app.use(express.json());
 app.use(loggerMiddleware);
@@ -25,6 +28,13 @@ app.use(cors({
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
 }));
+
+// Register NATS listeners
+const prismaStockRepository = new PrismaStockRepository();
+const stockListener = new StockListener(prismaStockRepository);
+stockListener.registerListeners().catch(err => {
+    console.error("Erreur lors de l'initialisation des listeners NATS:", err);
+});
 
 // Swagger
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

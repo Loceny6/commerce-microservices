@@ -16,7 +16,7 @@ describe("[INT] Saga - Create Order", () => {
                     items: [
                         { productId: 1, quantity: 2, unitPrice: 10 },
                         { productId: 2, quantity: 1, unitPrice: 20 }
-                    ]
+                    ] 
                 }
             });
         nock(config.baseUrl!, { reqheaders: config.services.cart.headers })
