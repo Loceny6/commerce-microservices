@@ -3,12 +3,13 @@ import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "@/infrastructure/swagger/swagger.config";
 import { paymentRouter } from "@/interface/routes/PaymentRouter";
-import { loggerMiddleware } from "@/shared/logger";
+import { logger, loggerMiddleware } from "@/shared/logger";
 import { metricsHandler, metricsMiddleware, } from "@/interface/middlewares/metrics.middleware";
 import dotenv from "dotenv";
 import { PrismaPaymentRepository } from "./infrastructure/prisma/PrismaPaymentRepository";
 import { PaymentController } from "./interface/controllers/PaymentController";
 import authenticateToken from "./interface/middlewares/auth.middleware";
+import { PaymentPubSub } from "./interface/pubsub/PaymentPubSub";
 
 dotenv.config();
 const app = express();
@@ -29,7 +30,13 @@ app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 const paymentRepository = new PrismaPaymentRepository();
 const paymentController = new PaymentController(paymentRepository);
+const paymentPubSub = new PaymentPubSub(paymentRepository);
 
+paymentPubSub.registerSubscribers().catch(err => {
+    logger.error("Error registering PaymentPubSub listeners:", err);
+});
+
+// Register payment routes
 app.use("/api/v1/payments", paymentRouter(paymentController));
 
 export default app;

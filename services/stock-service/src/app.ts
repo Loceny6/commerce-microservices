@@ -11,7 +11,7 @@ import {
 } from "@/interface/middlewares/metrics.middleware.ts";
 import dotenv from "dotenv";
 import authenticateToken from "./interface/middlewares/auth.middleware";
-import { StockListener } from "./interface/listeners/StockListener";
+import { StockPubSub } from "./interface/listeners/StockListener";
 import { PrismaStockRepository } from "./infrastructure/prisma/PrismaStockRepository";
 
 dotenv.config();
@@ -31,7 +31,7 @@ app.use(cors({
 
 // Register NATS listeners
 const prismaStockRepository = new PrismaStockRepository();
-const stockListener = new StockListener(prismaStockRepository);
+const stockListener = new StockPubSub(prismaStockRepository);
 stockListener.registerListeners().catch(err => {
     console.error("Erreur lors de l'initialisation des listeners NATS:", err);
 });

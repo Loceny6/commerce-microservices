@@ -6,7 +6,7 @@ import { logger } from "@/shared/logger";
 import { IStockRepository } from "@/domain/repositories/IStockRepository";
 
 
-export class StockListener {
+export class StockPubSub {
     constructor(private readonly repo: IStockRepository) { }
     async registerListeners() {
         this.listenCommandeCree();
@@ -35,6 +35,7 @@ export class StockListener {
                 sujet: NATS_SUBJECTS.STOCK_RESERVE,
                 type: "StockReserved",
                 service: "stock-service",
+                payload: event.payload,
                 timestamp: new Date().toISOString(),
                 success: true,
             });
