@@ -21,8 +21,8 @@ export class PaymentPubSub implements IPaymentPubSub {
         });
     }
     subscribeToOrderFailureEvents(): void {
-        nats.subscribe(NATS_SUBJECTS.COMMANDE_ECHOUEE, (event) => {
-            this.refundPayment(event);
+        nats.subscribe(NATS_SUBJECTS.COMMANDE_ECHOUEE, async (event) => {
+            await this.refundPayment(event);
         });
     }
 

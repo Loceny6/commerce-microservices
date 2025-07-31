@@ -2,7 +2,7 @@
 import { Request, Response } from 'express'
 import { PrismaSaleRepository } from '@/infrastructure/prisma/prisma-sale.repository'
 import { GetSales } from '@/application/usecases/get-sales'
-import { CreateSale } from '@/application/usecases/create-sale'
+import { CreateSaleUseCase } from '@/application/usecases/create-sale'
 import { getPagination, buildPagination } from '../utils/pagination'
 import { errorResponse, successResponse } from "@/interface/utils/api-response.utils.ts";
 import { GetSalesBetweenDates } from "@/application/usecases/get-sales-between-dates.ts";
@@ -30,11 +30,11 @@ export async function createSaleController(req: Request, res: Response) {
     const path = req.originalUrl
     try {
         const { userId, userType, storeId, items, } = req.body
-        if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0 ) {
+        if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json(errorResponse(path, 'Données de vente invalides.', 400))
         }
-        const uc = new CreateSale(repo, stockClient, paymentClient)
-        const sale = await uc.execute({userId, userType, storeId, items})
+        const uc = new CreateSaleUseCase(repo, stockClient, paymentClient)
+        const sale = await uc.execute({ userId, userType, storeId, items })
         return res.status(201).json(successResponse(sale, path, 'Vente créer avec succès'))
     } catch (err: any) {
         console.error('createSale error:', err)
