@@ -10,33 +10,40 @@ import { PrismaPaymentRepository } from "./infrastructure/prisma/PrismaPaymentRe
 import { PaymentController } from "./interface/controllers/PaymentController";
 import authenticateToken from "./interface/middlewares/auth.middleware";
 import { PaymentPubSub } from "./interface/pubsub/PaymentPubSub";
+import {nats} from "./infrastructure/nats/nats";
 
 dotenv.config();
 const app = express();
 
-app.use(express.json());
-app.use(loggerMiddleware);
-app.use(metricsMiddleware)
-app.use(authenticateToken);
+async function start() {
+    await nats.connect();
 
-app.get("/metrics", metricsHandler);
-app.use(cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-}));
+    app.use(express.json());
+    app.use(loggerMiddleware);
+    app.use(metricsMiddleware)
+    app.use(authenticateToken);
 
-app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    app.get("/metrics", metricsHandler);
+    app.use(cors({
+        origin: "http://localhost:3000",
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    }));
 
-const paymentRepository = new PrismaPaymentRepository();
-const paymentController = new PaymentController(paymentRepository);
-const paymentPubSub = new PaymentPubSub(paymentRepository);
+    app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-paymentPubSub.registerSubscribers().catch(err => {
-    logger.error("Error registering PaymentPubSub listeners:", err);
-});
+    const paymentRepository = new PrismaPaymentRepository();
+    const paymentController = new PaymentController(paymentRepository);
+    const paymentPubSub = new PaymentPubSub(paymentRepository);
 
-// Register payment routes
-app.use("/api/v1/payments", paymentRouter(paymentController));
+    await paymentPubSub.registerSubscribers().catch(err => {
+        console.error("Error registering PaymentPubSub listeners:", err);
+    });
+
+    // Register payment routes
+    app.use("/api/v1/payments", paymentRouter(paymentController));
+}
+
+start();
 
 export default app;

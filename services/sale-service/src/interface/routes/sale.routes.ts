@@ -1,6 +1,6 @@
 import {Router, Request} from 'express'
 import {
-    createSaleController,
+    // createSaleController,
     getAllSalesController,
     getSalesBetweenDatesController,
 } from '@/interface/controllers/sale.controller.ts'
@@ -36,7 +36,7 @@ saleRoutes.get('/', cache((req) => {
 
 saleRoutes.post('/', async (req, res) => {
     await invalidateCache('sales', req, res)
-    await createSaleController(req, res)
+    // await createSaleController(req, res)
 })
 
 export default saleRoutes;

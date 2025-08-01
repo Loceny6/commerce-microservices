@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { CreateOrderSaga } from "@/application/usecases/CreateOrderUseCase";
+import { CreateOrderUserCase } from "@/application/usecases/CreateOrderUseCase";
 import { SagaState } from "@/domain/entities/OrderState";
 
 const mockCart = {
@@ -15,7 +15,7 @@ describe("CreateOrderSaga", () => {
     let paymentRepository: any;
     let saleRepository: any;
     let sagaLogRepository: any;
-    let useCase: CreateOrderSaga;
+    let useCase: CreateOrderUserCase;
 
     beforeEach(() => {
         cartRepository = { getCartByCustomerId: jest.fn(), clearCart: jest.fn() };
@@ -29,7 +29,7 @@ describe("CreateOrderSaga", () => {
         };
         saleRepository = { createSale: jest.fn() };
         sagaLogRepository = { saveSagaLog: jest.fn() };
-        useCase = new CreateOrderSaga(
+        useCase = new CreateOrderUserCase(
             cartRepository,
             stockRepository,
             paymentRepository,

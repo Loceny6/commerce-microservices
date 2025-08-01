@@ -17,10 +17,9 @@ export class SalePubSub implements ISalePubSubRepository {
     }
 
     public async publishSaleCreatedEvent(event: Event<SaleDTO>): Promise<void> {
-        const sujet = event.sujet.startsWith('vente.') ? event.sujet : NATS_SUBJECTS.COMMANDE_VENTE_ENREGISTREE;
-        await nats.publish(sujet, {
+        await nats.publish(NATS_SUBJECTS.VENTE_ENREGISTREE, {
             aggregateId: event.aggregateId,
-            sujet: sujet,
+            sujet: NATS_SUBJECTS.VENTE_ENREGISTREE,
             type: "SaleCreated",
             service: "sale-service",
             payload: event.payload,
@@ -30,10 +29,9 @@ export class SalePubSub implements ISalePubSubRepository {
     }
 
     public async publishSaleCreatedFailureEvent(event: Event<SaleDTO>): Promise<void> {
-        const sujet = event.sujet.startsWith('vente.') ? event.sujet : NATS_SUBJECTS.COMMANDE_VENTE_ENREGISTREMENT_ECHOUEE;
-        await nats.publish(sujet, {
+        await nats.publish(NATS_SUBJECTS.VENTE_ENREGISTREMENT_ECHOUEE, {
             aggregateId: event.aggregateId,
-            sujet: sujet,
+            sujet: NATS_SUBJECTS.VENTE_ENREGISTREMENT_ECHOUEE,
             type: "SaleCreatedFailure",
             service: "sale-service",
             payload: event.payload,

@@ -6,19 +6,20 @@ import { IOrderPubSub } from "@/domain/repositories/IOrderPubSub";
 import { ICartRepository } from "@/domain/repositories/ICartRepository";
 import { Event } from "@/interface/types/events";
 
-export class CreateOrderSaga {
+export class CreateOrderUserCase {
     constructor(
         private readonly cartRepository: ICartRepository,
         private readonly orderPubSub: IOrderPubSub
     ) { }
     async execute(customerId: number): Promise<void> {
-        const cart = await this.cartRepository.getCartByCustomerId(customerId);
         try {
+            const cart = await this.cartRepository.getCartByCustomerId(customerId);
             // Vérification du panier
             if (!cart || cart?.items.length === 0) {
                 throw new Error("Cart is empty or does not exist");
             }
             // Publier l'événement COMMANDE_CREE sur NATS
+            const totalAmount = cart.items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
             const commandeEvent: Event<SaleDTO> = {
                 aggregateId: `CMD-${Date.now()}-${customerId}`,
                 type: EventType.OrderCreated,
@@ -35,6 +36,10 @@ export class CreateOrderSaga {
                         quantity: item.quantity,
                         unitPrice: item.unitPrice
                     })),
+                    payment: {
+                        amount: totalAmount,
+                        method: 'CARD',
+                    },
                     createdAt: new Date()
                 }
             };

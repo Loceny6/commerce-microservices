@@ -7,40 +7,43 @@ import {
     metricsHandler,
     metricsMiddleware,
 } from "@/interface/middlewares/metrics.middleware";
-import { sagaRouter } from "@/interface/routes/saga.routes";
-import { SagaController } from "./interface/controllers/SagaController";
 import { CartApiClient } from "./infrastructure/http/CartApiClient";
 import { config } from "./config/config";
 import { OrderPubSub } from "./interface/listeners/OrderPubSub";
+import { CreateOrderUserCase } from "./application/usecases/CreateOrderUseCase";
+import { nats } from "./infrastructure/nats/nats";
 
 
 const app = express();
 
+async function start() {
+    await nats.connect();
+    app.use(express.json());
+    app.use(loggerMiddleware);
+    app.use(metricsMiddleware);
 
-app.use(express.json());
-app.use(loggerMiddleware);
-app.use(metricsMiddleware);
+    app.get("/metrics", metricsHandler);
+    app.use(cors({
+        origin: "http://localhost:3000",
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    }));
 
-app.get("/metrics", metricsHandler);
-app.use(cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-}));
+    // Swagger
+    app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Swagger
-app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    const cartClient = new CartApiClient(config.baseUrl!, config.services.cart.headers);
+    const orderPubSub = new OrderPubSub();
+    // Register NATS listeners
+    await orderPubSub.registerListeners().catch(err => {
+        logger.error(`Error initializing NATS listeners: ${err.message}`);
+    });
 
-const cartClient = new CartApiClient(config.baseUrl!, config.services.cart.headers);
-const orderPubSub = new OrderPubSub();
-// Register NATS listeners
-orderPubSub.registerListeners().catch(err => {
-    logger.error("Error initializing NATS listeners:", err);
-});
+    // Initialize SagaController with dependencies
+    const uc = new CreateOrderUserCase(cartClient, orderPubSub);
 
-// Initialize SagaController with dependencies
-const sagaController = new SagaController(cartClient, orderPubSub);
+    app.use("/api/v1/checkout", (req, res) => uc.execute(req.body.customerId));
+}
 
-app.use("/api/v1/checkout", sagaRouter(sagaController));
-
+start();
 export default app;

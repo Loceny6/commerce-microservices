@@ -16,6 +16,7 @@ export class OrderPubSub implements IOrderPubSub {
      * @returns {Promise<void>}
      */
     async registerListeners(): Promise<void> {
+        await this.subscribeToSaleCreated();
         for (const subject of failed_subjects) {
             nats.subscribe(subject, async (event) => {
                 nats.publish(NATS_SUBJECTS.COMMANDE_ECHOUEE, {
@@ -25,10 +26,29 @@ export class OrderPubSub implements IOrderPubSub {
                     service: "orchestrator-service",
                     timestamp: new Date().toISOString(),
                     reason: event.reason || "An error occurred during the order process",
-
                 });
+                console.error(`[NATS][OrderPubSub] Order failed for subject ${subject}:`, event);
             });
         }
+    }
+
+    async subscribeToSaleCreated(): Promise<void> {
+        nats.subscribe(NATS_SUBJECTS.VENTE_ENREGISTREE, async (event) => {
+
+            if (event.aggregateId.startsWith("CMD-")) {
+                nats.publish(NATS_SUBJECTS.COMMANDE_CONFIRMEE, {
+                    aggregateId: event.aggregateId,
+                    sujet: NATS_SUBJECTS.COMMANDE_CONFIRMEE,
+                    type: EventType.OrderConfirmed,
+                    service: "orchestrator-service",
+                    payload: event.payload,
+                    timestamp: new Date().toISOString(),
+                    success: true,
+                });
+                console.log("[OrderPubSub] Order confirmed successfully:", event.aggregateId);
+            }
+        }
+        );
     }
 
     /**
@@ -46,6 +66,7 @@ export class OrderPubSub implements IOrderPubSub {
             timestamp: new Date().toISOString(),
             success: true,
         });
+        console.log("[OrderPubSub] Order created event published:", event.aggregateId);
     }
 
 

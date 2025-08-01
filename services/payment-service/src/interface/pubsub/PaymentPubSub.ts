@@ -51,19 +51,17 @@ export class PaymentPubSub implements IPaymentPubSub {
         });
     }
 
-
-
-    async createPayment(event: Event<PaymentDTO>) {
+    async createPayment(event: Event) {
         try {
             const createPaymentUseCase = new CreatePaymentUseCase(this.paymentRepo);
-            const result = await createPaymentUseCase.execute(event.payload.amount, event.payload.method);
-            event.payload.id = result.id;
+            const result = await createPaymentUseCase.execute(event.payload.payment.amount, event.payload.payment.method);
+            event.payload.payment.id = result.id;
             await this.publishPaymentSucceeded(event);
             logger.info("[PaymentService] Paiement créé avec succès:", event.aggregateId);
         } catch (error: any) {
             event.reason = error.message || "Unknown error";
             await this.publishPaymentFailed(event);
-            logger.error("[PaymentService] Erreur lors de la création du paiement:", error);
+            logger.error(`[PaymentService] Erreur lors de la création du paiement: ${error.message }`);
         }
     }
 

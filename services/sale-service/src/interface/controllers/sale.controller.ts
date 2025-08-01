@@ -6,12 +6,9 @@ import { CreateSaleUseCase } from '@/application/usecases/create-sale'
 import { getPagination, buildPagination } from '../utils/pagination'
 import { errorResponse, successResponse } from "@/interface/utils/api-response.utils.ts";
 import { GetSalesBetweenDates } from "@/application/usecases/get-sales-between-dates.ts";
-import { StockApiClient } from "@/infrastructure/http/StockApiClient.ts";
-import { PaymentApiClient } from '@/infrastructure/http/PaymentApiClient'
 
 const repo = new PrismaSaleRepository()
-const stockClient = new StockApiClient()
-const paymentClient = new PaymentApiClient()
+
 
 export async function getAllSalesController(req: Request, res: Response) {
     const path = req.originalUrl
@@ -26,21 +23,21 @@ export async function getAllSalesController(req: Request, res: Response) {
     }
 }
 
-export async function createSaleController(req: Request, res: Response) {
-    const path = req.originalUrl
-    try {
-        const { userId, userType, storeId, items, } = req.body
-        if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0) {
-            return res.status(400).json(errorResponse(path, 'Données de vente invalides.', 400))
-        }
-        const uc = new CreateSaleUseCase(repo, stockClient, paymentClient)
-        const sale = await uc.execute({ userId, userType, storeId, items })
-        return res.status(201).json(successResponse(sale, path, 'Vente créer avec succès'))
-    } catch (err: any) {
-        console.error('createSale error:', err)
-        return res.status(500).json(errorResponse(path, 'Erreur serveur pendant création de la vente', 500, err.message))
-    }
-}
+// export async function createSaleController(req: Request, res: Response) {
+//     const path = req.originalUrl
+//     try {
+//         const { userId, userType, storeId, items, } = req.body
+//         if (!userId || !userType || !storeId || !Array.isArray(items) || items.length === 0) {
+//             return res.status(400).json(errorResponse(path, 'Données de vente invalides.', 400))
+//         }
+//         const uc = new CreateSaleUseCase(repo)
+//         const sale = await uc.execute({ userId, userType, storeId, items })
+//         return res.status(201).json(successResponse(sale, path, 'Vente créer avec succès'))
+//     } catch (err: any) {
+//         console.error('createSale error:', err)
+//         return res.status(500).json(errorResponse(path, 'Erreur serveur pendant création de la vente', 500, err.message))
+//     }
+// }
 
 export async function getSalesBetweenDatesController(
     req: Request,

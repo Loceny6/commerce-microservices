@@ -8,5 +8,10 @@ export interface SaleDTO {
         productId: number
         quantity: number
         unitPrice: number
-    }[]
+    }[],
+    payment: {
+        id?: number,
+        amount: number,
+        method: 'CASH' | 'CARD' ,
+    }
 }

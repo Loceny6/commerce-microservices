@@ -2,17 +2,17 @@
 import { Request, Response } from 'express';
 import { errorResponse, successResponse } from '../utils/api-response.utils';
 import { ICartRepository } from '@/domain/repositories/ICartRepository';
-import { CreateOrderSaga } from '@/application/usecases/CreateOrderUseCase';
+import { CreateOrderUserCase } from '@/application/usecases/CreateOrderUseCase';
 import { IOrderPubSub } from '@/domain/repositories/IOrderPubSub';
 
 
 export class SagaController {
-    private readonly uc: CreateOrderSaga;
+    private readonly uc: CreateOrderUserCase;
     constructor(
         private readonly cartRepo: ICartRepository,
         private readonly orderPubSub: IOrderPubSub,
     ) {
-        this.uc = new CreateOrderSaga(
+        this.uc = new CreateOrderUserCase(
             this.cartRepo,
             this.orderPubSub,
         );

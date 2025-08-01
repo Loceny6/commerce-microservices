@@ -89,13 +89,12 @@ export class PrismaSaleRepository implements ISaleRepository {
     }
 
     async create(data: SaleDTO) {
-        const total = data.items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0)
         const created = await prismaClient.sale.create({
             data: {
                 userId: data.userId,
                 storeId: data.storeId,
-                paymentId: data.paymentId,
-                total,
+                paymentId: data.payment.id,
+                total: data.payment.amount,
                 userType: data.userType,
                 items: { create: data.items },
             },

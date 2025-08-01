@@ -95,13 +95,13 @@ services:
 
     nats:
         image: nats:2.10
+        container_name: nats
         ports:
             - "4222:4222"
             - "8222:8222"
 
         restart: unless-stopped
         networks:
-            - saga-net
             - log430-net
         environment:
             - NATS_USER=admin
