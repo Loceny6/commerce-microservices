@@ -58,7 +58,7 @@ model EventStore {
     success     Boolean
     service     String
     timestamp   String
-    payload     String?
+    payload     Json?
     reason      String?
     processedAt DateTime? @default(now())
 }
