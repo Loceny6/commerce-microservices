@@ -48,3 +48,17 @@ model Store {
     headOfficeId Int
     headOffice   HeadOffice? @relation(fields: [headOfficeId], references: [id])
 }
+
+model EventStore {
+    id          Int       @id @default(autoincrement())
+    eventId     String    @unique
+    aggregateId String
+    type        String
+    sujet       String
+    success     Boolean
+    service     String
+    timestamp   String
+    payload     String?
+    reason      String?
+    processedAt DateTime? @default(now())
+}

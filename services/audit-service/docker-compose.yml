@@ -1,0 +1,84 @@
+services:
+  audit-service:
+    build: .
+    container_name: 'audit-service'
+    ports:
+      - "5012:5012"
+    depends_on:
+      - audit-db
+      - redis
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@audit-db:5432/${DB_NAME}?schema=public
+      API_TOKEN: ${API_TOKEN}
+      PORT: 5012
+
+    command: >
+      sh -c "
+        npm run prisma:deploy &&
+        npm run dev
+      "
+    networks:
+      - audit-net
+      - log430-net
+        
+  audit-db:
+    image: postgres:15
+    restart: always
+    container_name: 'audit-db'
+    ports:
+      - "5442:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - audit-data:/app
+    networks:
+      - audit-net
+
+  redis:
+    image: redis:7
+    container_name: audit-redis
+    ports:
+      - "6392:6379"
+    depends_on:
+      - audit-db
+    networks:
+      - audit-net
+
+  prometheus:
+    image: prom/prometheus
+    container_name: audit-prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9012:9090"
+    networks:
+      - audit-net
+
+  grafana:
+    image: grafana/grafana
+    container_name: audit-grafana
+    ports:
+      - "3012:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - audit-grafana-data:/var/lib/grafana
+    networks:
+      - audit-net
+
+volumes:
+  audit-data:
+  audit-grafana-data:
+
+networks:
+  audit-net:
+  log430-net:
+    external: true

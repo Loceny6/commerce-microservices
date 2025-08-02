@@ -1,0 +1,22 @@
+generator client {
+    provider      = "prisma-client-js"
+    binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model AuditLog {
+    id          Int      @id @default(autoincrement())
+    eventId     String   @unique 
+    aggregateId String
+    type        String
+    sujet       String
+    success     Boolean
+    service     String
+    timestamp   String
+    reason      String? 
+    processedAt DateTime ? @default(now())
+}
