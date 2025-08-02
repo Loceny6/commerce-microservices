@@ -1,0 +1,25 @@
+@startuml
+|Client|
+start
+:Soumettre requête HTTP:8000\n(Bearer + API Key);
+|Kong Gateway|
+:Vérifier API Key via key-auth;
+if (API Key invalide) then (oui)
+  :Retourner 401 Unauthorized;
+  stop
+endif
+:Proxy vers cart-service :5002;
+
+|checkout-service|
+:Vérifier token JWT;
+if (JWT invalide) then (oui)
+  :Retourner 401 Unauthorized;
+  stop
+endif
+:Exécuter le Use Case;
+:Retourner réponse JSON;
+
+|Client|
+:Afficher réponse;
+stop
+@enduml

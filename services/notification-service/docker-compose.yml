@@ -1,0 +1,45 @@
+services:
+  notification-service:
+    build: .
+    container_name: 'notification-service'
+    ports:
+      - "5011:5011"
+    environment:
+      USER_EMAIL: ${USER_EMAIL}
+      USER_PASS: ${USER_PASS}
+      
+    networks:
+      - notification-net
+      - log430-net
+
+  prometheus:
+    image: prom/prometheus
+    container_name: notification-prometheus
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9011:9090"
+    networks:
+      - notification-net
+
+  grafana:
+    image: grafana/grafana
+    container_name: notification-grafana
+    ports:
+      - "3011:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - notification-grafana-data:/var/lib/grafana
+    networks:
+      - notification-net
+
+volumes:
+  notification-data:
+  notification-grafana-data:
+
+networks:
+  notification-net:
+  log430-net:
+    external: true

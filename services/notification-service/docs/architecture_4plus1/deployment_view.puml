@@ -1,0 +1,17 @@
+@startuml
+actor "Client (frontend ou service)" as Client
+
+node "API Gateway" as gateway {
+  [Kong]
+}
+
+node "checkout service" {
+  component "Express API"
+}
+
+
+
+Client -- Kong : Requête API HTTP  port 8000
+Kong -- "Express API" : API HTTP port 5002
+
+@enduml

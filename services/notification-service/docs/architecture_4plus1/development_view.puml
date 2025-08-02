@@ -1,0 +1,50 @@
+@startuml
+left to right direction
+
+package "cart-service" {
+
+
+
+  package "tests" {
+    package "unit"
+    package "integration"
+    package "performance"
+  }
+
+  package "src" {
+
+    [app.ts]
+    [index.ts]
+
+    package "Application" {
+      [UseCases] --> [DTOs]
+    }
+
+    package "Domain" {
+      [Entities] --> [Repositories]
+      [UseCases] --> [Repositories]
+    }
+
+    package "Infrastructure" {
+      package "http" {
+        [.*.ApiClient.ts]
+        [.*.ApiClient.ts]-->[Repositories]
+      }
+
+    }
+
+    package "Interface" {
+      [Controllers] --> [UseCases]
+      [Routes] --> [Controllers]
+      [Middlewares] --> [Routes]
+    }
+
+    package "shared" {
+      [logger.ts]
+    }
+
+    Interface --> Application
+    Interface --> Domain
+  }
+}
+@enduml

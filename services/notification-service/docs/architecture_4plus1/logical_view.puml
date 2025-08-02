@@ -1,0 +1,40 @@
+@startuml
+skinparam style strictuml
+hide empty members
+
+package "Application" {
+  class CheckoutUseCase
+}
+
+package "Domain" {
+
+
+  package "repositories" {
+    class ICartRepository
+    class ISaleRepository
+    class IStockRepository
+  }
+}
+
+package "Infrastructure/http" {
+  class StockApiClient
+  class CartApiClient
+  class SaleApiClient
+}
+
+package "Interface" {
+  class CheckoutController
+}
+
+CheckoutController --> CheckoutUseCase
+CheckoutUseCase --> ICartRepository
+CheckoutUseCase --> ISaleRepository
+CheckoutUseCase --> IStockRepository
+
+
+' Implémentations concrètes (dépendances inversées)
+StockApiClient ..|> IStockRepository
+CartApiClient ..|> ICartRepository
+SaleApiClient ..|> ISaleRepository
+
+@enduml

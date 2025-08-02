@@ -1,5 +1,5 @@
 import { nats } from "@/infrastructure/nats/nats";
-import { NATS_SUBJECTS, Event } from "../types/events";
+import { NATS_SUBJECTS, Event, EventType } from "../types/events";
 import { IPaymentPubSub } from "@/domain/repositories/IPaymentPubSub";
 import { CreatePaymentUseCase } from "@/application/usecases/CreatePaymentUseCase";
 import { RefundPaymentUseCase } from "@/application/usecases/RefundPaymentUseCase";
@@ -30,7 +30,7 @@ export class PaymentPubSub implements IPaymentPubSub {
         await nats.publish(NATS_SUBJECTS.PAIEMENT_REUSSI, {
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.PAIEMENT_REUSSI,
-            type: "PaymentSucceeded",
+            type: EventType.PaymentSuccess,
             service: "payment-service",
             payload: event.payload,
             timestamp: new Date().toISOString(),
@@ -42,7 +42,7 @@ export class PaymentPubSub implements IPaymentPubSub {
         await nats.publish(NATS_SUBJECTS.PAIEMENT_ECHOUE, {
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.PAIEMENT_ECHOUE,
-            type: "PaymentFailed",
+            type: EventType.PaymentFailed,
             service: "payment-service",
             payload: event.payload,
             timestamp: new Date().toISOString(),

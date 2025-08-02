@@ -32,3 +32,23 @@ export interface Event<Payload = any> {
     payload: Payload;
     reason?: string;
 }
+
+export enum EventType {
+    OrderCreated = 'OrderCreated',
+    PaymentSuccess = 'PaymentSuccess',
+    PaymentFailed = 'PaymentFailed',
+    StockReserved = 'StockReserved',
+    StockReservationFailed = 'StockReservationFailed',
+    StockReleased = 'StockReleased',
+    StockReleaseFailed = 'StockReleaseFailed',
+    SaleRecorded = 'SaleRecorded',
+    SaleRecordFailed = 'SaleRecordFailed',
+    CartCleared = 'CartCleared',
+    CartClearFailed = 'CartClearFailed',
+    OrderConfirmed = 'OrderConfirmed',
+    OrderFailed = 'OrderFailed',
+    CartValidated = 'CartValidated',
+    CartValidationFailed = 'CartValidationFailed',
+    PaymentRefunded = 'PaymentRefunded',
+    PaymentRefundFailed = 'PaymentRefundFailed',
+}

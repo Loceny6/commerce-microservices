@@ -1,0 +1,8 @@
+@startuml
+left to right direction
+rectangle "Système de validation de commande" {
+  usecase "Vérifier et finaliser une commande" as UC1
+}
+Client --> UC1
+
+@enduml
