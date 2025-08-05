@@ -2,16 +2,18 @@
 import { EventType } from "@/domain/entities/OrderState";
 import { NATS_SUBJECTS } from "@/infrastructure/nats/events";
 import { SaleDTO } from "@/interface/dtos/sale.dto";
-import { IOrderPubSub } from "@/domain/repositories/IOrderPubSub";
 import { ICartRepository } from "@/domain/repositories/ICartRepository";
 import { Event } from "@/interface/types/events";
+import { IOrderRepository } from "@/domain/repositories/IOrderRepository";
+import { IOrderPubSub } from "@/domain/repositories/IOrderPubSub";
 
 export class CreateOrderUserCase {
     constructor(
         private readonly cartRepository: ICartRepository,
-        private readonly orderPubSub: IOrderPubSub
+        private readonly orderRepository: IOrderRepository,
+        private readonly orderPubSub: IOrderPubSub,
     ) { }
-    async execute(customerId: number): Promise<void> {
+    async execute(customerId: number) {
         try {
             const cart = await this.cartRepository.getCartByCustomerId(customerId);
             // Vérification du panier
@@ -21,6 +23,7 @@ export class CreateOrderUserCase {
             // Publier l'événement COMMANDE_CREE sur NATS
             const totalAmount = cart.items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
             const commandeEvent: Event<SaleDTO> = {
+                id: crypto.randomUUID(),
                 aggregateId: `CMD-${Date.now()}-${customerId}`,
                 type: EventType.OrderCreated,
                 sujet: NATS_SUBJECTS.COMMANDE_CREE,
@@ -43,7 +46,10 @@ export class CreateOrderUserCase {
                     createdAt: new Date()
                 }
             };
-            this.orderPubSub.publishOrderCreated(commandeEvent);
+
+            // Publier l'événement de commande créée
+            await this.orderPubSub.publishOrderCreated(commandeEvent);
+            console.log("[CreateOrderUserCase] Order created successfully:", commandeEvent);
         } catch (error: any) {
             throw new Error(`Order creation failed: ${error.message}`);
         }

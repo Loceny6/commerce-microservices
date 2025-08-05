@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { CreateOrderUserCase } from "@/application/usecases/CreateOrderUseCase";
+import { CreateOrderUserCase } from "@/application/commands/CreateOrderUseCase";
 import { SagaState } from "@/domain/entities/OrderState";
 
 const mockCart = {

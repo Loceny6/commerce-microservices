@@ -4,19 +4,30 @@ import { EventType } from "@/domain/entities/OrderState";
 import { IOrderPubSub } from "@/domain/repositories/IOrderPubSub";
 import { SaleDTO } from "../dtos/sale.dto";
 import { Event } from "../types/events";
+import { IOrderRepository } from "@/domain/repositories/IOrderRepository";
+import { OrderReadModelProjection } from "./OrderReadModelProjection";
 
 const failed_subjects = [
     NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE,
     NATS_SUBJECTS.PAIEMENT_ECHOUE,
     NATS_SUBJECTS.VENTE_ENREGISTREMENT_ECHOUEE,
 ];
+
+const order_models_subjects = [
+    NATS_SUBJECTS.COMMANDE_CREE,
+    NATS_SUBJECTS.COMMANDE_CONFIRMEE,
+    NATS_SUBJECTS.COMMANDE_ECHOUEE,
+];
+
 export class OrderPubSub implements IOrderPubSub {
-    /**
-     * Enregistre les écouteurs NATS pour les événements de commande qui échouent.
-     * @returns {Promise<void>}
-     */
+    private readonly orderReadModelProjection: OrderReadModelProjection;
+    constructor(private readonly orderRepository: IOrderRepository) {
+        this.orderReadModelProjection = new OrderReadModelProjection(orderRepository);
+    }
+
     async registerListeners(): Promise<void> {
         await this.subscribeToSaleCreated();
+        await this.subscribeToOrderReadModelEvents();
         for (const subject of failed_subjects) {
             nats.subscribe(subject, async (event) => {
                 nats.publish(NATS_SUBJECTS.COMMANDE_ECHOUEE, {
@@ -53,14 +64,17 @@ export class OrderPubSub implements IOrderPubSub {
         });
     }
 
-    /**
-     * Publie un événement de création de commande sur NATS.
-     * @param {Event<SaleDTO>} event - L'événement de création de commande à publier.
-     * @returns {Promise<void>}
-     */
+    async subscribeToOrderReadModelEvents(): Promise<void> {
+        for (const subject of order_models_subjects) {
+            nats.subscribe(subject, async (event) => {
+                this.orderReadModelProjection.projectOrderEvent(event);
+            });
+        }
+    }
+
     async publishOrderCreated(event: Event<SaleDTO>): Promise<void> {
         nats.publish(NATS_SUBJECTS.COMMANDE_CREE, {
-            id: crypto.randomUUID(),
+            id: event.id ?? crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.COMMANDE_CREE,
             type: EventType.OrderCreated,

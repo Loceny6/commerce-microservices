@@ -9,10 +9,14 @@ import {
 } from "@/interface/middlewares/metrics.middleware";
 import { CartApiClient } from "./infrastructure/http/CartApiClient";
 import { config } from "./config/config";
-import { OrderPubSub } from "./interface/listeners/OrderPubSub";
-import { CreateOrderUserCase } from "./application/usecases/CreateOrderUseCase";
+import { OrderPubSub } from "./interface/pubsub/OrderPubSub";
+import { CreateOrderUserCase } from "./application/commands/CreateOrderUseCase";
 import { nats } from "./infrastructure/nats/nats";
-
+import { PrismaOrderRepository } from "./infrastructure/prisma/PrismaOrderRepository";
+import { CommandController } from "./interface/controllers/CommandController";
+import { QueryController } from "./interface/controllers/QueryController";
+import { commandRouter } from "./interface/routes/comand.routes";
+import { queryRouter } from "./interface/routes/query.routes";
 
 const app = express();
 
@@ -33,16 +37,20 @@ async function start() {
     app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
     const cartClient = new CartApiClient(config.baseUrl!, config.services.cart.headers);
-    const orderPubSub = new OrderPubSub();
+    const prismaOrderRepo =  new PrismaOrderRepository();
+    const orderPubSub = new OrderPubSub(prismaOrderRepo);
     // Register NATS listeners
     await orderPubSub.registerListeners().catch(err => {
         logger.error(`Error initializing NATS listeners: ${err.message}`);
     });
 
     // Initialize SagaController with dependencies
-    const uc = new CreateOrderUserCase(cartClient, orderPubSub);
+    const commandController = new CommandController(cartClient, prismaOrderRepo, orderPubSub);
+    const queryController = new QueryController(prismaOrderRepo);
 
-    app.use("/api/v1/checkout", (req, res) => uc.execute(req.body.customerId));
+    // Define routes
+    app.use("/api/v1/orders", commandRouter(commandController));
+    app.use("/api/v1/orders", queryRouter(queryController));
 }
 
 start();

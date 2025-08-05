@@ -42,8 +42,8 @@
 ## Partie 2 – Intégration d’une Saga Chorégraphiée
 
 - [ ] **Analyser le scénario existant**
-  - [ ] Reprendre le même scénario défini en Partie 1
-  - [ ] Identifier les services et événements impliqués
+  - [x] Reprendre le même scénario défini en Partie 1
+  - [x] Identifier les services et événements impliqués
 
 - [ ] **Concevoir la saga chorégraphiée**
   - [ ] Décrire le flux global de la transaction distribuée
@@ -51,7 +51,7 @@
   - [ ] Créer un **diagramme de séquence** pour la coordination
 
 - [ ] **Mise en œuvre technique**
-  - [ ] Étendre les producteurs et consommateurs pour gérer la saga
+  - [x] Étendre les producteurs et consommateurs pour gérer la saga
   - [ ] Publier des **événements compensatoires** en cas d’échec
 
 - [ ] **Tests et observabilité de la saga**
