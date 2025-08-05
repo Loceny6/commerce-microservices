@@ -21,7 +21,7 @@ export class CorePubSub {
         for (const subject of Object.values(NATS_SUBJECTS)) {
             nats.subscribe(subject, (event: Event) => {
                 const eventStoreEvent  = new EventStore(
-                    crypto.randomUUID(),
+                    event.id,
                     event.aggregateId,
                     event.type,
                     event.sujet,
@@ -34,6 +34,6 @@ export class CorePubSub {
                 this.uc.execute(eventStoreEvent);
             });
         }
-        console.log("[CorePubSub] Registered subscribers for core events");
+        logger.info("[CorePubSub] Registered subscribers for core events");
     }
 }

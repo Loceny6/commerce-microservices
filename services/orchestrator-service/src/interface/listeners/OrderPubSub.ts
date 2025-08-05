@@ -20,6 +20,8 @@ export class OrderPubSub implements IOrderPubSub {
         for (const subject of failed_subjects) {
             nats.subscribe(subject, async (event) => {
                 nats.publish(NATS_SUBJECTS.COMMANDE_ECHOUEE, {
+                    id: crypto.randomUUID(),
+                    payload: event.payload,
                     aggregateId: event.aggregateId,
                     sujet: NATS_SUBJECTS.COMMANDE_ECHOUEE,
                     type: EventType.OrderFailed,
@@ -37,6 +39,7 @@ export class OrderPubSub implements IOrderPubSub {
 
             if (event.aggregateId.startsWith("CMD-")) {
                 nats.publish(NATS_SUBJECTS.COMMANDE_CONFIRMEE, {
+                    id: crypto.randomUUID(),
                     aggregateId: event.aggregateId,
                     sujet: NATS_SUBJECTS.COMMANDE_CONFIRMEE,
                     type: EventType.OrderConfirmed,
@@ -47,8 +50,7 @@ export class OrderPubSub implements IOrderPubSub {
                 });
                 console.log("[OrderPubSub] Order confirmed successfully:", event.aggregateId);
             }
-        }
-        );
+        });
     }
 
     /**
@@ -58,6 +60,7 @@ export class OrderPubSub implements IOrderPubSub {
      */
     async publishOrderCreated(event: Event<SaleDTO>): Promise<void> {
         nats.publish(NATS_SUBJECTS.COMMANDE_CREE, {
+            id: crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.COMMANDE_CREE,
             type: EventType.OrderCreated,

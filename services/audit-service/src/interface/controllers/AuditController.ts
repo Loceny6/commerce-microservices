@@ -1,16 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
-import { SauveAuditEventtUseCase } from '@/application/usecases/SaveAuditEventUseCase';
+import { StoreEventUseCase } from '@/application/usecases/StoreEventUseCase';
 import { errorResponse, successResponse } from '../utils/api-response.utils';
 import { IAuditRepository } from '@/domain/repositories/IAuditRepository';
 import { buildPagination, getPagination } from '../utils/pagination';
 import { GetAuditEventsUseCase } from '@/application/usecases/GetAuditEvents';
 
 export class AuditController {
-    private readonly createUC: SauveAuditEventtUseCase;
+    private readonly createUC: StoreEventUseCase;
     private readonly getUC: GetAuditEventsUseCase;
     constructor(private readonly repo: IAuditRepository) {
-        this.createUC = new SauveAuditEventtUseCase(repo);
+        this.createUC = new StoreEventUseCase(repo);
         this.getUC = new GetAuditEventsUseCase(repo);
     }
 

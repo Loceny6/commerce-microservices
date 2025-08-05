@@ -7,10 +7,20 @@ services:
     environment:
       USER_EMAIL: ${USER_EMAIL}
       USER_PASS: ${USER_PASS}
-      
+    depends_on:
+      - redis
+
     networks:
       - notification-net
       - log430-net
+
+  redis:
+    image: redis:7
+    container_name: notification-redis
+    ports:
+      - "6391:6379"
+    networks:
+      - notification-net
 
   prometheus:
     image: prom/prometheus

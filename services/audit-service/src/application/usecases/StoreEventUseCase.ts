@@ -1,6 +1,6 @@
 import { AuditEvent } from '@/domain/entities/AuditEvent';
 import { IAuditRepository } from '@/domain/repositories/IAuditRepository';
-export class SauveAuditEventtUseCase {
+export class StoreEventUseCase {
     constructor(private readonly repo: IAuditRepository) { }
     async execute(event: AuditEvent): Promise<AuditEvent> {
         if (!event.aggregateId || !event.type || !event.sujet || !event.success || !event.service || !event.timestamp) {

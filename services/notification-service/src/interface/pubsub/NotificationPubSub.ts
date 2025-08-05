@@ -4,6 +4,8 @@ import { logger } from "@/shared/logger";
 import { Notification } from "@/domain/entities/Notification";
 import { SendNotificationUseCase } from "@/application/usecases/SendNotificationUseCase";
 import { NATS_SUBJECTS, Event, EventType } from "../types/events";
+import redisClient from "@/infrastructure/redis/redis-client";
+
 
 const NOTIFICATION_SUBJECTS = [
     NATS_SUBJECTS.PAIEMENT_REUSSI,
@@ -20,11 +22,10 @@ export class NotificationPubSub {
         logger.info("[NotificationService] Notification PubSub registered subscribers");
     }
 
-
     private subscribeToEvents(): void {
         NOTIFICATION_SUBJECTS.forEach((subject) => {
             nats.subscribe(subject, (event: Event) => {
-                this.sendNotification(event);
+                this.onEventReceived(event);
             });
         });
     }
@@ -56,4 +57,24 @@ export class NotificationPubSub {
         }
     }
 
+    async onEventReceived(event: any) {
+        const eventKey = `processed:${event.id}`;
+
+        if (await redisClient.exists(eventKey)) {
+            logger.info(`Event ${event.id} déjà traité, ignoré.`);
+            return;
+        }
+        try {
+            await this.sendNotification(event);
+            await redisClient.set(eventKey, "1");
+
+            logger.info(`Notification sent for event type: ${event.type} with aggregate ID: ${event.aggregateId}`);
+            logger.info(`Notification event details: ${JSON.stringify(event)}`);
+
+        } catch (error: any) {
+            logger.error(`Erreur lors du traitement de l'événement ${event.id}: ${error.message}`);
+
+        }
+
+    }
 }

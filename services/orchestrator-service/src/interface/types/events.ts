@@ -1,4 +1,5 @@
 export interface Event<Payload = any> {
+    id: string;
     aggregateId: string;
     type: string;
     sujet: string;

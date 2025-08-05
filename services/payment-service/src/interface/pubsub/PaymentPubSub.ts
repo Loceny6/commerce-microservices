@@ -28,6 +28,7 @@ export class PaymentPubSub implements IPaymentPubSub {
 
     async publishPaymentSucceeded(event: Event<PaymentDTO>): Promise<void> {
         await nats.publish(NATS_SUBJECTS.PAIEMENT_REUSSI, {
+            id: event.id || crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.PAIEMENT_REUSSI,
             type: EventType.PaymentSuccess,
@@ -40,6 +41,7 @@ export class PaymentPubSub implements IPaymentPubSub {
 
     async publishPaymentFailed(event: Event<PaymentDTO>): Promise<void> {
         await nats.publish(NATS_SUBJECTS.PAIEMENT_ECHOUE, {
+            id: event.id || crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.PAIEMENT_ECHOUE,
             type: EventType.PaymentFailed,

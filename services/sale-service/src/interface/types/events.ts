@@ -19,12 +19,13 @@ export const NATS_SUBJECTS = {
     STOCK_RESERVATION_ECHOUEE: "stock.reservation.echouee",
     STOCK_LIBERE: "stock.libere",
     STOCK_LIBERATION_ECHOUEE: "stock.liberation.echouee",
-    
+
     VENTE_ENREGISTREE: "vente.enregistree",
     VENTE_ENREGISTREMENT_ECHOUEE: "vente.enregistrement.echouee",
 };
 
 export interface Event<Payload = any> {
+    id: string;
     aggregateId: string;
     type: string;
     sujet: string;

@@ -1,11 +1,11 @@
-import { SauveAuditEventtUseCase } from '@/application/usecases/SaveAuditEventUseCase';
+import { StoreEventUseCase } from '@/application/usecases/StoreEventUseCase';
 import { IPaymentRepository } from '@/domain/repositories/IAuditRepository';
 import { Payment } from '@/domain/entities/AuditEvent';
 import { PaymentMethod } from '@prisma/client';
 
 describe('CreatePaymentUseCase', () => {
     let repoMock: jest.Mocked<IPaymentRepository>;
-    let useCase: SauveAuditEventtUseCase;
+    let useCase: StoreEventUseCase;
 
     beforeEach(() => {
         repoMock = {
@@ -13,7 +13,7 @@ describe('CreatePaymentUseCase', () => {
             refund: jest.fn(),
             findById: jest.fn(),
         };
-        useCase = new SauveAuditEventtUseCase(repoMock);
+        useCase = new StoreEventUseCase(repoMock);
     });
 
     it('should call repository.create and return a Payment entity', async () => {
