@@ -1,3 +1,23 @@
+export enum EventType {
+    OrderCreated = 'OrderCreated',
+    PaymentSuccess = 'PaymentSuccess',
+    PaymentFailed = 'PaymentFailed',
+    StockReserved = 'StockReserved',
+    StockReservationFailed = 'StockReservationFailed',
+    StockReleased = 'StockReleased',
+    StockReleaseFailed = 'StockReleaseFailed',
+    SaleRecorded = 'SaleRecorded',
+    SaleRecordFailed = 'SaleRecordFailed',
+    CartCleared = 'CartCleared',
+    CartClearFailed = 'CartClearFailed',
+    OrderConfirmed = 'OrderConfirmed',
+    OrderFailed = 'OrderFailed',
+    CartValidated = 'CartValidated',
+    CartValidationFailed = 'CartValidationFailed',
+    PaymentRefunded = 'PaymentRefunded',
+    PaymentRefundFailed = 'PaymentRefundFailed',
+}
+
 export const NATS_SUBJECTS = {
     COMMANDE_CREE: "commande.cree",
     COMMANDE_CONFIRMEE: "commande.confirmee",

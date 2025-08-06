@@ -24,6 +24,12 @@ services:
         strip_path: false
         methods:
           - GET
+      - name: event-route
+        paths:
+          - /api/v1/events
+        strip_path: false
+        methods:
+          - GET
 
   - name: cart-service
     host: cart-upstream
@@ -114,10 +120,11 @@ services:
     routes:
       - name: saga-route 
         paths:
-          - /api/v1/checkout 
+          - /api/v1/orders 
         strip_path: false 
         methods:
           - POST
+          - GET
           
 upstreams:
   - name: cart-upstream

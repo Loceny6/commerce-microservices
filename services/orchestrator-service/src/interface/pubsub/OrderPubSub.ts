@@ -6,6 +6,7 @@ import { SaleDTO } from "../dtos/sale.dto";
 import { Event } from "../types/events";
 import { IOrderRepository } from "@/domain/repositories/IOrderRepository";
 import { OrderReadModelProjection } from "./OrderReadModelProjection";
+import e from "express";
 
 const failed_subjects = [
     NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE,
@@ -74,7 +75,7 @@ export class OrderPubSub implements IOrderPubSub {
 
     async publishOrderCreated(event: Event<SaleDTO>): Promise<void> {
         nats.publish(NATS_SUBJECTS.COMMANDE_CREE, {
-            id: event.id ?? crypto.randomUUID(),
+            id: crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.COMMANDE_CREE,
             type: EventType.OrderCreated,
@@ -85,6 +86,5 @@ export class OrderPubSub implements IOrderPubSub {
         });
         console.log("[OrderPubSub] Order created event published:", event.aggregateId);
     }
-
 
 }

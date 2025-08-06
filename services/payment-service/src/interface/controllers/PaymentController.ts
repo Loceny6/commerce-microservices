@@ -23,7 +23,7 @@ export class PaymentController {
             return res.status(201).json(successResponse(toPaymentDTO(payment), req.originalUrl, 'Paiement créé avec succès'));
         }
         catch (err: any) {
-            res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur lors de la création du paiement', 500, err.message));
+            return res.status(500).json(errorResponse(req.originalUrl, 'Erreur serveur lors de la création du paiement', 500, err.message));
         }
     }
 

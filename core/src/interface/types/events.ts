@@ -53,3 +53,35 @@ export enum EventType {
     PaymentRefunded = 'PaymentRefunded',
     PaymentRefundFailed = 'PaymentRefundFailed',
 }
+
+export type AggregateState =
+    | OrderState
+    | StockState
+    | PaymentState
+    | SaleState;
+
+export type OrderState = {
+    id: string;
+    status: string;
+    items: any[];
+    total: number;
+    paymentStatus?: string;
+};
+
+export type StockState = {
+    productId: string;
+    reserved: boolean;
+    quantity?: number;
+};
+
+export type PaymentState = {
+    id: string;
+    status: string;
+    amount: number;
+};
+
+export type SaleState = {
+    id: string;
+    status: string;
+    amount: number;
+};

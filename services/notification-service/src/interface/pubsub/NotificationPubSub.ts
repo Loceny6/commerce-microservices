@@ -61,7 +61,7 @@ export class NotificationPubSub {
         const eventKey = `processed:${event.id}`;
 
         if (await redisClient.exists(eventKey)) {
-            logger.info(`Event ${event.id} déjà traité, ignoré.`);
+            logger.info(`Event ${event.id} déjà traité.`);
             return;
         }
         try {

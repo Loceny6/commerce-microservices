@@ -19,14 +19,14 @@
 
 - [ ] **Mettre en œuvre un Event Store**
   - [x] Sauvegarder **tous les événements** dans une base (PostgreSQL, MongoDB, Redis, Kafka…)
-  - [ ] Implémenter une fonctionnalité de **relecture/replay** pour reconstruire l’état métier
-  - [ ] Offrir un **endpoint** qui montre l’état courant d’un objet reconstruit
+  - [x] Implémenter une fonctionnalité de **relecture/replay** pour reconstruire l’état métier
+  - [x] Offrir un **endpoint** qui montre l’état courant d’un objet reconstruit
 
 - [ ] **Implémenter CQRS**
-  - [ ] Séparer **Command** et **Query** dans au moins un service
-  - [ ] Utiliser les événements du bus comme source de synchronisation
-  - [ ] Créer un ou plusieurs **read models** (projection, cache, indexation)
-  - [ ] Faire en sorte que les requêtes **n’impactent pas la couche métier**
+  - [x] Séparer **Command** et **Query** dans au moins un service
+  - [x] Utiliser les événements du bus comme source de synchronisation
+  - [x] Créer un ou plusieurs **read models** (projection, cache, indexation)
+  - [x] Faire en sorte que les requêtes **n’impactent pas la couche métier**
   - [ ] Documenter la séparation (diagramme + justification)
 
 - [ ] **Ajouter l’observabilité**
@@ -46,8 +46,8 @@
   - [x] Identifier les services et événements impliqués
 
 - [ ] **Concevoir la saga chorégraphiée**
-  - [ ] Décrire le flux global de la transaction distribuée
-  - [ ] Définir les événements : **initiation, succès, compensation**
+  - [x] Décrire le flux global de la transaction distribuée
+  - [x] Définir les événements : **initiation, succès, compensation**
   - [ ] Créer un **diagramme de séquence** pour la coordination
 
 - [ ] **Mise en œuvre technique**

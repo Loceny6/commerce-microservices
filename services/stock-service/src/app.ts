@@ -11,7 +11,7 @@ import {
 } from "@/interface/middlewares/metrics.middleware.ts";
 import dotenv from "dotenv";
 import authenticateToken from "./interface/middlewares/auth.middleware";
-import { StockPubSub } from "./interface/listeners/StockListener";
+import { StockPubSub } from "./interface/listeners/StockPubSub";
 import { PrismaStockRepository } from "./infrastructure/prisma/PrismaStockRepository";
 import { nats } from "./infrastructure/nats/nats";
 

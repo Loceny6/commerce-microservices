@@ -2,7 +2,7 @@ import { CreateSaleUseCase } from "@/application/usecases/create-sale";
 import { ISalePubSubRepository } from "@/domain/repositories/ISalePubSubRepository";
 import { ISaleRepository } from "@/domain/repositories/sale.repository";
 import { nats } from "@/infrastructure/nats/nats";
-import { NATS_SUBJECTS, Event } from "../types/events";
+import { NATS_SUBJECTS, Event, EventType } from "../types/events";
 import { SaleDTO } from "@/application/dtos/sale.dtos";
 
 export class SalePubSub implements ISalePubSubRepository {
@@ -18,9 +18,10 @@ export class SalePubSub implements ISalePubSubRepository {
 
     public async publishSaleCreatedEvent(event: Event<SaleDTO>): Promise<void> {
         await nats.publish(NATS_SUBJECTS.VENTE_ENREGISTREE, {
+            id: crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.VENTE_ENREGISTREE,
-            type: "SaleCreated",
+            type: EventType.SaleRecorded,
             service: "sale-service",
             payload: event.payload,
             timestamp: new Date().toISOString(),
@@ -30,9 +31,10 @@ export class SalePubSub implements ISalePubSubRepository {
 
     public async publishSaleCreatedFailureEvent(event: Event<SaleDTO>): Promise<void> {
         await nats.publish(NATS_SUBJECTS.VENTE_ENREGISTREMENT_ECHOUEE, {
+            id: crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.VENTE_ENREGISTREMENT_ECHOUEE,
-            type: "SaleCreatedFailure",
+            type: EventType.SaleRecordFailed,
             service: "sale-service",
             payload: event.payload,
             timestamp: new Date().toISOString(),

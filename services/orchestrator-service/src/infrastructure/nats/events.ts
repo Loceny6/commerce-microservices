@@ -41,43 +41,43 @@ export interface CommandeCreeEvent {
 export interface StockReserveEvent {
     commandeId: string;
     success: boolean;
-    raison?: string;
+    reason?: string;
 }
 
 export interface PaiementEffectueEvent {
     commandeId: string;
     success: boolean;
     paiementId?: string;
-    raison?: string;
+    reason?: string;
 }
 
 export interface VenteCreeeEvent {
     commandeId: string;
     success: boolean;
     venteId?: string;
-    raison?: string;
+    reason?: string;
 }
 
 export interface CommandeEchoueeEvent {
     commandeId: string;
-    raison?: string;
+    reason?: string;
 }
 export interface StockLiberationEvent {
     commandeId: string;
     success: boolean;
-    raison?: string;
+    reason?: string;
 }
 
 export interface PanierValideEvent {
     commandeId: string;
     success: boolean;
-    raison?: string;
+    reason?: string;
 }
 
 export interface PanierNettoyeEvent {
     commandeId: string;
     success: boolean;
-    raison?: string;
+    reason?: string;
 }
 
 

@@ -3,17 +3,18 @@ import { SaleDTO } from "../dtos/sale.dto";
 import { Event } from "../types/events";
 import { OrderReadModel } from "@/domain/entities/OrderReadModel";
 import { EventType } from "@/domain/entities/OrderState";
+import { logger } from "@/shared/logger";
 
 
 export class OrderReadModelProjection {
 
-    constructor(private readonly orderRepository: IOrderRepository) {}
+    constructor(private readonly orderRepository: IOrderRepository) { }
 
     async projectOrderEvent(event: Event<SaleDTO>) {
         const { userId, payment, createdAt } = event.payload!;
 
         const orderReadModel = new OrderReadModel(
-            event.id,
+            event.aggregateId,
             userId,
             'PENDING',
             payment.amount,
@@ -24,25 +25,25 @@ export class OrderReadModelProjection {
         switch (event.type) {
             case EventType.OrderCreated:
                 await this.orderRepository.saveOrderReadModel(orderReadModel);
-                console.log("[OrderReadModelProjection] OrderModel created successfully:", orderReadModel);
+                logger.info(`[OrderReadModelProjection] OrderModel created successfully: ${JSON.stringify(orderReadModel)}`);
                 break;
             case EventType.OrderConfirmed: {
-                const updatedOrder = await this.orderRepository.updateOrder(event.id, {
+                const updatedOrder = await this.orderRepository.updateOrder(event.aggregateId, {
                     status: 'CONFIRMED',
                     updatedAt: new Date()
                 });
                 if (updatedOrder) {
-                    console.log("[OrderReadModelProjection] OrderModel updated successfully:", updatedOrder);
+                    logger.info(`[OrderReadModelProjection] OrderModel updated successfully: ${JSON.stringify(updatedOrder)}`);
                 }
             }
                 break;
             case EventType.OrderFailed: {
-                const updatedOrder = await this.orderRepository.updateOrder(event.id, {
+                const updatedOrder = await this.orderRepository.updateOrder(event.aggregateId, {
                     status: 'FAILED',
                     updatedAt: new Date()
                 });
                 if (updatedOrder) {
-                    console.log("[OrderReadModelProjection] OrderModel updated successfully:", updatedOrder);
+                    logger.info(`[OrderReadModelProjection] OrderModel updated successfully: ${JSON.stringify(updatedOrder)}`);
                 }
             }
         }
