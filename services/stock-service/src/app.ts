@@ -43,7 +43,7 @@ async function start() {
     // Swagger
     app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
     //les autres routes
-    app.use(authenticateToken)
+    app.use("/api/v1", authenticateToken);
     app.use("/api/v1/stocks", stockRoutes);
     app.use("/api/v1/stocks/stores", storeRoutes);
 }

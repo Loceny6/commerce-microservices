@@ -20,8 +20,7 @@ async function start() {
 
     app.use(express.json());
     app.use(loggerMiddleware);
-    app.use(metricsMiddleware)
-    app.use(authenticateToken);
+    app.use(metricsMiddleware);
 
     app.get("/metrics", metricsHandler);
     app.use(cors({
@@ -41,6 +40,7 @@ async function start() {
     });
 
     // Register payment routes
+    app.use("/api/v1", authenticateToken);
     app.use("/api/v1/audit/events", auditRouter(auditController));
 }
 

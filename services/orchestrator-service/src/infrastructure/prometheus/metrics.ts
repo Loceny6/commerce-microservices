@@ -1,5 +1,6 @@
 import client from 'prom-client';
-export const register = new client.Registry();
+const register = new client.Registry();
+
 export const sagaDuration = new client.Histogram({
     name: 'saga_duration_seconds',
     help: 'Durée de la saga en secondes',
@@ -63,3 +64,5 @@ export const eventLatency = new client.Histogram({
     buckets: [0.01, 0.1, 0.5, 1, 2, 5] // en secondes
 });
 register.registerMetric(eventLatency);
+
+export default register;

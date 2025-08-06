@@ -39,6 +39,6 @@ scrape_configs:
     static_configs: 
       - targets: [ 'payment-service:5007' ]
 
-  - job_name: 'order-service'
+  - job_name: 'saga-service'
     static_configs:
-      - targets: [ 'order-service:5002' ]
+      - targets: [ 'saga-service:5002' ]

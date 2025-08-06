@@ -1,4 +1,4 @@
-import { register } from "@/infrastructure/prometheus/metrics";
+import register from "@/infrastructure/prometheus/metrics";
 import { Request, Response, NextFunction } from "express";
 import client from "prom-client";
 

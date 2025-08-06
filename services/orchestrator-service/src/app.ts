@@ -10,7 +10,6 @@ import {
 import { CartApiClient } from "./infrastructure/http/CartApiClient";
 import { config } from "./config/config";
 import { OrderPubSub } from "./interface/pubsub/OrderPubSub";
-import { CreateOrderUserCase } from "./application/commands/CreateOrderUseCase";
 import { nats } from "./infrastructure/nats/nats";
 import { PrismaOrderRepository } from "./infrastructure/prisma/PrismaOrderRepository";
 import { CommandController } from "./interface/controllers/CommandController";
