@@ -7,6 +7,7 @@ import { IPaymentRepository } from "@/domain/repositories/IPaymentRepository";
 import { logger } from "@/shared/logger";
 import { PaymentDTO } from "../dtos/payement.dto";
 import redisClient from "@/infrastructure/redis/redis-client";
+import { eventLatency, eventsConsumed, eventsEmitted } from "@/shared/metrics";
 
 export class PaymentPubSub implements IPaymentPubSub {
     constructor(private readonly paymentRepo: IPaymentRepository) { }
@@ -18,11 +19,13 @@ export class PaymentPubSub implements IPaymentPubSub {
 
     subscribeToStockReservedEvents(): void {
         nats.subscribe(NATS_SUBJECTS.STOCK_RESERVE, async (event) => {
+            this.registerMetrics(event.timestamp, NATS_SUBJECTS.STOCK_RESERVE);
             await this.createPayment(event);
         });
     }
     subscribeToOrderFailureEvents(): void {
         nats.subscribe(NATS_SUBJECTS.COMMANDE_ECHOUEE, async (event) => {
+            this.registerMetrics(event.timestamp, NATS_SUBJECTS.COMMANDE_ECHOUEE);
             await this.refundPayment(event);
         });
     }
@@ -37,6 +40,8 @@ export class PaymentPubSub implements IPaymentPubSub {
             timestamp: new Date().toISOString(),
             success: true,
         });
+        logger.info(`[PaymentService] Payment succeeded for order ${event.aggregateId}`);
+        eventsEmitted.inc({ event_type: NATS_SUBJECTS.PAIEMENT_REUSSI, service: "payment-service" });
     }
     async publishPaymentFailed(event: Event<PaymentDTO>): Promise<void> {
         await nats.publish(NATS_SUBJECTS.PAIEMENT_ECHOUE, {
@@ -50,6 +55,8 @@ export class PaymentPubSub implements IPaymentPubSub {
             success: false,
             reason: event.reason,
         });
+        eventsEmitted.inc({ event_type: NATS_SUBJECTS.PAIEMENT_ECHOUE, service: "payment-service" });
+        logger.error(`[PaymentService] Payment failed for order ${event.aggregateId}: ${event.reason}`);
     }
 
     async createPayment(event: Event) {
@@ -86,5 +93,13 @@ export class PaymentPubSub implements IPaymentPubSub {
         } catch (error: any) {
             logger.error(`[PaymentService] Erreur lors du remboursement du paiement: ${error.message}`);
         }
+    }
+    private registerMetrics(eventTime: string, subject: string): void {
+        const emittedAt = new Date(eventTime).getTime();
+        const consumedAt = Date.now();
+        const latencySec = (consumedAt - emittedAt) / 1000;
+        eventLatency.observe({ event_type: subject, service: "payment-service" }, latencySec);
+        eventsConsumed.inc({ event_type: subject, service: "payment-service" });
+
     }
 }

@@ -1,8 +1,6 @@
+import register from "@/shared/metrics";
 import { Request, Response, NextFunction } from "express";
 import client from "prom-client";
-
-// Création du registre de métriques
-const register = new client.Registry();
 
 // Collecte des métriques système (CPU, RAM, etc.)
 client.collectDefaultMetrics({ register });
@@ -23,6 +21,8 @@ const httpRequestCounter = new client.Counter({
   labelNames: ["method", "route", "status_code"],
 });
 register.registerMetric(httpRequestCounter);
+
+
 
 // Middleware pour mesurer et compter chaque requête
 function metricsMiddleware(req: Request, res: Response, next: NextFunction) {

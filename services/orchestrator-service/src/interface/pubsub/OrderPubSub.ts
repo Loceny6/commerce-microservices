@@ -7,6 +7,7 @@ import { Event } from "../types/events";
 import { IOrderRepository } from "@/domain/repositories/IOrderRepository";
 import { OrderReadModelProjection } from "./OrderReadModelProjection";
 import { logger } from "@/shared/logger";
+import { eventLatency, eventsConsumed, eventsEmitted } from "@/infrastructure/prometheus/metrics";
 
 const failed_subjects = [
     NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE,
@@ -31,6 +32,7 @@ export class OrderPubSub implements IOrderPubSub {
         await this.subscribeToOrderReadModelEvents();
         for (const subject of failed_subjects) {
             nats.subscribe(subject, async (event) => {
+                this.registerMetrics(event.timestamp, subject);
                 nats.publish(NATS_SUBJECTS.COMMANDE_ECHOUEE, {
                     id: crypto.randomUUID(),
                     payload: event.payload,
@@ -41,6 +43,8 @@ export class OrderPubSub implements IOrderPubSub {
                     timestamp: new Date().toISOString(),
                     reason: event.reason || "An error occurred during the order process",
                 });
+                eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_ECHOUEE, service: "orchestrator-service" });
+                logger.info(`[NATS][OrderPubSub] Order failed event published for subject ${subject}: ${event.aggregateId}`);
                 logger.error(`[NATS][OrderPubSub] Order failed for subject ${subject}: ${JSON.stringify(event)}`);
             });
         }
@@ -48,7 +52,7 @@ export class OrderPubSub implements IOrderPubSub {
 
     async subscribeToSaleCreated(): Promise<void> {
         nats.subscribe(NATS_SUBJECTS.VENTE_ENREGISTREE, async (event) => {
-
+            this.registerMetrics(event.timestamp, NATS_SUBJECTS.VENTE_ENREGISTREE);
             if (event.aggregateId.startsWith("CMD-")) {
                 nats.publish(NATS_SUBJECTS.COMMANDE_CONFIRMEE, {
                     id: crypto.randomUUID(),
@@ -60,6 +64,8 @@ export class OrderPubSub implements IOrderPubSub {
                     timestamp: new Date().toISOString(),
                     success: true,
                 });
+                eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_CONFIRMEE, service: "orchestrator-service" });
+                logger.info(`[OrderPubSub] Order confirmed event published: ${event.aggregateId}`);
                 logger.info(`[OrderPubSub] Order confirmed successfully: ${event.aggregateId}`);
             }
         });
@@ -68,6 +74,8 @@ export class OrderPubSub implements IOrderPubSub {
     async subscribeToOrderReadModelEvents(): Promise<void> {
         for (const subject of order_models_subjects) {
             nats.subscribe(subject, async (event) => {
+                this.registerMetrics(event.timestamp, subject);
+                logger.info(`[OrderPubSub] Order event received: ${event.aggregateId} for subject ${subject}`);
                 this.orderReadModelProjection.projectOrderEvent(event);
             });
         }
@@ -84,6 +92,16 @@ export class OrderPubSub implements IOrderPubSub {
             timestamp: new Date().toISOString(),
             success: true,
         });
+        eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_CREE, service: "orchestrator-service" });
         logger.info(`[OrderPubSub] Order created event published: ${event.aggregateId}`);
+    }
+
+        private registerMetrics(eventTime: string, subject: string): void {
+        const emittedAt = new Date(eventTime).getTime();
+        const consumedAt = Date.now();
+        const latencySec = (consumedAt - emittedAt) / 1000;
+        eventLatency.observe({ event_type: subject, service: "orchestrator-service" }, latencySec);
+        eventsConsumed.inc({ event_type: subject, service: "orchestrator-service" });
+
     }
 }

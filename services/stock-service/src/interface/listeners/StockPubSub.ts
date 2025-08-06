@@ -5,6 +5,7 @@ import { logger } from "@/shared/logger";
 import { IStockRepository } from "@/domain/repositories/IStockRepository";
 import redisClient from "@/infrastructure/redis/redis-client";
 import { ReleaseStockUseCase } from "@/application/usecases/release-stock.usecase";
+import { eventLatency, eventsConsumed, eventsEmitted } from "@/shared/metrics";
 
 export class StockPubSub {
     constructor(private readonly repo: IStockRepository) { }
@@ -14,12 +15,16 @@ export class StockPubSub {
     }
     private listenCommandeCree() {
         nats.subscribe(NATS_SUBJECTS.COMMANDE_CREE, async (event: Event<CommandeEvent>) => {
+            this.registerMetrics(event.timestamp, NATS_SUBJECTS.COMMANDE_CREE);
             await this.reserveStock(event);
+            logger.info(`[StockService] Commande créée, réservation du stock pour la commande: ${event.aggregateId}`);
         });
     }
     private listenCommandeEchoueEvent() {
         nats.subscribe(NATS_SUBJECTS.COMMANDE_ECHOUEE, async (event: Event<CommandeEvent>) => {
+            this.registerMetrics(event.timestamp, NATS_SUBJECTS.COMMANDE_ECHOUEE);
             await this.releaseStock(event);
+            logger.info(`[StockService] Commande échouée, libération du stock pour la commande: ${event.aggregateId}`);
         });
     }
 
@@ -48,6 +53,7 @@ export class StockPubSub {
                 timestamp: new Date().toISOString(),
                 success: true,
             });
+            eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_RESERVE, service: "stock-service" });
             logger.info(`[StockService] Stock réservé pour commande: ${event.aggregateId}`);
         } catch (err: any) {
             await nats.publish(NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE, {
@@ -61,6 +67,7 @@ export class StockPubSub {
                 success: false,
                 reason: err.message,
             });
+            this.registerMetrics(event.timestamp, NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE);
             logger.error(`[StockService] Échec réservation: ${err.message}`);
         }
     }
@@ -105,5 +112,12 @@ export class StockPubSub {
             });
             logger.error(`[StockService] Échec libération: ${err.message}`);
         }
+    }
+    private registerMetrics(eventTime: string, subject: string): void {
+        const emittedAt = new Date(eventTime).getTime();
+        const consumedAt = Date.now();
+        const latencySec = (consumedAt - emittedAt) / 1000;
+        eventLatency.observe({ event_type: subject, service: "stock-service" }, latencySec);
+        eventsConsumed.inc({ event_type: subject, service: "stock-service" });
     }
 }

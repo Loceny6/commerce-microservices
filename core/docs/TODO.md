@@ -52,7 +52,7 @@
 
 - [ ] **Mise en œuvre technique**
   - [x] Étendre les producteurs et consommateurs pour gérer la saga
-  - [ ] Publier des **événements compensatoires** en cas d’échec
+  - [x] Publier des **événements compensatoires** en cas d’échec
 
 - [ ] **Tests et observabilité de la saga**
   - [ ] Simuler des cas **succès** et **échec partiel**

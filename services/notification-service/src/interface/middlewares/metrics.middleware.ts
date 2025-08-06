@@ -1,8 +1,8 @@
+import register from "@/shared/metrics";
 import { Request, Response, NextFunction } from "express";
 import client from "prom-client";
 
 // Création du registre de métriques
-const register = new client.Registry();
 
 // Collecte des métriques système (CPU, RAM, etc.)
 client.collectDefaultMetrics({ register });

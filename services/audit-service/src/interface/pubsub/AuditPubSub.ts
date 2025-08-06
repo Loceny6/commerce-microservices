@@ -6,6 +6,7 @@ import { IAuditRepository } from "@/domain/repositories/IAuditRepository";
 import { AuditEvent } from "@/domain/entities/AuditEvent";
 import redisClient from "@/infrastructure/redis/redis-client";
 import { StoreEventUseCase } from "@/application/usecases/StoreEventUseCase";
+import { eventLatency, eventsConsumed } from "@/shared/metrics";
 
 const AUDIT_SUBJECTS = [
     NATS_SUBJECTS.COMMANDE_CONFIRMEE,
@@ -19,6 +20,7 @@ export class AuditPubSub implements IAuditPubSubRepository {
     subscribeToOrderEvents(): void {
         AUDIT_SUBJECTS.forEach((subject) => {
             nats.subscribe(subject, async (event: Event) => {
+                this.registerMetrics(event.timestamp, subject);
                 await this.onEventReceived(event);
             });
         });
@@ -61,9 +63,12 @@ export class AuditPubSub implements IAuditPubSubRepository {
         }
 
     }
+    private registerMetrics(eventTime: string, subject: string): void {
+        const emittedAt = new Date(eventTime).getTime();
+        const consumedAt = Date.now();
+        const latencySec = (consumedAt - emittedAt) / 1000;
+        eventLatency.observe({ event_type: subject, service: "audit-service" }, latencySec);
+        eventsConsumed.inc({ event_type: subject, service: "audit-service" });
 
-
-
-
-
+    }
 }

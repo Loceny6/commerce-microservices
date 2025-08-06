@@ -5,6 +5,7 @@ import { Notification } from "@/domain/entities/Notification";
 import { SendNotificationUseCase } from "@/application/usecases/SendNotificationUseCase";
 import { NATS_SUBJECTS, Event, EventType } from "../types/events";
 import redisClient from "@/infrastructure/redis/redis-client";
+import { eventLatency, eventsConsumed } from "@/shared/metrics";
 
 
 const NOTIFICATION_SUBJECTS = [
@@ -25,6 +26,7 @@ export class NotificationPubSub {
     private subscribeToEvents(): void {
         NOTIFICATION_SUBJECTS.forEach((subject) => {
             nats.subscribe(subject, (event: Event) => {
+                this.registerMetrics(event.timestamp, subject);
                 this.onEventReceived(event);
             });
         });
@@ -75,6 +77,14 @@ export class NotificationPubSub {
             logger.error(`Erreur lors du traitement de l'événement ${event.id}: ${error.message}`);
 
         }
+
+    }
+        private registerMetrics(eventTime: string, subject: string): void {
+        const emittedAt = new Date(eventTime).getTime();
+        const consumedAt = Date.now();
+        const latencySec = (consumedAt - emittedAt) / 1000;
+        eventLatency.observe({ event_type: subject, service: "notification-service" }, latencySec);
+        eventsConsumed.inc({ event_type: subject, service: "notification-service" });
 
     }
 }
