@@ -6,7 +6,7 @@ import { SaleDTO } from "../dtos/sale.dto";
 import { Event } from "../types/events";
 import { IOrderRepository } from "@/domain/repositories/IOrderRepository";
 import { OrderReadModelProjection } from "./OrderReadModelProjection";
-import e from "express";
+import { logger } from "@/shared/logger";
 
 const failed_subjects = [
     NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE,
@@ -41,7 +41,7 @@ export class OrderPubSub implements IOrderPubSub {
                     timestamp: new Date().toISOString(),
                     reason: event.reason || "An error occurred during the order process",
                 });
-                console.error(`[NATS][OrderPubSub] Order failed for subject ${subject}:`, event);
+                logger.error(`[NATS][OrderPubSub] Order failed for subject ${subject}: ${JSON.stringify(event)}`);
             });
         }
     }
@@ -60,7 +60,7 @@ export class OrderPubSub implements IOrderPubSub {
                     timestamp: new Date().toISOString(),
                     success: true,
                 });
-                console.log("[OrderPubSub] Order confirmed successfully:", event.aggregateId);
+                logger.info(`[OrderPubSub] Order confirmed successfully: ${event.aggregateId}`);
             }
         });
     }
@@ -84,7 +84,6 @@ export class OrderPubSub implements IOrderPubSub {
             timestamp: new Date().toISOString(),
             success: true,
         });
-        console.log("[OrderPubSub] Order created event published:", event.aggregateId);
+        logger.info(`[OrderPubSub] Order created event published: ${event.aggregateId}`);
     }
-
 }

@@ -65,7 +65,7 @@ export class PrismaOrderRepository implements IOrderRepository {
     async updateOrder(id: string, order: Partial<OrderReadModel>): Promise<OrderReadModel | null> {
         const updatedOrder = await prisma.orderReadModel.update({
             where: { orderId: id },
-            data: { ...order && { orderId: id, updatedAt: new Date() } }
+            data: { ...order && { status: order.status, updatedAt: new Date() } }
         });
         if (!updatedOrder) return null;
         return new OrderReadModel(
