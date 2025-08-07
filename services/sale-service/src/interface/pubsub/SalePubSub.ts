@@ -11,6 +11,7 @@ export class SalePubSub implements ISalePubSubRepository {
     constructor(private readonly saleRepository: ISaleRepository) { }
     async registerSubscribers() {
         this.subscribeToPaymentSucceeded();
+        logger.info("[SaleService] Registering NATS subscribers for sale-service");
     }
     subscribeToPaymentSucceeded(): void {
         nats.subscribe(NATS_SUBJECTS.PAIEMENT_REUSSI, async (event) => {

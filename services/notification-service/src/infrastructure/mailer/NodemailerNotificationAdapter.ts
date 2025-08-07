@@ -10,14 +10,14 @@ export class NodemailerNotificationAdapter implements INotificationRepository {
         service: "gmail",
         secure: false,
         auth: {
-            user: process.env.USER_EMAIL, // Replace with your email
-            pass: process.env.USER_PASS, // Replace with your email password
+            user: process.env.USER_EMAIL, 
+            pass: process.env.USER_PASS, 
         },
     });
     async sendNotification(notification: Notification): Promise<void> {
         const mailOptions = {
             from: `"Labo7 Notifications" <${process.env.USER_EMAIL}>`,
-            to: `${process.env.USER_EMAIL}`, // Mapper user -> email
+            to: `${process.env.USER_EMAIL}`, 
             subject: `Notification - ${notification.eventType}`,
             text: notification.message,
             html: `<p>${notification.message}</p>`,

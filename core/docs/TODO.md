@@ -30,11 +30,11 @@
   - [ ] Documenter la séparation (diagramme + justification)
 
 - [ ] **Ajouter l’observabilité**
-  - [ ] Ajouter des métriques :
-    - [ ] Nombre d’événements émis et consommés
-    - [ ] Latence (émission → consommation)
-  - [ ] Configurer **Prometheus** pour collecter les métriques
-  - [ ] Créer un **dashboard Grafana** pour visualiser l’activité des topics
+  - [x] Ajouter des métriques :
+    - [x] Nombre d’événements émis et consommés
+    - [x] Latence (émission → consommation)
+  - [x] Configurer **Prometheus** pour collecter les métriques
+  - [x] Créer un **dashboard Grafana** pour visualiser l’activité des topics
   - [ ] Tracer les événements dans les logs structurés
 
 ---
@@ -55,9 +55,9 @@
   - [x] Publier des **événements compensatoires** en cas d’échec
 
 - [ ] **Tests et observabilité de la saga**
-  - [ ] Simuler des cas **succès** et **échec partiel**
-  - [ ] Ajouter des métriques spécifiques (sagas démarrées, succès, échecs)
-  - [ ] Intégrer les métriques dans Grafana
+  - [x] Simuler des cas **succès** et **échec partiel**
+  - [x] Ajouter des métriques spécifiques (sagas démarrées, succès, échecs)
+  - [x] Intégrer les métriques dans Grafana
 
 ---
 

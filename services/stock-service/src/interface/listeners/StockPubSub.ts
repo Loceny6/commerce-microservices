@@ -74,8 +74,9 @@ export class StockPubSub {
 
     async releaseStock(event: Event<CommandeEvent>) {
         const releaseKey = `stock:released:${event.aggregateId}`;
-        if (await redisClient.exists(releaseKey)) {
-            logger.info(`Stock déjà libéré pour la commande ${event.aggregateId}, ignoré.`);
+        const reserveKey = `stock:reserved:${event.aggregateId}`;
+
+        if (!await redisClient.exists(reserveKey) || await redisClient.exists(releaseKey)) {
             return;
         }
         const storeId = event.payload.storeId || 1;

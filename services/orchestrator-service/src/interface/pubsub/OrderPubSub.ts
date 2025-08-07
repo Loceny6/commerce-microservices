@@ -7,7 +7,8 @@ import { Event } from "../types/events";
 import { IOrderRepository } from "@/domain/repositories/IOrderRepository";
 import { OrderReadModelProjection } from "./OrderReadModelProjection";
 import { logger } from "@/shared/logger";
-import { eventLatency, eventsConsumed, eventsEmitted } from "@/infrastructure/prometheus/metrics";
+import { eventLatency, eventsConsumed, eventsEmitted, sagaLatencyHistogram } from "@/infrastructure/prometheus/metrics";
+import redisClient from "@/infrastructure/redis/redis-client";
 
 const failed_subjects = [
     NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE,
@@ -39,11 +40,11 @@ export class OrderPubSub implements IOrderPubSub {
                     aggregateId: event.aggregateId,
                     sujet: NATS_SUBJECTS.COMMANDE_ECHOUEE,
                     type: EventType.OrderFailed,
-                    service: "orchestrator-service",
+                    service: "order-service",
                     timestamp: new Date().toISOString(),
                     reason: event.reason || "An error occurred during the order process",
                 });
-                eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_ECHOUEE, service: "orchestrator-service" });
+                eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_ECHOUEE, service: "order-service" });
                 logger.info(`[NATS][OrderPubSub] Order failed event published for subject ${subject}: ${event.aggregateId}`);
                 logger.error(`[NATS][OrderPubSub] Order failed for subject ${subject}: ${JSON.stringify(event)}`);
             });
@@ -59,12 +60,13 @@ export class OrderPubSub implements IOrderPubSub {
                     aggregateId: event.aggregateId,
                     sujet: NATS_SUBJECTS.COMMANDE_CONFIRMEE,
                     type: EventType.OrderConfirmed,
-                    service: "orchestrator-service",
+                    service: "order-service",
                     payload: event.payload,
                     timestamp: new Date().toISOString(),
                     success: true,
                 });
-                eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_CONFIRMEE, service: "orchestrator-service" });
+                await this.calculateSagaDuration(event.aggregateId, 'completed');
+                eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_CONFIRMEE, service: "order-service" });
                 logger.info(`[OrderPubSub] Order confirmed event published: ${event.aggregateId}`);
                 logger.info(`[OrderPubSub] Order confirmed successfully: ${event.aggregateId}`);
             }
@@ -88,20 +90,40 @@ export class OrderPubSub implements IOrderPubSub {
             sujet: NATS_SUBJECTS.COMMANDE_CREE,
             type: EventType.OrderCreated,
             payload: event.payload,
-            service: "orchestrator-service",
+            service: "order-service",
             timestamp: new Date().toISOString(),
             success: true,
         });
-        eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_CREE, service: "orchestrator-service" });
+        await this.calculateSagaDuration(event.aggregateId, 'started');
+        eventsEmitted.inc({ event_type: NATS_SUBJECTS.COMMANDE_CREE, service: "order-service" });
         logger.info(`[OrderPubSub] Order created event published: ${event.aggregateId}`);
     }
 
-        private registerMetrics(eventTime: string, subject: string): void {
+    private registerMetrics(eventTime: string, subject: string): void {
         const emittedAt = new Date(eventTime).getTime();
         const consumedAt = Date.now();
         const latencySec = (consumedAt - emittedAt) / 1000;
-        eventLatency.observe({ event_type: subject, service: "orchestrator-service" }, latencySec);
-        eventsConsumed.inc({ event_type: subject, service: "orchestrator-service" });
+        eventLatency.observe({ event_type: subject, service: "order-service" }, latencySec);
+        eventsConsumed.inc({ event_type: subject, service: "order-service" });
 
+    }
+    async calculateSagaDuration(aggregateId: string, status: string='started') {
+        if (status == 'started') {
+            const startKey = `saga:start:${aggregateId}`;
+            await redisClient.set(startKey, Date.now(), { EX: 3600 });
+            logger.info(`[OrderPubSub] Saga started for aggregate ID: ${aggregateId}`);
+            return;
+        }
+        const startKey = `saga:start:${aggregateId}`;
+        const startTime = await redisClient.get(startKey);
+        if (!startTime) {
+            return;
+        }
+        const endTime = Date.now();
+        const duration = (endTime - Number(startTime)) / 1000;
+        sagaLatencyHistogram.observe({ service: "order-service" }, duration);
+        await redisClient.del(startKey);
+        logger.info(`[OrderPubSub] Saga duration for aggregate ID ${aggregateId}: ${duration} seconds`);
+        return duration;
     }
 }

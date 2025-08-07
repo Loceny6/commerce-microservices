@@ -19,13 +19,13 @@ export class PaymentPubSub implements IPaymentPubSub {
 
     subscribeToStockReservedEvents(): void {
         nats.subscribe(NATS_SUBJECTS.STOCK_RESERVE, async (event) => {
-            this.registerMetrics(event.timestamp, NATS_SUBJECTS.STOCK_RESERVE);
+            this.registerMetrics(event.timestamp, EventType.StockReserved);
             await this.createPayment(event);
         });
     }
     subscribeToOrderFailureEvents(): void {
         nats.subscribe(NATS_SUBJECTS.COMMANDE_ECHOUEE, async (event) => {
-            this.registerMetrics(event.timestamp, NATS_SUBJECTS.COMMANDE_ECHOUEE);
+            this.registerMetrics(event.timestamp, EventType.OrderFailed);
             await this.refundPayment(event);
         });
     }
@@ -41,7 +41,7 @@ export class PaymentPubSub implements IPaymentPubSub {
             success: true,
         });
         logger.info(`[PaymentService] Payment succeeded for order ${event.aggregateId}`);
-        eventsEmitted.inc({ event_type: NATS_SUBJECTS.PAIEMENT_REUSSI, service: "payment-service" });
+        eventsEmitted.inc({ event_type: EventType.PaymentSuccess, service: "payment-service" });
     }
     async publishPaymentFailed(event: Event<PaymentDTO>): Promise<void> {
         await nats.publish(NATS_SUBJECTS.PAIEMENT_ECHOUE, {
@@ -55,7 +55,7 @@ export class PaymentPubSub implements IPaymentPubSub {
             success: false,
             reason: event.reason,
         });
-        eventsEmitted.inc({ event_type: NATS_SUBJECTS.PAIEMENT_ECHOUE, service: "payment-service" });
+        eventsEmitted.inc({ event_type: EventType.PaymentFailed, service: "payment-service" });
         logger.error(`[PaymentService] Payment failed for order ${event.aggregateId}: ${event.reason}`);
     }
 
@@ -63,7 +63,6 @@ export class PaymentPubSub implements IPaymentPubSub {
         try {
             const paymentKey = `payment:created:${event.aggregateId}`;
             if (await redisClient.exists(paymentKey)) {
-                logger.info(`[PaymentService] Paiement déjà créé pour la commande: ${event.aggregateId}`);
                 return;
             }
             const createPaymentUseCase = new CreatePaymentUseCase(this.paymentRepo);
@@ -82,8 +81,8 @@ export class PaymentPubSub implements IPaymentPubSub {
     async refundPayment(event: Event<PaymentDTO>) {
         try {
             const refundKey = `payment:refunded:${event.aggregateId}`;
-            if (await redisClient.exists(refundKey)) {
-                logger.info(`[PaymentService] Paiement déjà remboursé pour la commande: ${event.aggregateId}`);
+            const paymentKey = `payment:created:${event.aggregateId}`;
+            if (!await redisClient.exists(paymentKey) || await redisClient.exists(refundKey)) {
                 return;
             }
             const refundPaymentUseCase = new RefundPaymentUseCase(this.paymentRepo);

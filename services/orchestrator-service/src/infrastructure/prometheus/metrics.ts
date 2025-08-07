@@ -61,8 +61,16 @@ export const eventLatency = new client.Histogram({
     name: "event_processing_latency_seconds",
     help: "Latence entre l'émission et la consommation",
     labelNames: ["event_type", "service"],
-    buckets: [0.01, 0.1, 0.5, 1, 2, 5] // en secondes
+    buckets: [0.01, 0.1, 0.5, 1, 2, 5]
 });
 register.registerMetric(eventLatency);
+
+export const sagaLatencyHistogram = new client.Histogram({
+    name: "saga_order_latency_seconds",
+    help: "Durée complète d'une saga de commande (créée → confirmée)",
+    labelNames: ["service"],
+    buckets: [0.01, 0.1, 0.5, 1, 2, 5, 10, 30],
+});
+register.registerMetric(sagaLatencyHistogram);
 
 export default register;

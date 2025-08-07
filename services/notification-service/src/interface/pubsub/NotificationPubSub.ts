@@ -69,7 +69,6 @@ export class NotificationPubSub {
         try {
             await this.sendNotification(event);
             await redisClient.set(eventKey, "1");
-
             logger.info(`Notification sent for event type: ${event.type} with aggregate ID: ${event.aggregateId}`);
             logger.info(`Notification event details: ${JSON.stringify(event)}`);
 
