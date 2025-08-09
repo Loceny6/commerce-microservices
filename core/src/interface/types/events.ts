@@ -65,6 +65,7 @@ export type OrderState = {
     status: string;
     items: any[];
     total: number;
+    stockStatus?: string;
     paymentStatus?: string;
 };
 

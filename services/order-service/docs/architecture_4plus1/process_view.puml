@@ -1,0 +1,56 @@
+@startuml
+|Client|
+start
+:Soumettre requête HTTP:8000/api/v1/checkout\n(Bearer + API Key);
+
+|Kong Gateway|
+:Vérifier API Key via key-auth;
+if (API Key invalide) then (oui)
+  :Retourner 401 Unauthorized;
+  stop
+endif
+:Proxy vers order-service :5002;
+
+|order-service|
+:Vérifier token JWT;
+if (JWT invalide) then (oui)
+  :Retourner 401 Unauthorized;
+  stop
+endif
+:Déclencher saga (CreateOrderUseCase);
+
+:Appel cart-service (GET panier);
+if (panier vide) then (oui)
+  :Retourner 400 Bad Request;
+  stop
+endif
+
+:Appel stock-service (réserver stock);
+if (stock insuffisant) then (oui)
+  :Compensation si besoin;
+  :Retourner 409 Conflict;
+  stop
+endif
+
+:Appel payment-service (paiement);
+if (paiement échoué) then (oui)
+  :Compensation (release stock);
+  :Retourner 402 Payment Required;
+  stop
+endif
+
+:Appel sale-service (création vente);
+if (échec vente) then (oui)
+  :Compensation (remboursement, release stock);
+  :Retourner 500;
+  stop
+endif
+
+:Appel cart-service (vider panier);
+
+:Retourner réponse JSON succès;
+
+|Client|
+:Afficher réponse;
+stop
+@enduml

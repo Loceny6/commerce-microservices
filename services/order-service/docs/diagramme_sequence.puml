@@ -1,0 +1,58 @@
+@startuml diagramme_sequence
+title Order chorégraphiée – Création de commande
+skinparam style strictuml
+actor Client
+
+participant "Order Service" as OS
+participant "Stock Service" as SS
+participant "Payment Service" as PS
+participant "Sale Service" as SaS
+participant "Notification Service" as NS
+
+Client -> OS : POST orders/checkout
+OS -> OS : Publie **commande.cree**
+OS -> SS : (via NATS) commande.cree
+
+SS -> SS : Réserve le stock
+alt Stock réservé avec succès
+    SS -> SS : Publie **stock.reservee**
+    SS -> PS : (via NATS) stock.reservee
+
+    PS -> PS : Effectue le paiement
+    alt Paiement réussi
+        PS -> PS : Publie **paiement.reussi**
+        PS -> SaS : (via NATS) paiement.reussi
+        PS -> NS : (via NATS) paiement.reussi
+        NS -> NS : Notifie client (paiement réussi)
+
+        SaS -> SaS : Enregistre la vente
+        SaS -> SaS : Publie **vente.enregistree**
+        SaS -> OS : (via NATS) vente.enregistree
+
+        OS -> OS : Publie **commande.confirmee**
+        OS -> NS : (via NATS) commande.confirmee
+        NS -> NS : Notifie client (commande confirmée)
+
+    else Paiement échoué
+        PS -> PS : Publie **paiement.echoue**
+        PS -> NS : (via NATS) paiement.echoue
+        NS -> NS : Notifie client (paiement échoué)
+
+        PS -> OS : (via NATS) paiement.echoue
+      
+
+        OS -> OS : Publie **commande.echouee**
+        OS -> SS : (via NATS) commande.echoue
+        SS -> SS : Libère le stock
+        OS -> NS : (via NATS) commande.echouee
+        NS -> NS : Notifie client (commande échouée)
+    end
+else Stock indisponible
+    SS -> SS : Publie **stock.reservation.echouee**
+    SS -> OS : (via NATS) stock.reservation.echouee
+    OS -> OS : Publie **commande.echouee**
+    OS -> NS : (via NATS) commande.echouee
+    NS -> NS : Notifie client (commande échouée)
+end
+
+@enduml

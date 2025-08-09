@@ -6,9 +6,11 @@ export class ReplyEventUseCase {
         private readonly eventStoreRepo: IEventStoreRepository,
     ) { }
 
-    async execute(aggregateId: string): Promise<AggregateState | null> {
+    async execute(aggregateId: string): Promise<{ state: AggregateState, eventCount: number } | null> {
         const events = await this.eventStoreRepo.getEventByAggregateId(aggregateId);
-        return this.rebuildAggregateState(events);
+        const state = this.rebuildAggregateState(events);
+        if (!state) return null;
+        return { state, eventCount: events.length };
     }
 
     private rebuildAggregateState(events: any[]): AggregateState | null {
@@ -16,12 +18,12 @@ export class ReplyEventUseCase {
 
         const firstEvent = events[0];
 
-        switch (firstEvent.sujet.split(".")[0]) {
+        switch (firstEvent.subject.split(".")[0]) {
             case "commande":
                 return this.rebuildOrderState(events);
             case "stock":
                 return this.rebuildStockState(events);
-            case "payment":
+            case "paiement":
                 return this.rebuildPaymentState(events);
             case "vente":
                 return this.rebuildSaleState(events);
@@ -34,21 +36,30 @@ export class ReplyEventUseCase {
         let state: OrderState = { id: "", status: "unknown", items: [], total: 0 };
 
         for (const event of events) {
-            switch (event.sujet) {
+            switch (event.subject) {
                 case "commande.cree":
                     state = {
                         id: event.aggregateId,
                         status: "pending",
                         items: event.payload.items ?? [],
-                        total: event.payload.total ?? 0,
+                        total: event.payload.payment.amount ?? 0,
                     };
                     break;
-                case "stock.reservee":
+                case "stock.reserve":
                     state.status = "stock_reserved";
+                    state.stockStatus = "reserved";
                     break;
-                case "payment.reussi":
+                case "stock.reserve.echoue":
+                    state.status = "stock_reservation_failed";
+                    state.stockStatus = "failed";
+                    break;
+                case "paiement.reussi":
                     state.status = "paid";
                     state.paymentStatus = "success";
+                    break;
+                case "paiement.echoue":
+                    state.status = "payment_failed";
+                    state.paymentStatus = "failed";
                     break;
                 case "commande.confirmee":
                     state.status = "confirmed";
@@ -65,7 +76,7 @@ export class ReplyEventUseCase {
         let state: StockState = { productId: "", reserved: false };
 
         for (const event of events) {
-            switch (event.sujet) {
+            switch (event.subject) {
                 case "stock.reservee":
                     state = { productId: event.aggregateId, reserved: true };
                     break;
@@ -81,7 +92,7 @@ export class ReplyEventUseCase {
         let state: PaymentState = { id: "", status: "unknown", amount: 0 };
 
         for (const event of events) {
-            switch (event.sujet) {
+            switch (event.subject) {
                 case "payment.reussi":
                     state = { id: event.aggregateId, status: "success", amount: event.payload.amount ?? 0 };
                     break;
@@ -95,7 +106,7 @@ export class ReplyEventUseCase {
     private rebuildSaleState(events: any[]): SaleState {
         let state: SaleState = { id: "", status: "unknown", amount: 0 };
         for (const event of events) {
-            if (event.sujet === "vente.cree") {
+            if (event.subject === "vente.cree") {
                 state = { id: event.aggregateId, status: "created", amount: event.payload.amount ?? 0 };
             }
         }

@@ -1,152 +1,152 @@
 _format_version: "3.0"
 
 services:
-  - name: core
-    url: http://core:5009
-    routes:
-      - name: store-route
-        paths:
-          - /api/v1/stores
-        strip_path: false
-        methods:
-          - POST
-          - GET
-      - name: user-route
-        paths:
-          - /api/v1/users
-        strip_path: false
-        methods:
-          - POST
-          - GET
-      - name: report-route
-        paths:
-          - /api/v1/report
-        strip_path: false
-        methods:
-          - GET
-      - name: event-route
-        paths:
-          - /api/v1/events
-        strip_path: false
-        methods:
-          - GET
+    - name: core
+      url: http://core:5009
+      routes:
+          - name: store-route
+            paths:
+                - /api/v1/stores
+            strip_path: false
+            methods:
+                - POST
+                - GET
+          - name: user-route
+            paths:
+                - /api/v1/users
+            strip_path: false
+            methods:
+                - POST
+                - GET
+          - name: report-route
+            paths:
+                - /api/v1/report
+            strip_path: false
+            methods:
+                - GET
+          - name: event-route
+            paths:
+                - /api/v1/events
+            strip_path: false
+            methods:
+                - GET
 
-  - name: cart-service
-    host: cart-upstream
-    routes:
-      - name: cart-route 
-        paths:
-          - /api/v1/cart 
-        strip_path: false 
-        methods:
-          - GET
-          - POST
-          - DELETE
+    - name: cart-service
+      host: cart-upstream
+      routes:
+          - name: cart-route
+            paths:
+                - /api/v1/cart
+            strip_path: false
+            methods:
+                - GET
+                - POST
+                - DELETE
 
-  # - name: checkout-service
-  #   url: http://checkout-service:5002
-  #   routes:
-  #     - name: checkout-route
-  #       paths:
-  #         - /api/v1/checkout
-  #       strip_path: false
-  #       methods:
-  #         - POST
+    # - name: checkout-service
+    #   url: http://checkout-service:5002
+    #   routes:
+    #     - name: checkout-route
+    #       paths:
+    #         - /api/v1/checkout
+    #       strip_path: false
+    #       methods:
+    #         - POST
 
-  - name: customer-service 
-    url: http://customer-service:5003 
-    routes:
-      - name: customer-route 
-        paths:
-          - /api/v1/customers
-        strip_path: false
-        methods:
-          - POST
+    - name: customer-service
+      url: http://customer-service:5003
+      routes:
+          - name: customer-route
+            paths:
+                - /api/v1/customers
+            strip_path: false
+            methods:
+                - POST
 
-  - name: product-service 
-    url: http://product-service:5004 
-    routes:
-      - name: product-route 
-        paths:
-          - /api/v1/products 
-        strip_path: false 
-        methods:
-          - GET
-          - POST
-          - PUT
+    - name: product-service
+      url: http://product-service:5004
+      routes:
+          - name: product-route
+            paths:
+                - /api/v1/products
+            strip_path: false
+            methods:
+                - GET
+                - POST
+                - PUT
 
-  - name: sale-service 
-    url: http://sale-service:5005 
-    routes:
-      - name: sale-route 
-        paths:
-          - /api/v1/sales 
-        strip_path: false 
-        methods:
-          - GET
-          - POST
-          
-  - name: payment-service 
-    url: http://payment-service:5007 
-    routes:
-      - name: payment-route 
-        paths:
-          - /api/v1/payments 
-        strip_path: false 
-        methods:
-          - GET
-          - POST
-          
-  - name: stock-service 
-    url: http://stock-service:5006 
-    routes:
-      - name: stock-route 
-        paths:
-          - /api/v1/stocks
-        strip_path: false
-        methods:
-          - PUT
-          - POST
-      - name: stock-store-route 
-        paths:
-          - /api/v1/stocks/stores
-        strip_path: false
-        methods:
-          - GET
-          - PUT
+    - name: sale-service
+      url: http://sale-service:5005
+      routes:
+          - name: sale-route
+            paths:
+                - /api/v1/sales
+            strip_path: false
+            methods:
+                - GET
+                - POST
 
-  - name: saga-service 
-    url: http://saga-service:5002 
-    routes:
-      - name: saga-route 
-        paths:
-          - /api/v1/orders 
-        strip_path: false 
-        methods:
-          - POST
-          - GET
-          
+    - name: payment-service
+      url: http://payment-service:5007
+      routes:
+          - name: payment-route
+            paths:
+                - /api/v1/payments
+            strip_path: false
+            methods:
+                - GET
+                - POST
+
+    - name: stock-service
+      url: http://stock-service:5006
+      routes:
+          - name: stock-route
+            paths:
+                - /api/v1/stocks
+            strip_path: false
+            methods:
+                - PUT
+                - POST
+          - name: stock-store-route
+            paths:
+                - /api/v1/stocks/stores
+            strip_path: false
+            methods:
+                - GET
+                - PUT
+
+    - name: order-service
+      url: http://order-service:5002
+      routes:
+          - name: order-route
+            paths:
+                - /api/v1/orders
+            strip_path: false
+            methods:
+                - POST
+                - GET
+
 upstreams:
-  - name: cart-upstream
-    algorithm: round-robin
-    targets:
-      - target: cart-service-0:5000
-      - target: cart-service-1:5001
+    - name: cart-upstream
+      algorithm: round-robin
+      targets:
+          - target: cart-service-0:5000
+          - target: cart-service-1:5001
 
 plugins:
-  - name: key-auth 
-    config:
-      key_names:
-        - apikey
+    - name: key-auth
+      config:
+          key_names:
+              - apikey
 
-  - name: http-log
-    config:
-      http_endpoint: http://logstash:5044
-      method: POST
-  - name: prometheus
-    config:
-      latency_metrics: true
-      status_code_metrics: true
+    - name: http-log
+      config:
+          http_endpoint: http://logstash:5044
+          method: POST
+    - name: prometheus
+      config:
+          latency_metrics: true
+          status_code_metrics: true
 
 #  - name: cors
 #    config:
@@ -157,8 +157,7 @@ plugins:
 #      credentials: true
 #      max_age: 3600
 
-
 consumers:
-  - username: log430-consumer 
-    keyauth_credentials:
-      - key: log430_secret_key_123 
+    - username: log430-consumer
+      keyauth_credentials:
+          - key: log430_secret_key_123

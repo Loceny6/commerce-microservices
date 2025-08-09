@@ -1,24 +1,17 @@
 @startuml
-actor "Client (frontend ou service)" as Client
 
-node "API Gateway" as gateway {
-  [Kong]
+node "audit service" {
+  component "PubSub"
 }
 
-node "cart service N" {
-  component "Express API"
-  component "Prisma ORM"
-  database "Redis"
+database "Postgres" {
+  [Postgres]
+}
+node "NATS" as nats {
+  [NATS]
 }
 
-node "Base de données" {
-  database "Postgres"
-}
+[NATS] --> PubSub : Reçoit événements d'audit
+"PubSub" --> [Postgres] : Enregistre événements d'audit
 
-Client -- Kong : Requête API HTTP  port 8000
-Kong -- "Express API" : API HTTP port 5000 ou 5001
-
-"Express API" -- "Redis" : caching
-"Express API" -- "Prisma ORM"
-"Prisma ORM" -- Postgres : TCP 5432
 @enduml

@@ -1,0 +1,31 @@
+@startuml
+actor "Client (frontend ou service)" as Client
+
+node "API Gateway" as gateway {
+  [Kong]
+}
+
+node "order service N" {
+  component "Express API"
+  component "Prisma ORM"
+  component "OrderPubSub"
+  database "Redis"
+}
+
+node "Base de données" {
+  database "Postgres"
+}
+
+cloud "NATS" {
+  [NATS Streaming]
+}
+
+Client -- Kong : Requête API HTTP  port 8000
+Kong -- "Express API" : API HTTP port 5002
+
+"Express API" -- "Redis" : caching
+"Express API" -- "Prisma ORM"
+"Prisma ORM" -- Postgres : TCP 5432
+"Express API" -- "OrderPubSub"
+"OrderPubSub" -- "NATS Streaming" : TCP 4222
+@enduml

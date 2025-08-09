@@ -41,7 +41,6 @@ services:
       - core-data:/app
     networks:
       - core-net
-
   redis:
     image: redis:7
     container_name: core-redis

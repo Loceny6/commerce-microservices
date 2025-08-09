@@ -5,14 +5,19 @@ node "API Gateway" as gateway {
   [Kong]
 }
 
-node "cart service N" {
+node "payment service N" {
   component "Express API"
   component "Prisma ORM"
   database "Redis"
+    component "PaymentPubSub"
 }
 
 node "Base de données" {
   database "Postgres"
+}
+
+cloud "NATS" {
+  [NATS Streaming]
 }
 
 Client -- Kong : Requête API HTTP  port 8000
@@ -21,4 +26,6 @@ Kong -- "Express API" : API HTTP port 5000 ou 5001
 "Express API" -- "Redis" : caching
 "Express API" -- "Prisma ORM"
 "Prisma ORM" -- Postgres : TCP 5432
+"Express API" -- "PaymentPubSub"
+"PaymentPubSub" -- "NATS Streaming" : TCP 4222
 @enduml

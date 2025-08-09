@@ -1,0 +1,14 @@
+@startuml diagramme_usecase
+left to right direction
+actor Client
+rectangle "Système d'orchestration de commande (Order)" {
+  usecase "Passer une commande (checkout)" as UC1
+  usecase "Voir l'état d'une commande" as UC2
+  usecase "Recevoir une notification d'échec" as UC3
+}
+
+Client --> UC1
+Client --> UC2
+UC3 ..> Client : <<include>>
+
+@enduml

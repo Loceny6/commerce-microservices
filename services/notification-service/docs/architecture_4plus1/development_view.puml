@@ -1,14 +1,13 @@
 @startuml
 left to right direction
 
-package "cart-service" {
+package "notification-service" {
 
 
 
   package "tests" {
     package "unit"
     package "integration"
-    package "performance"
   }
 
   package "src" {

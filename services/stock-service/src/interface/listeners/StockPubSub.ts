@@ -17,14 +17,14 @@ export class StockPubSub {
         nats.subscribe(NATS_SUBJECTS.COMMANDE_CREE, async (event: Event<CommandeEvent>) => {
             this.registerMetrics(event.timestamp, NATS_SUBJECTS.COMMANDE_CREE);
             await this.reserveStock(event);
-            logger.info(`[StockService] Commande créée, réservation du stock pour la commande: ${event.aggregateId}`);
+            logger.info(`Stock reserved for order: ${event.aggregateId}`);
+            logger.info(event);
         });
     }
     private listenCommandeEchoueEvent() {
         nats.subscribe(NATS_SUBJECTS.COMMANDE_ECHOUEE, async (event: Event<CommandeEvent>) => {
             this.registerMetrics(event.timestamp, NATS_SUBJECTS.COMMANDE_ECHOUEE);
             await this.releaseStock(event);
-            logger.info(`[StockService] Commande échouée, libération du stock pour la commande: ${event.aggregateId}`);
         });
     }
 
@@ -43,7 +43,7 @@ export class StockPubSub {
                 )
             );
             await redisClient.set(reserveKey, "1", { EX: 3600 });
-            await nats.publish(NATS_SUBJECTS.STOCK_RESERVE, {
+            const stockReservedEvent: Event<CommandeEvent> = {
                 id: crypto.randomUUID(),
                 aggregateId: event.aggregateId,
                 sujet: NATS_SUBJECTS.STOCK_RESERVE,
@@ -52,11 +52,15 @@ export class StockPubSub {
                 payload: event.payload,
                 timestamp: new Date().toISOString(),
                 success: true,
+            };
+            await nats.publish(NATS_SUBJECTS.STOCK_RESERVE, {
+                ...stockReservedEvent,
             });
             eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_RESERVE, service: "stock-service" });
             logger.info(`[StockService] Stock réservé pour commande: ${event.aggregateId}`);
+            logger.info(`Event details: ${JSON.stringify(stockReservedEvent)}`);
         } catch (err: any) {
-            await nats.publish(NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE, {
+            const stockReservationFailedEvent: Event<CommandeEvent> = {
                 id: crypto.randomUUID(),
                 payload: event.payload,
                 aggregateId: event.aggregateId,
@@ -66,9 +70,14 @@ export class StockPubSub {
                 timestamp: new Date().toISOString(),
                 success: false,
                 reason: err.message,
+            };
+            await nats.publish(NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE, {
+                ...stockReservationFailedEvent
             });
-            this.registerMetrics(event.timestamp, NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE);
+            eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE, service: "stock-service" });
+            this.registerMetrics(stockReservationFailedEvent.timestamp, NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE);
             logger.error(`[StockService] Échec réservation: ${err.message}`);
+            logger.info(stockReservationFailedEvent);
         }
     }
 
@@ -88,7 +97,7 @@ export class StockPubSub {
                 )
             );
             await redisClient.set(releaseKey, "1", { EX: 3600 });
-            await nats.publish(NATS_SUBJECTS.STOCK_LIBERE, {
+            const stockReleasedEvent: Event<CommandeEvent> = {
                 id: crypto.randomUUID(),
                 payload: event.payload,
                 aggregateId: event.aggregateId,
@@ -97,10 +106,16 @@ export class StockPubSub {
                 service: "stock-service",
                 timestamp: new Date().toISOString(),
                 success: true,
+            };
+            await nats.publish(NATS_SUBJECTS.STOCK_LIBERE, {
+                ...stockReleasedEvent
             });
+            eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_LIBERE, service: "stock-service" });
             logger.info(`[StockService] Stock libéré pour commande: ${event.aggregateId}`);
+            logger.info(`Event details: ${JSON.stringify(stockReleasedEvent)}`);
+
         } catch (err: any) {
-            await nats.publish(NATS_SUBJECTS.STOCK_LIBERATION_ECHOUEE, {
+            const stockReleaseFailedEvent: Event<CommandeEvent> = {
                 id: crypto.randomUUID(),
                 payload: event.payload,
                 aggregateId: event.aggregateId,
@@ -110,8 +125,13 @@ export class StockPubSub {
                 timestamp: new Date().toISOString(),
                 success: false,
                 reason: err.message,
+            };
+            await nats.publish(NATS_SUBJECTS.STOCK_LIBERATION_ECHOUEE, {
+                ...stockReleaseFailedEvent
             });
+            eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_LIBERATION_ECHOUEE, service: "stock-service" });
             logger.error(`[StockService] Échec libération: ${err.message}`);
+            logger.info(event);
         }
     }
     private registerMetrics(eventTime: string, subject: string): void {

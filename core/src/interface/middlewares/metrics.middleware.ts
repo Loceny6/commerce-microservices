@@ -1,4 +1,4 @@
-import register from "@/shared/metrics";
+import {register} from "@/shared/metrics";
 import { Request, Response, NextFunction } from "express";
 import client from "prom-client";
 

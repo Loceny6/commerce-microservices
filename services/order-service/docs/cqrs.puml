@@ -1,0 +1,79 @@
+@startuml cqrs
+title Diagramme de composants – CQRS dans Order Service
+
+' === Couleurs ===
+' Command Side (écriture) : #E8F5E9 (vert clair)
+' Query Side (lecture) : #E3F2FD (bleu clair)
+' Bus / PubSub : #FFF3E0 (orange clair)
+
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+
+package "/order-service" {
+
+  package "domain" {
+    package "entities" {
+      [Order]
+    }
+
+    package "repositories" {
+      [IReadRepository] --> [Order]
+      [ICommandRepository] --> [Order]
+      [IOrderPubSub]
+    }
+  }
+
+  package "application" {
+    package "commands" #E8F5E9 {
+      [CreateOrderUseCase] ..> [ICommandRepository]
+      [CreateOrderUseCase] ..> [IOrderPubSub]
+      [UpdateOrderUseCase] ..> [ICommandRepository]
+    }
+
+    package "queries" #E3F2FD {
+      [GetOrderUseCase] ..> [IReadRepository]
+      [ListOrdersUserCase] ..> [IReadRepository]
+    }
+  }
+
+  package "infrastructure" {
+    package "prisma" {
+      [PrismaCommandRepository] ..|> [ICommandRepository]
+      [PrismaReadRepository] ..|> [IReadRepository]
+    }
+  }
+
+  package "interface" {
+    package "controllers" {
+      [CommandController] --> [CreateOrderUseCase]
+      [CommandController] --> [UpdateOrderUseCase]
+      [QueryController] --> [GetOrderUseCase]
+      [QueryController] --> [ListOrdersUserCase]
+    }
+
+    package "pubsub" #FFF3E0 {
+      [OrderPubSub] ..|> [IOrderPubSub]
+      [OrderPubSub] --> [OrderReadModelProjection]
+    }
+
+    package "routes" {
+      [CommandRoutes] --> [CommandController]
+      [QueryRoutes] --> [QueryController]
+    }
+    package "projections" #E3F2FD {
+      [OrderReadModel]
+    }
+  }
+
+[OrderReadModelProjection] -l-> [OrderReadModel]
+}
+
+' === Légende ===
+legend right
+| Couleur        | Rôle CQRS |
+| #E8F5E9        | Command Side (écriture) |
+| #E3F2FD        | Query Side (lecture) |
+| #FFF3E0        | Bus / Événements (Pub/Sub) |
+endlegend
+
+@enduml

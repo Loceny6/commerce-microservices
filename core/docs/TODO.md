@@ -27,7 +27,7 @@
   - [x] Utiliser les événements du bus comme source de synchronisation
   - [x] Créer un ou plusieurs **read models** (projection, cache, indexation)
   - [x] Faire en sorte que les requêtes **n’impactent pas la couche métier**
-  - [ ] Documenter la séparation (diagramme + justification)
+  - [x] Documenter la séparation (diagramme + justification)
 
 - [ ] **Ajouter l’observabilité**
   - [x] Ajouter des métriques :
@@ -41,20 +41,20 @@
 
 ## Partie 2 – Intégration d’une Saga Chorégraphiée
 
-- [ ] **Analyser le scénario existant**
+- [x] **Analyser le scénario existant**
   - [x] Reprendre le même scénario défini en Partie 1
   - [x] Identifier les services et événements impliqués
 
-- [ ] **Concevoir la saga chorégraphiée**
+- [x] **Concevoir la saga chorégraphiée**
   - [x] Décrire le flux global de la transaction distribuée
   - [x] Définir les événements : **initiation, succès, compensation**
-  - [ ] Créer un **diagramme de séquence** pour la coordination
+  - [x] Créer un **diagramme de séquence** pour la coordination
 
-- [ ] **Mise en œuvre technique**
+- [x] **Mise en œuvre technique**
   - [x] Étendre les producteurs et consommateurs pour gérer la saga
   - [x] Publier des **événements compensatoires** en cas d’échec
 
-- [ ] **Tests et observabilité de la saga**
+- [x] **Tests et observabilité de la saga**
   - [x] Simuler des cas **succès** et **échec partiel**
   - [x] Ajouter des métriques spécifiques (sagas démarrées, succès, échecs)
   - [x] Intégrer les métriques dans Grafana

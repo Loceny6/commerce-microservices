@@ -1,8 +1,8 @@
 @startuml
 left to right direction
-rectangle "Système de validation de commande" {
-  usecase "Vérifier et finaliser une commande" as UC1
+rectangle "Système de notification" {
+  usecase "Envoie de notification" as UC1
 }
-Client --> UC1
+UC1 --> Client
 
 @enduml

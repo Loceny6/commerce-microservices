@@ -1,25 +1,16 @@
 @startuml
-|Client|
+|NATS|
 start
-:Soumettre requête HTTP:8000\n(Bearer + API Key);
-|Kong Gateway|
-:Vérifier API Key via key-auth;
-if (API Key invalide) then (oui)
-  :Retourner 401 Unauthorized;
+:Publie événement de notification (commande_confirmee, commande_echouee, paiement_reussi, etc.);
+|notification-service|
+:Reçoit l'événement via NATS;
+:Créer une Notification (objet métier);
+:Persister la notification (BDD ou mémoire);
+:Envoyer l'email via SMTP (Maildev/Mailhog);
+if (Envoi email échoue) then (oui)
+  :Logger l'erreur;
   stop
 endif
-:Proxy vers cart-service :5002;
-
-|checkout-service|
-:Vérifier token JWT;
-if (JWT invalide) then (oui)
-  :Retourner 401 Unauthorized;
-  stop
-endif
-:Exécuter le Use Case;
-:Retourner réponse JSON;
-
-|Client|
-:Afficher réponse;
+:Logger succès;
 stop
 @enduml

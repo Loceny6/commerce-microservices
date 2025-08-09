@@ -35,6 +35,7 @@ export class CorePubSub {
                     event.reason
                 );
                 this.uc.execute(eventStoreEvent);
+                logger.info(event);
             });
         }
         logger.info("[CorePubSub] Registered subscribers for core events");
@@ -45,6 +46,8 @@ export class CorePubSub {
         const latencySec = (consumedAt - emittedAt) / 1000;
         eventLatency.observe({ event_type: subject, service: "core-service:event-store" }, latencySec);
         eventsConsumed.inc({ event_type: subject, service: "core-service:event-store" });
+        logger.info(`Event processed: ${subject}, latency: ${latencySec} seconds`);
+        logger.info(`Metrics updated for event: ${subject}`);
 
     }
 }

@@ -30,7 +30,7 @@ export class PaymentPubSub implements IPaymentPubSub {
         });
     }
     async publishPaymentSucceeded(event: Event<PaymentDTO>): Promise<void> {
-        await nats.publish(NATS_SUBJECTS.PAIEMENT_REUSSI, {
+        const paymentSucceededEvent: Event<PaymentDTO> = {
             id: crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.PAIEMENT_REUSSI,
@@ -39,12 +39,14 @@ export class PaymentPubSub implements IPaymentPubSub {
             payload: event.payload,
             timestamp: new Date().toISOString(),
             success: true,
+        };
+        await nats.publish(NATS_SUBJECTS.PAIEMENT_REUSSI, {
+            ...paymentSucceededEvent
         });
-        logger.info(`[PaymentService] Payment succeeded for order ${event.aggregateId}`);
         eventsEmitted.inc({ event_type: EventType.PaymentSuccess, service: "payment-service" });
     }
     async publishPaymentFailed(event: Event<PaymentDTO>): Promise<void> {
-        await nats.publish(NATS_SUBJECTS.PAIEMENT_ECHOUE, {
+        const stockReservationFailedEvent: Event<PaymentDTO> = {
             id: crypto.randomUUID(),
             aggregateId: event.aggregateId,
             sujet: NATS_SUBJECTS.PAIEMENT_ECHOUE,
@@ -53,10 +55,14 @@ export class PaymentPubSub implements IPaymentPubSub {
             payload: event.payload,
             timestamp: new Date().toISOString(),
             success: false,
-            reason: event.reason,
+            reason: event.reason || "An error occurred during the payment process",
+        };
+        await nats.publish(NATS_SUBJECTS.PAIEMENT_ECHOUE, {
+            ...stockReservationFailedEvent
         });
         eventsEmitted.inc({ event_type: EventType.PaymentFailed, service: "payment-service" });
         logger.error(`[PaymentService] Payment failed for order ${event.aggregateId}: ${event.reason}`);
+        logger.info(`Payment failed event published: ${JSON.stringify(stockReservationFailedEvent)}`);
     }
 
     async createPayment(event: Event) {
@@ -71,6 +77,8 @@ export class PaymentPubSub implements IPaymentPubSub {
             await redisClient.set(paymentKey, "1", { EX: 3600 });
             await this.publishPaymentSucceeded(event);
             logger.info(`[PaymentService] Paiement créé avec succès: ${event.aggregateId}`);
+            logger.info(`Payment details: ${JSON.stringify(event.payload.payment)}`);
+            logger.info(`Event details: ${JSON.stringify(event)}`);
         } catch (error: any) {
             event.reason = error.message || "Unknown error";
             await this.publishPaymentFailed(event);

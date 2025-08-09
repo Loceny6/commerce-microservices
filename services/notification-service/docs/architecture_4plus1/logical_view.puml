@@ -2,39 +2,26 @@
 skinparam style strictuml
 hide empty members
 
+
 package "Application" {
-  class CheckoutUseCase
+  class SendNotificationUseCase
 }
 
 package "Domain" {
-
-
-  package "repositories" {
-    class ICartRepository
-    class ISaleRepository
-    class IStockRepository
-  }
+  class Notification
+  class INotificationRepository
 }
 
-package "Infrastructure/http" {
-  class StockApiClient
-  class CartApiClient
-  class SaleApiClient
+package "Infrastructure" {
+  class NodemailerAdapter
 }
 
 package "Interface" {
-  class CheckoutController
+  class NotificationPubSub
 }
 
-CheckoutController --> CheckoutUseCase
-CheckoutUseCase --> ICartRepository
-CheckoutUseCase --> ISaleRepository
-CheckoutUseCase --> IStockRepository
+' Relations
+SendNotificationUseCase --> INotificationRepository
 
-
-' Implémentations concrètes (dépendances inversées)
-StockApiClient ..|> IStockRepository
-CartApiClient ..|> ICartRepository
-SaleApiClient ..|> ISaleRepository
-
-@enduml
+NotificationPubSub --> NodemailerAdapter
+NotificationPubSub ..|> INotificationRepository

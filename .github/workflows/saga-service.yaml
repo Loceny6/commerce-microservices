@@ -1,16 +1,16 @@
-name: Deploy saga-service
+name: Deploy order-service
 on:
     push:
         paths:
-            - "services/orchestrator-service/**"
-            - ".github/workflows/saga-service.yaml"
+            - "services/order-service/**"
+            - ".github/workflows/order-service.yaml"
         branches:
             - main
             - labo6
     pull_request:
         paths:
-            - "services/orchestrator-service/**"
-            - ".github/workflows/saga-service.yaml"
+            - "services/order-service/**"
+            - ".github/workflows/order-service.yaml"
         branches:
             - main
             - labo6
@@ -20,7 +20,7 @@ jobs:
         runs-on: ubuntu-latest
         defaults:
             run:
-                working-directory: services/orchestrator-service
+                working-directory: services/order-service
 
         services:
             postgres:
@@ -83,10 +83,10 @@ jobs:
 
             - name: Build Docker image
               run: |
-                  docker build -f src/interfaces/http/Dockerfile -t docker.io/${{ secrets.DOCKER_USERNAME }}/saga-service:${{ env.IMAGE_TAG }} .
+                  docker build -f src/interfaces/http/Dockerfile -t docker.io/${{ secrets.DOCKER_USERNAME }}/order-service:${{ env.IMAGE_TAG }} .
 
             - name: Login to Docker Hub
               run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
             - name: Push image to Docker Hub
-              run: docker push docker.io/${{ secrets.DOCKER_USERNAME }}/saga-service:${{ env.IMAGE_TAG }}
+              run: docker push docker.io/${{ secrets.DOCKER_USERNAME }}/order-service:${{ env.IMAGE_TAG }}

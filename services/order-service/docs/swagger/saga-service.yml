@@ -1,0 +1,107 @@
+openapi: 3.0.0
+info:
+    title: order Order Service API
+    description: API d'orchestration de commandes via le pattern Order
+    version: 1.0.0
+
+servers:
+    - url: http://localhost:5002/api/v1
+
+paths:
+    /checkout:
+        post:
+            summary: Déclencher une saga de commande (checkout)
+            tags: [Order]
+            description: |
+                Déclenche l'orchestration d'une commande pour un client. Cette opération lance la saga complète : validation du panier, réservation du stock, paiement, création de la vente, nettoyage du panier, et compensations en cas d'échec.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CreateOrderInput"
+                        example:
+                            customerId: 1
+            responses:
+                "201":
+                    description: Commande orchestrée avec succès
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/CreateOrderResponse"
+                "400":
+                    description: "Requête invalide (ex: customerId manquant)"
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+                "500":
+                    description: Erreur interne lors de l'orchestration
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+    schemas:
+        CreateOrderInput:
+            type: object
+            required:
+                - customerId
+            properties:
+                customerId:
+                    type: integer
+                    description: Identifiant du client
+
+        OrderStep:
+            type: object
+            properties:
+                stepName:
+                    type: string
+                    description: "Nom de l'étape (ex: ValidateCart, ReserveStock, etc.)"
+                status:
+                    type: string
+                    description: "Statut de l'étape (ex: CartValidationSuccess, StockReserved, etc.)"
+                timestamp:
+                    type: string
+                    format: date-time
+                details:
+                    type: string
+                    nullable: true
+                    description: Détail ou message d'erreur éventuel
+
+        CreateOrderResponse:
+            type: object
+            properties:
+                status:
+                    type: string
+                    description: Statut global de la saga (Completed, Failed, Pending)
+                currentState:
+                    type: string
+                    description: État courant de la machine d'état saga
+                steps:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/OrderStep"
+                error:
+                    type: string
+                    nullable: true
+                customerId:
+                    type: integer
+
+        ErrorResponse:
+            type: object
+            properties:
+                status:
+                    type: integer
+                success:
+                    type: boolean
+                message:
+                    type: string
+                error:
+                    type: string
+                path:
+                    type: string
+                timestamp:
+                    type: string
+                    format: date-time

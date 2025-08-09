@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { ReplyEventUseCase } from '../../application/usecases/ReplyEventUseCase';
 import { IEventStoreRepository } from '@/domain/repositories/IEventStoreRepository';
 import { errorResponse, successResponse } from '../utils/api-response.utils';
+import { time } from 'node:console';
 
 export class EventStoreController {
     private readonly replyEventUseCase: ReplyEventUseCase;
@@ -16,14 +17,21 @@ export class EventStoreController {
         }
 
         try {
-            const aggregateState = await this.replyEventUseCase.execute(aggregateId);
-            if (!aggregateState) {
+            const stateResponse = await this.replyEventUseCase.execute(aggregateId);
+            const replayResponse = {
+                aggregateId,
+                state: stateResponse?.state,
+                eventCount: stateResponse?.eventCount,
+                message: 'Aggregate state replayed successfully',
+                timestamp: new Date().toISOString()
+            };
+            if (!stateResponse) {
                 return res.status(404).json(errorResponse(req.originalUrl, 'Aggregate state not found', 404));
             }
-            return res.status(200).json(successResponse(req.originalUrl, aggregateState, 'Aggregate state retrieved successfully'));
-        } catch (error) {
+            return res.status(200).json(successResponse(req.originalUrl, replayResponse, 'Aggregate state retrieved successfully'));
+        } catch (error:any) {
             console.error("Error retrieving aggregate state:", error);
-            return res.status(500).json(errorResponse(req.originalUrl, 'Internal server error', 500));
+            return res.status(500).json(errorResponse(req.originalUrl, 'Internal server error', 500, error.message));
         }
     }
 }

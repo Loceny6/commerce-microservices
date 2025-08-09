@@ -1,0 +1,48 @@
+@startuml
+left to right direction
+skinparam style strictuml
+hide empty members
+
+package "Application" {
+  class CreateOrderUseCase
+}
+
+package "Domain" {
+  package "repositories" {
+    class ICartRepository
+    class IStockRepository
+    class IPaymentRepository
+    class ISaleRepository
+    class IOrderRepository
+  }
+}
+
+package "Infrastructure/prisma" {
+  class PrismaOrderLogRepository
+}
+
+package "Infrastructure/http" {
+  class CartApiClient
+  class StockApiClient
+  class PaymentApiClient
+  class SaleApiClient
+}
+
+package "Interface" {
+  class OrderController
+}
+
+OrderController --> CreateOrderUseCase
+CreateOrderUseCase --> ICartRepository
+CreateOrderUseCase --> IStockRepository
+CreateOrderUseCase --> IPaymentRepository
+CreateOrderUseCase --> ISaleRepository
+CreateOrderUseCase --> IOrderRepository
+
+CartApiClient .u.> ICartRepository
+StockApiClient .u.> IStockRepository
+PaymentApiClient .u.> IPaymentRepository
+SaleApiClient .u.> ISaleRepository
+PrismaOrderLogRepository .u.> IOrderRepository
+
+@enduml
