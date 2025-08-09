@@ -2,85 +2,135 @@
 
 ## 1. Instructions de déploiement
 
-### Prérequis
+## Prérequis
 
--   Docker et Docker Compose installés
--   Node.js >= 18 et npm installés (pour développement local)
+-   Node.js >= 18
+-   Docker & Docker Compose
+-   Accès à une base PostgreSQL (provisionnée automatiquement via Docker)
+-   Accès à Redis (provisionné automatiquement via Docker)
+-   Avoir lancer les services suivants : `sale-service`, `stock-service`,` payment-service`, `sale-service` et `core`
+-   Avoir lancé kong et NATS (à partir de la racine du projet) à l'aide de docker-compose
 
-### Lancement complet (recommandé)
+## Pour démarrer le projet
+
+1. Cloner le dépôt :
 
 ```bash
-docker-compose up --build
+git clone https://github.com/Loceny6/log430-partie2.git
 ```
 
-Cela démarre tous les services (order, stock, payment, sale, notification, NATS, Postgres, Redis, Prometheus, Grafana, etc.).
+## Variables d'environnement
+
+-   `DB_NAME`, `DB_USER`, `DB_PASSWORD` : configuration PostgreSQL
+-   `API_TOKEN` : configuration API et sécurité
 
 ### Lancement d’un service seul (exemple : order-service)
 
 ```bash
 cd services/order-service
 npm install
-npm run build
-npm start
+npm run prisma:generate
+
 ```
 
-## 2. Commandes pour exécuter et tester
+## Lancement avec Docker Compose
 
-### Lancer les tests unitaires
+Pour démarrer tous les services définis dans le docker-compose.yml :
+
+à la racine pour démarrer kong et nats et dans un dossier de service pour lancer les composants du services
 
 ```bash
-# Depuis la racine d’un service (ex: stock-service)
-npm test
+docker compose up --build -d
 ```
 
-### Tester les endpoints API
-
--   Utiliser Postman, Insomnia ou curl
--   Exemple :
+Arrêt :
 
 ```bash
-curl -X POST http://localhost:3001/api/v1/orders \
-  -H "Content-Type: application/json" \
-  -d '{"userId": "user1", "items": [{"productId": 1, "quantity": 2}]}'
+docker compose down
 ```
 
-### Accéder à la documentation Swagger
+## Observabilité
 
--   http://localhost:3001/api/docs (order-service)
--   http://localhost:3002/api/docs (stock-service)
--   etc.
-
-### Accéder à Grafana
-
--   http://localhost:3005 (admin/admin par défaut)
-
-## 3. Procédure pour simuler succès/échec de la saga
-
-### Cas de succès (commande complète)
-
-1. Créer une commande via l’API order-service
-2. Vérifier que tous les événements sont publiés (commande_cree, stock_reserve, paiement_reussi, vente_enregistree, commande_confirmee)
-3. Vérifier la notification de succès
-4. Observer les métriques dans Grafana
-
-### Cas d’échec (exemples)
-
--   **Stock insuffisant** :
-    -   Créer une commande avec un produit dont le stock est à 0
-    -   L’événement `stock_reservation_echouee` sera publié, la saga sera compensée (`commande_echouee`)
--   **Paiement refusé** :
-    -   Simuler un paiement refusé (ex: carte test, montant trop élevé)
-    -   L’événement `paiement_echoue` sera publié, la saga sera compensée
--   **Vente KO** :
-    -   Simuler une erreur dans sale-service (ex: DB down)
-    -   L’événement `vente_enregistrement_echouee` sera publié, la saga sera compensée
-
-### Vérification
-
--   Les événements de compensation (`commande_echouee`, notifications d’échec) sont bien publiés
--   Les métriques de saga (succès/échec) sont visibles dans Grafana
--   Les logs structurés montrent le cheminement de la saga
+-   **Prometheus** : http://localhost:9090
+-   **Grafana** : http://localhost:30020 (admin/admin)
+-   Tableaux de bord fournis pour :
+    -   compteurs d'échec et succès de la saga
+    -   latence moyenne de la saga
+    -   latence des événements
+    -   compteurs de événements emis et consomés
 
 ---
 
-Pour toute question, voir le dossier `docs/` ou contacter l’équipe pédagogique.
+## Tests
+
+### Lancer les tests unitaires et d'intégration :
+
+-   Lancer les tests unitaires
+
+```bash
+npm run test:unit
+```
+
+-   Lancer les tests d'intégrations
+
+````bash
+npm run test:integration
+
+````
+
+### Tests API
+
+Les tests peuvent être réalisés avec **Postman**
+
+---
+
+## Simulation des cas d’échec
+
+Pour tester la résilience de la saga, vous pouvez simuler différents scénarios d’échec :
+
+-   **Échec de réservation du stock** : modifiez la quantité d’un produit pour dépasser le stock disponible.
+-   **Échec de paiement** : metter le montant du paiment pour qu’il soit invalide.
+
+
+Chaque échec déclenchera automatiquement les compensations prévues (remboursement, libération du stock.), visibles dans les logs et les métriques Prometheus.
+
+### Exemple de requête API pour déclencher une saga
+
+```bash
+curl -X POST \
+  http://localhost:8000/api/v1/checkout \
+  -H "Authorization: Bearer <API_TOKEN>" \
+  -H "apikey: <KONG_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{ "customerId": 1 }'
+```
+Remplacez `<API_TOKEN>` et `<KONG_API_KEY>` par vos valeurs.
+
+Consultez les logs et Grafana pour observer le comportement de la saga en cas de succès ou d’échec.
+
+---
+
+## Analyse de code avec ESLint
+
+ESLint est intégré via Next.js. Pour analyser :
+
+```bash
+npm run lint
+```
+
+---
+
+## Intégration et déploiement continu (CI/CD)
+
+Un pipeline est défini dans [.github/workflows/order-service.yaml](.github/workflows/order-service.yaml), déclenché à chaque push ou pull request sur la branche `main`
+Le pipeline effectue les étapes suivantes :
+
+-   Lint du code
+-   Tests unitaires
+-   Build de l'image Docker
+-   Publication automatique sur Docker Hub
+
+Assurez-vous d'avoir configuré vos identifiants Docker Hub dans GitHub secrets:
+
+-   `DOCKER_USERNAME`
+-   `DOCKER_PASSWORD`
