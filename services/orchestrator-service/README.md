@@ -22,7 +22,8 @@ Ce service implémente le pattern Saga pour l'orchestration des commandes dans u
 -   Accès à une base PostgreSQL (provisionnée automatiquement via Docker)
 -   Accès à Redis (provisionné automatiquement via Docker)
 -   Avoir lancer les services suivants : `sale-service`, `stock-service`,` payment-service`, `sale-service` et `core`
--   Avoir lancé kong (à partir de la racine du projet)
+-   Avoir lancé kong (à partir de la racine du projet) à l'aide de docker-compose
+
 
 ## Pour démarrer le projet
 
@@ -47,7 +48,7 @@ npm install
 3. Créer un fichier `.env` à partir `.env.example`, ensuite générer le client prismaClient
 
 ```bash
-npm run generate
+npm run primsa:generate
 ```
 
 ## Variables d'environnement
@@ -57,14 +58,11 @@ npm run generate
 -   `SALE_SERVICE_TOKEN`, `STOCK_SERVICE_TOKEN`, `PAYMENT_SERVICE_TOKEN`, `CART_SERVICE_TOKEN` : tokens d'accès aux autres microservices
 
 ## Dépendances principales
-
 -   Express.js
 -   Prisma ORM
 -   prom-client (Prometheus)
 -   pino (logger)
 -   Jest (tests)
-
-Pour toute question, ouvrez une issue ou contactez l'équipe pédagogique.
 
 ## Structure du projet
 
