@@ -1,0 +1,34 @@
+@startuml
+title Architecture Événementielle – Order Service (simplifiée)
+
+actor Client
+
+component "Order Service" {
+  [CommandController] --> [CreateOrderUseCase]
+  [QueryController] --> [GetOrderUseCase]
+  [OrderPubSub] --> [OrderReadModelProjection]
+  [CreateOrderUseCase] --> [EventStore]
+  [CreateOrderUseCase] --> [NATS]
+  [OrderReadModelProjection] --> [OrderReadModel]
+}
+
+component "Stock Service" {
+  [StockListener] --> [ReserveStockUseCase]
+  [ReserveStockUseCase] --> [EventStore]
+  [ReserveStockUseCase] --> [NATS]
+}
+
+component "Payment Service" {
+  [PaymentListener] --> [ProcessPaymentUseCase]
+  [ProcessPaymentUseCase] --> [EventStore]
+  [ProcessPaymentUseCase] --> [NATS]
+}
+
+component "Sale Service" {
+  [SaleListener] --> [RegisterSaleUseCase]
+  [RegisterSaleUseCase] --> [EventStore]
+  [RegisterSaleUseCase] --> [NATS]
+}
+
+Client --> [CommandController]
+@enduml

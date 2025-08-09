@@ -1,0 +1,50 @@
+@startuml
+title Architecture globale – Pub/Sub, Event Store, CQRS, Saga
+
+actor Client
+
+package "API Gateway / Kong" {
+}
+
+package "Services métier" {
+    [order-service]
+    [stock-service]
+    [payment-service]
+    [sale-service]
+    [notification-service]
+    [audit-service]
+}
+
+database "Event Store\n(PostgreSQL/Redis)" as EventStore
+
+cloud "NATS (Pub/Sub)" as NATS
+
+package "Read Models (CQRS)" {
+    [OrderReadModel]
+ 
+}
+
+Client --> "API Gateway / Kong" : Commandes HTTP:8000 (POST /orders/checkout)
+"API Gateway / Kong" --> [order-service] : Commandes HTTP:5002 (POST /orders)
+[order-service] --> NATS : Publie événements (commande.cree, ...)
+
+NATS --> [stock-service] : commande.cree
+NATS --> [payment-service] : stock.reserve
+NATS --> [sale-service] : paiement.reussi
+NATS --> [notification-service] : commande.confirmee, commande.echouee
+
+[stock-service] --> NATS : stock.reserve\nstock.reservation.echouee\nstock.libere
+[payment-service] --> NATS : paiement.reussi\npaiement.echoue
+[sale-service] --> NATS : vente.enregistree\nvente.enregistrement.echouee
+
+' Event Sourcing
+[order-service] --> EventStore
+[stock-service] --> EventStore 
+[payment-service] --> EventStore 
+[sale-service] --> EventStore 
+
+' CQRS Read Models
+[order-service] --> [OrderReadModel]
+
+
+@enduml
