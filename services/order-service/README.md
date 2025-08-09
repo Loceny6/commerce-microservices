@@ -1,4 +1,4 @@
-# order order Service
+# order Service
 
 Ce service implémente le pattern order pour l'orchestration des commandes dans une architecture microservices. Il gère la coordination des étapes métier (validation du panier, réservation du stock, paiement, création de la vente, etc.) et assure la résilience via des compensations en cas d'échec.
 
