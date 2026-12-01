@@ -2,19 +2,23 @@ import request from 'supertest';
 import {prisma} from "@/infrastructure/prisma/prisma-client";
 import path from "path";
 import dotenv from "dotenv";
+import { StoreApiClient } from "@/infrastructure/http/StoreApiClient";
+import { ProductApiClient } from "@/infrastructure/http/ProductApiClient";
 import app from "@/app";
 import {execSync} from "child_process";
 jest.setTimeout(30000)
 
 dotenv.config({
     path: path.resolve(__dirname, '../../.env.test'),
-    override: true
+    override: process.env.CI !== 'true'
 })
 
 const API_TOKEN = process.env.API_TOKEN
 
 describe('Stock integration', () => {
     beforeAll(async () => {
+        jest.spyOn(StoreApiClient.prototype, 'exists').mockResolvedValue(true);
+        jest.spyOn(ProductApiClient.prototype, 'exists').mockResolvedValue(true);
         execSync('npx prisma migrate reset -f --skip-generate', {
             cwd: process.cwd(),
             stdio: 'inherit',
@@ -23,6 +27,7 @@ describe('Stock integration', () => {
     });
 
     afterAll(async () => {
+        jest.restoreAllMocks();
         await prisma.$disconnect();
     });
 
@@ -38,7 +43,7 @@ describe('Stock integration', () => {
 
         // UPDATE
         const updateRes = await request(app)
-            .put(`/api/v1/stocks/${created.id}`)
+            .put(`/api/v1/stocks/stores/${created.storeId}/products/${created.productId}`)
             .send({ quantity: 75 })
             .set('Authorization', `Bearer ${API_TOKEN}`);
         expect(updateRes.status).toBe(200);
@@ -46,7 +51,7 @@ describe('Stock integration', () => {
 
         // FETCH paginated
         const fetchRes = await request(app)
-            .get('/api/v1/stores/1/stocks?page=1&size=10')
+            .get('/api/v1/stocks/stores/1/stocks?page=1&size=10')
             .set('Authorization', `Bearer ${API_TOKEN}`);
         expect(fetchRes.status).toBe(200);
         const { stocks, totalItems } = fetchRes.body.data;
