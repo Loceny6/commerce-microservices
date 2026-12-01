@@ -9,7 +9,7 @@ jest.setTimeout(30000)
 
 dotenv.config({
     path: path.resolve(__dirname, '../../.env.test'),
-    override: true
+    override: process.env.CI !== 'true'
 })
 
 const API_TOKEN = process.env.API_TOKEN
@@ -35,9 +35,7 @@ describe('Sales Service Integration', () => {
                         {productId: 11, quantity: 2, unitPrice: 10}
                     ]
                 },
-                payment: {
-                    create: {paidAmount: 30, method: 'CARD'}
-                }
+                paymentId: 1
             }
         })
     })
