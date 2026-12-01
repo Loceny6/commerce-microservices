@@ -10,7 +10,7 @@ const SALE_SERVICE_API_TOKEN = process.env.SALE_SERVICE_API_TOKEN!
 export class SaleApiClient implements ISaleRepository {
     async  createSale(data: SaleDto): Promise<SaleDto> {
         try {
-            const res = await axios.post(`${BASE_URL}/sales`, data, {
+            const res = await axios.post<{ data: SaleDto }>(`${BASE_URL}/sales`, data, {
                 headers: {
                     apikey: `${KONG_API_KEY}`,
                     Authorization: SALE_SERVICE_API_TOKEN
@@ -23,7 +23,7 @@ export class SaleApiClient implements ISaleRepository {
                 userId: sale.userId,
                 userType: sale.userType,
                 storeId: sale.storeId,
-                items: sale.items.map((i: any) => ({
+                items: sale.items.map((i) => ({
                     productId: i.productId,
                     quantity: i.quantity,
                     unitPrice: i.unitPrice

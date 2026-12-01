@@ -1,6 +1,5 @@
 import {Sale} from "@/domain/entities/sale.ts";
 import {SaleItem} from "@/domain/entities/sale-item.ts";
-import {Payment} from "@/domain/entities/payment.ts";
 import {ISaleRepository} from "@/domain/repositories/sale.repository.ts";
 
 
@@ -13,7 +12,6 @@ export const fakeSale = new Sale(
     100,
     7,
     [new SaleItem(10, 1, 5, 2, 20)],
-    new Payment(11, 1, 100, 'CARD'),
     null
 )
 export const MockProductRepository: jest.Mocked<ISaleRepository> = {

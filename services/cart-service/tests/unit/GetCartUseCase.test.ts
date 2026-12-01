@@ -4,7 +4,7 @@ import { Cart } from '@/domain/entities/Cart';
 import { CartItem } from '@/domain/entities/CartItem';
 
 describe('GetCartUseCase', () => {
-    const mockCart = new Cart(1, 1, [new CartItem(1, 1, 2, 3)], new Date(), new Date());
+    const mockCart = new Cart(1, 1, [new CartItem(1, 1, 2, 3, 10)], new Date(), new Date());
     const mockRepo: Partial<ICartRepository> = {
         getByCustomer: jest.fn().mockResolvedValue(mockCart),
     };

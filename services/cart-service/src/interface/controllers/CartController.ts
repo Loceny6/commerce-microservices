@@ -24,7 +24,7 @@ export const addToCartController = async (req: Request, res: Response) => {
     }
 };
 
-export const getCartController = async (req: Request, res: Response) => {
+export const getCartController = async (req: Request<{ customerId: string }>, res: Response) => {
     try {
         const customerId = parseInt(req.params.customerId, 10);
         const cart = await getCart.execute(customerId);
@@ -33,7 +33,7 @@ export const getCartController = async (req: Request, res: Response) => {
         return  res.status(500).json(errorResponse(req.originalUrl, 'Erreur récupération panier', 500, err.message));
     }
 };
-export const clearCartController = async (req: Request, res: Response) => {
+export const clearCartController = async (req: Request<{ customerId: string }>, res: Response) => {
     try {
         const customerId = parseInt(req.params.customerId, 10);
         await clearCart.execute(customerId);

@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { IPaymentRepository } from "@/domain/repositories/IPaymentRepository";
 import { logger } from "@/shared/logger";
 import axios from "axios";
 
-export class PaymentApiClient implements IPaymentRepository {
+export class PaymentApiClient {
     constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) { }
     async pay(data: { amount: number; method: string }): Promise<number | null> {
         try {

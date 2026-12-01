@@ -1,13 +1,19 @@
 import { UpdateOrderUseCase } from "@/application/commands/UpdateOrderUseCase";
 
-const mockRepo = { updateOrder: jest.fn() };
+const mockRepo = {
+    saveOrderReadModel: jest.fn(),
+    getOrderById: jest.fn(),
+    getOrdersByCustomerId: jest.fn(),
+    getAllOrders: jest.fn(),
+    updateOrder: jest.fn(),
+};
 
 describe("UpdateOrderUseCase", () => {
     let useCase: UpdateOrderUseCase;
 
     beforeEach(() => {
         jest.clearAllMocks();
-        useCase = new UpdateOrderUseCase(mockRepo as any);
+        useCase = new UpdateOrderUseCase(mockRepo);
     });
 
     it("met à jour une commande avec des données valides", async () => {

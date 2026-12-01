@@ -19,8 +19,8 @@ export class PaymentApiClient implements IPaymentRepository {
                 }
             );
             return response.data.data.id as number;
-        } catch (error: any) {
-            throw new Error(`Payment failed: ${error.message}`);
+        } catch (error) {
+            throw new Error(`Payment failed: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 

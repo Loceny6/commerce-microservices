@@ -11,7 +11,7 @@ router.post('/items',  async (req, res) => {
     await invalidateCache(CART_PREFIX, req, res)
     await addToCartController(req, res);
 });
-router.get('/customer/:customerId/items',cache((req) => {
+router.get<{ customerId: string }>('/customer/:customerId/items',cache((req) => {
     const customerId = safeQueryParam(req.params.customerId);
     return `${CART_PREFIX}:${customerId}`;
 }, 120), async (req, res) => {

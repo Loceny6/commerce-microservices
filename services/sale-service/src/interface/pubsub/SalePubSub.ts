@@ -14,7 +14,7 @@ export class SalePubSub implements ISalePubSubRepository {
         logger.info("[SaleService] Registering NATS subscribers for sale-service");
     }
     subscribeToPaymentSucceeded(): void {
-        nats.subscribe(NATS_SUBJECTS.PAIEMENT_REUSSI, async (event) => {
+        nats.subscribe(NATS_SUBJECTS.PAIEMENT_REUSSI, async (event: Event<SaleDTO>) => {
             this.registerMetrics(event.timestamp, NATS_SUBJECTS.PAIEMENT_REUSSI);
             await this.createSale(event)
         });
@@ -56,7 +56,7 @@ export class SalePubSub implements ISalePubSubRepository {
             await uc.execute(event.payload);
             await this.publishSaleCreatedEvent(event);
             console.log("[SaleService] Sale created successfully:", event.aggregateId);
-        } catch (error: any) {
+        } catch (error) {
             console.error("[SaleService] Error creating sale:", error);
             await this.publishSaleCreatedFailureEvent(event);
         }

@@ -48,7 +48,7 @@ export async function createProduct(req: Request, res: Response) {
             .json(errorResponse(path, "Erreur serveur lors de la création du produit.", 500, err.message))
     }
 }
-export async function getProductByIdController(req: Request, res: Response) {
+export async function getProductByIdController(req: Request<{ id: string }>, res: Response) {
     const path = req.originalUrl
     const id = parseInt(req.params.id)
     try {
@@ -67,7 +67,7 @@ export async function getProductByIdController(req: Request, res: Response) {
             .json(errorResponse(path, "Erreur serveur lors de la récupération du produit.", 500, err.message))
     }
 }
-export async function updateProduct(req: Request, res: Response) {
+export async function updateProduct(req: Request<{ id: string }>, res: Response) {
     const path = req.originalUrl
     try {
         const id = parseInt(req.params.id)

@@ -21,7 +21,7 @@ export class CorePubSub {
     }
     subscribeToEvents(): void {
         for (const subject of Object.values(NATS_SUBJECTS)) {
-            nats.subscribe(subject, (event: Event) => {
+            nats.subscribe(subject, (event: Event<EventStore["payload"]>) => {
                 this.registerMetrics(event.timestamp, subject);
                 const eventStoreEvent  = new EventStore(
                     event.id,

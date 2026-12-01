@@ -32,7 +32,7 @@ export class OrderPubSub implements IOrderPubSub {
         await this.subscribeToSaleCreated();
         await this.subscribeToOrderReadModelEvents();
         for (const subject of failed_subjects) {
-            nats.subscribe(subject, async (event) => {
+            nats.subscribe(subject, async (event: Event) => {
                 this.registerMetrics(event.timestamp, subject);
                 nats.publish(NATS_SUBJECTS.COMMANDE_ECHOUEE, {
                     id: crypto.randomUUID(),
@@ -54,7 +54,7 @@ export class OrderPubSub implements IOrderPubSub {
     }
 
     async subscribeToSaleCreated(): Promise<void> {
-        nats.subscribe(NATS_SUBJECTS.PAIEMENT_REUSSI, async (event) => {
+        nats.subscribe(NATS_SUBJECTS.PAIEMENT_REUSSI, async (event: Event) => {
             this.registerMetrics(event.timestamp, NATS_SUBJECTS.PAIEMENT_REUSSI);
             if (event.aggregateId.startsWith("CMD-")) {
                 nats.publish(NATS_SUBJECTS.COMMANDE_CONFIRMEE, {
@@ -78,7 +78,7 @@ export class OrderPubSub implements IOrderPubSub {
 
     async subscribeToOrderReadModelEvents(): Promise<void> {
         for (const subject of order_models_subjects) {
-            nats.subscribe(subject, async (event) => {
+            nats.subscribe(subject, async (event: Event<SaleDTO>) => {
                 this.registerMetrics(event.timestamp, subject);
                 logger.info(`[OrderPubSub] Order event received: ${event.aggregateId} for subject ${subject}`);
                 this.orderReadModelProjection.projectOrderEvent(event);

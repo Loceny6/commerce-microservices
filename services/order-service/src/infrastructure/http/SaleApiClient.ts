@@ -1,10 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ISaleRepository } from "@/domain/repositories/ISaleRepository";
 import { SaleDTO } from "@/interface/dtos/sale.dto";
 import { logger } from "@/shared/logger";
 import axios from "axios";
 
-export class SaleApiClient implements ISaleRepository {
+export class SaleApiClient {
     constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) { }
     async createSale(data: SaleDTO) {
         try {

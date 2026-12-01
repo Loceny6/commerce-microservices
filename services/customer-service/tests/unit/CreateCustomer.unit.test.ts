@@ -6,7 +6,7 @@ describe('CreateCustomerUseCase', () => {
     const mockRepo: Partial<ICustomerRepository> = {
         create: jest
             .fn()
-            .mockResolvedValue(new Customer(1, 'test@example.com', 'Test User', 'hashedpwd', new Date(), new Date())),
+            .mockResolvedValue(new Customer(1, 'test@example.com', 'Test User', new Date(), new Date())),
     };
     const uc = new CreateCustomerUseCase(mockRepo as ICustomerRepository);
 

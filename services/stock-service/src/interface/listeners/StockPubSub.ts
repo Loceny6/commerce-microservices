@@ -59,7 +59,8 @@ export class StockPubSub {
             eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_RESERVE, service: "stock-service" });
             logger.info(`[StockService] Stock réservé pour commande: ${event.aggregateId}`);
             logger.info(`Event details: ${JSON.stringify(stockReservedEvent)}`);
-        } catch (err: any) {
+        } catch (err) {
+            const reason = err instanceof Error ? err.message : String(err);
             const stockReservationFailedEvent: Event<CommandeEvent> = {
                 id: crypto.randomUUID(),
                 payload: event.payload,
@@ -69,14 +70,14 @@ export class StockPubSub {
                 service: "stock-service",
                 timestamp: new Date().toISOString(),
                 success: false,
-                reason: err.message,
+                reason,
             };
             await nats.publish(NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE, {
                 ...stockReservationFailedEvent
             });
             eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE, service: "stock-service" });
             this.registerMetrics(stockReservationFailedEvent.timestamp, NATS_SUBJECTS.STOCK_RESERVATION_ECHOUEE);
-            logger.error(`[StockService] Échec réservation: ${err.message}`);
+            logger.error(`[StockService] Échec réservation: ${reason}`);
             logger.info(stockReservationFailedEvent);
         }
     }
@@ -114,7 +115,8 @@ export class StockPubSub {
             logger.info(`[StockService] Stock libéré pour commande: ${event.aggregateId}`);
             logger.info(`Event details: ${JSON.stringify(stockReleasedEvent)}`);
 
-        } catch (err: any) {
+        } catch (err) {
+            const reason = err instanceof Error ? err.message : String(err);
             const stockReleaseFailedEvent: Event<CommandeEvent> = {
                 id: crypto.randomUUID(),
                 payload: event.payload,
@@ -124,13 +126,13 @@ export class StockPubSub {
                 service: "stock-service",
                 timestamp: new Date().toISOString(),
                 success: false,
-                reason: err.message,
+                reason,
             };
             await nats.publish(NATS_SUBJECTS.STOCK_LIBERATION_ECHOUEE, {
                 ...stockReleaseFailedEvent
             });
             eventsEmitted.inc({ event_type: NATS_SUBJECTS.STOCK_LIBERATION_ECHOUEE, service: "stock-service" });
-            logger.error(`[StockService] Échec libération: ${err.message}`);
+            logger.error(`[StockService] Échec libération: ${reason}`);
             logger.info(event);
         }
     }

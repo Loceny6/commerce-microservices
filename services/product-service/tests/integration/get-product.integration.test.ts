@@ -9,14 +9,14 @@ import dotenv from 'dotenv'
 jest.setTimeout(30000)
 dotenv.config({
     path: path.resolve(__dirname, '../../.env.test'),
-    override: true,
+    override: process.env.CI !== 'true',
 })
 
 describe('GET /products', () => {
     const app = express().use(express.json()).use('/products', productRoutes)
     beforeAll(async () => {
         execSync(
-            `npx prisma migrate reset -f"`, {
+            'npx prisma db push --force-reset --skip-generate', {
                 stdio: 'inherit',
                 cwd: process.cwd(),
                 env: {...process.env},

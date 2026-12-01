@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+
 export class EventStore {
     constructor(
         public readonly id: string,
@@ -7,6 +9,6 @@ export class EventStore {
         public readonly service: string,
         public readonly success: boolean,
         public readonly timestamp: string = new Date().toISOString(),
-        public readonly payload?: any,
+        public readonly payload?: Prisma.JsonValue,
         public readonly reason?: string | null) { }
 }

@@ -2,7 +2,6 @@
 import { Request, Response } from 'express'
 import { PrismaSaleRepository } from '@/infrastructure/prisma/prisma-sale.repository'
 import { GetSales } from '@/application/usecases/get-sales'
-import { CreateSaleUseCase } from '@/application/usecases/create-sale'
 import { getPagination, buildPagination } from '../utils/pagination'
 import { errorResponse, successResponse } from "@/interface/utils/api-response.utils.ts";
 import { GetSalesBetweenDates } from "@/application/usecases/get-sales-between-dates.ts";

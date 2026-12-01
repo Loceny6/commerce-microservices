@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { EventStore } from "@/domain/entities/EventStore";
 import { IEventStoreRepository } from "@/domain/repositories/IEventStoreRepository";
 import { prisma } from "@/infrastructure/prisma/prisma-client";
@@ -62,7 +63,7 @@ export class PrismaEventStoreRepository implements IEventStoreRepository {
                 service: event.service,
                 success: event.success,
                 timestamp: event.timestamp,
-                payload: event.payload,
+                payload: event.payload === null ? Prisma.JsonNull : event.payload,
                 reason: event.reason
             },
         });

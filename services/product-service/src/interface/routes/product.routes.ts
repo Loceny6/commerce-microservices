@@ -28,7 +28,7 @@ productRoutes.put('/:id', async (req, res) => {
     await updateProduct(req, res)
 })
 
-productRoutes.get('/:id', cache((req => {
+productRoutes.get<{ id: string }>('/:id', cache((req => {
     const id = safeQueryParam(req.params.id);
     return `${PRODUCT_PREFIX}:${id}`;
 }), 120), async (req, res) => {

@@ -1,5 +1,15 @@
+import { EventStore } from "@/domain/entities/EventStore";
 import { IEventStoreRepository } from "@/domain/repositories/IEventStoreRepository";
 import { AggregateState, OrderState, PaymentState, SaleState, StockState } from "@/interface/types/events";
+
+function payloadFields(payload: EventStore["payload"]) {
+    return payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {};
+}
+
+function eventAmount(payload: EventStore["payload"]): number {
+    const { amount } = payloadFields(payload);
+    return typeof amount === "number" ? amount : 0;
+}
 
 export class ReplyEventUseCase {
     constructor(
@@ -13,7 +23,7 @@ export class ReplyEventUseCase {
         return { state, eventCount: events.length };
     }
 
-    private rebuildAggregateState(events: any[]): AggregateState | null {
+    private rebuildAggregateState(events: EventStore[]): AggregateState | null {
         if (events.length === 0) return null;
 
         const firstEvent = events[0];
@@ -32,19 +42,21 @@ export class ReplyEventUseCase {
         }
     }
 
-    private rebuildOrderState(events: any[]): OrderState {
+    private rebuildOrderState(events: EventStore[]): OrderState {
         let state: OrderState = { id: "", status: "unknown", items: [], total: 0 };
 
         for (const event of events) {
             switch (event.subject) {
-                case "commande.cree":
+                case "commande.cree": {
+                    const { items, payment } = payloadFields(event.payload);
                     state = {
                         id: event.aggregateId,
                         status: "pending",
-                        items: event.payload.items ?? [],
-                        total: event.payload.payment.amount ?? 0,
+                        items: Array.isArray(items) ? items : [],
+                        total: eventAmount(payment),
                     };
                     break;
+                }
                 case "stock.reserve":
                     state.status = "stock_reserved";
                     state.stockStatus = "reserved";
@@ -72,7 +84,7 @@ export class ReplyEventUseCase {
         return state;
     }
 
-    private rebuildStockState(events: any[]): StockState {
+    private rebuildStockState(events: EventStore[]): StockState {
         let state: StockState = { productId: "", reserved: false };
 
         for (const event of events) {
@@ -88,26 +100,26 @@ export class ReplyEventUseCase {
         return state;
     }
 
-    private rebuildPaymentState(events: any[]): PaymentState {
+    private rebuildPaymentState(events: EventStore[]): PaymentState {
         let state: PaymentState = { id: "", status: "unknown", amount: 0 };
 
         for (const event of events) {
             switch (event.subject) {
                 case "payment.reussi":
-                    state = { id: event.aggregateId, status: "success", amount: event.payload.amount ?? 0 };
+                    state = { id: event.aggregateId, status: "success", amount: eventAmount(event.payload) };
                     break;
                 case "payment.echoue":
-                    state = { id: event.aggregateId, status: "failed", amount: event.payload.amount ?? 0 };
+                    state = { id: event.aggregateId, status: "failed", amount: eventAmount(event.payload) };
                     break;
             }
         }
         return state;
     }
-    private rebuildSaleState(events: any[]): SaleState {
+    private rebuildSaleState(events: EventStore[]): SaleState {
         let state: SaleState = { id: "", status: "unknown", amount: 0 };
         for (const event of events) {
             if (event.subject === "vente.cree") {
-                state = { id: event.aggregateId, status: "created", amount: event.payload.amount ?? 0 };
+                state = { id: event.aggregateId, status: "created", amount: eventAmount(event.payload) };
             }
         }
         return state;
