@@ -1,8 +1,14 @@
 import { CreateOrderUserCase } from "@/application/commands/CreateOrderUseCase";
 
-const mockCartRepository = { getCartByCustomerId: jest.fn() };
-const mockOrderRepository = {};
-const mockOrderPubSub = { publishOrderCreated: jest.fn() };
+const mockCartRepository = { getCartByCustomerId: jest.fn(), clearCart: jest.fn() };
+const mockOrderRepository = {
+    saveOrderReadModel: jest.fn(),
+    getOrderById: jest.fn(),
+    getOrdersByCustomerId: jest.fn(),
+    getAllOrders: jest.fn(),
+    updateOrder: jest.fn(),
+};
+const mockOrderPubSub = { registerListeners: jest.fn(), publishOrderCreated: jest.fn() };
 
 describe("CreateOrderUserCase", () => {
     let useCase: CreateOrderUserCase;
@@ -10,9 +16,9 @@ describe("CreateOrderUserCase", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         useCase = new CreateOrderUserCase(
-            mockCartRepository as any,
-            mockOrderRepository as any,
-            mockOrderPubSub as any
+            mockCartRepository,
+            mockOrderRepository,
+            mockOrderPubSub
         );
     });
 

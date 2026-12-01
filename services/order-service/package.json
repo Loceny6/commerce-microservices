@@ -7,7 +7,7 @@
         "start": "ts-node-dev -r tsconfig-paths/register dist/src/index.js",
         "dev": "ts-node-dev -r tsconfig-paths/register src/index.ts",
         "test:unit": "jest tests/unit --runInBand",
-        "test:integration": "jest tests/integration --runInBand",
+        "test:integration": "dotenv -e .env.test -- jest tests/integration --runInBand",
         "test": "dotenv -e .env.test -- jest",
         "lint": "eslint .",
         "prisma:generate": "prisma generate",
