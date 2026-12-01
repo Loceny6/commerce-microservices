@@ -22,7 +22,7 @@ export const NATS_SUBJECTS = {
     VENTE_ENREGISTREMENT_ECHOUEE: "vente.enregistrement.echouee",
 };
 
-export interface Event<Payload = any> {
+export interface Event<Payload = unknown> {
     id: string;
     aggregateId: string;
     type: string;
@@ -63,7 +63,7 @@ export type AggregateState =
 export type OrderState = {
     id: string;
     status: string;
-    items: any[];
+    items: unknown[];
     total: number;
     stockStatus?: string;
     paymentStatus?: string;

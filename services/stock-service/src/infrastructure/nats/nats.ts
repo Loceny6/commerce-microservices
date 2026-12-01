@@ -26,13 +26,13 @@ class NatsClient {
         this.nc.publish(subject, this.sc.encode(JSON.stringify(data)));
     }
 
-    public subscribe(subject: string, handler: (data: any) => void): Subscription {
+    public subscribe<Message>(subject: string, handler: (data: Message) => void): Subscription {
         if (!this.nc) throw new Error("NATS not connected");
         const sub = this.nc.subscribe(subject);
         (async () => {
             for await (const msg of sub) {
                 try {
-                    const decoded = JSON.parse(this.sc.decode(msg.data));
+                    const decoded: Message = JSON.parse(this.sc.decode(msg.data));
                     handler(decoded);
                 } catch (e) {
                     console.error("[NATS] Failed to decode message", e);

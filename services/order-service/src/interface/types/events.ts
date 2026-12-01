@@ -1,4 +1,4 @@
-export interface Event<Payload = any> {
+export interface Event<Payload = unknown> {
     id: string;
     aggregateId: string;
     type: string;

@@ -42,7 +42,7 @@ export const NATS_SUBJECTS = {
     VENTE_ENREGISTREMENT_ECHOUEE: "vente.enregistrement.echouee",
 };
 
-export interface Event<Payload = any> {
+export interface Event<Payload = unknown> {
     id: string;
     aggregateId: string;
     type: string;
