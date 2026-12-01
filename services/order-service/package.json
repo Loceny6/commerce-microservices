@@ -14,7 +14,7 @@
         "prisma:migrate": "prisma migrate dev --name init",
         "prisma:deploy": "prisma migrate deploy",
         "prisma:push": "prisma db push",
-        "seed": "prisma db seed",
+        "seed": "tsx prisma/seed.ts",
         "studio": "prisma studio",
         "studio:test": "dotenv -e .env.test -- prisma studio",
         "prisma:migrate:test": "dotenv -e .env.test -- npm run prisma:migrate",
