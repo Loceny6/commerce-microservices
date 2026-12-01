@@ -11,7 +11,7 @@ export class QueryController {
         this.getOrderUseCase = new GetOrderUseCase(orderRepository);
         this.listOrdersUseCase = new ListOrdersUserCase(orderRepository);
     }
-    getOrderById = async (req: Request, res: Response) => {
+    getOrderById = async (req: Request<{ id: string }>, res: Response) => {
         const { id } = req.params;
         try {
             const order = await this.getOrderUseCase.execute(id);
@@ -19,8 +19,8 @@ export class QueryController {
                 return res.status(404).json(errorResponse(req.originalUrl, 'Order not found'));
             }
             return res.status(200).json(successResponse(order, req.originalUrl, 'Order retrieved successfully'));
-        } catch (error: any) {
-            return res.status(500).json(errorResponse(req.originalUrl, 'Internal server error', 500, error.message));
+        } catch (error) {
+            return res.status(500).json(errorResponse(req.originalUrl, 'Internal server error', 500, error instanceof Error ? error.message : String(error)));
         }
     };
     getOrders = async (req: Request, res: Response) => {
@@ -28,8 +28,8 @@ export class QueryController {
         try {
             const orders = await this.listOrdersUseCase.execute(customerId ? Number(customerId) : undefined);
             return res.status(200).json(successResponse(orders, req.originalUrl, 'Orders retrieved successfully'));
-        } catch (error: any) {
-            return res.status(500).json(errorResponse(req.originalUrl, 'Internal server error', 500, error.message));
+        } catch (error) {
+            return res.status(500).json(errorResponse(req.originalUrl, 'Internal server error', 500, error instanceof Error ? error.message : String(error)));
         }
     };
 }

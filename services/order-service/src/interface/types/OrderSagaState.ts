@@ -1,4 +1,4 @@
-import { SagaState } from "@/domain/entities/OrderState";
+import { OrderState } from "@/domain/entities/OrderState";
 
 export interface SagaStepLog {
     stepName: string;
@@ -8,7 +8,7 @@ export interface SagaStepLog {
 }
 export interface OrderSagaState {
     customerId: number;
-    status: SagaState;
+    status: OrderState;
     currentState: string;
     steps: SagaStepLog[]
     error?: string;

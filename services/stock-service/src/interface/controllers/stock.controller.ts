@@ -33,7 +33,7 @@ export const createStockController = async (req: Request, res: Response) => {
     }
 };
 
-export const updateStockController = async (req: Request, res: Response) => {
+export const updateStockController = async (req: Request<{ storeId: string; productId: string }>, res: Response) => {
     const path = req.originalUrl
     try {
         const productId = parseInt(req.params.productId, 10);
@@ -65,7 +65,7 @@ export const updateStockController = async (req: Request, res: Response) => {
     }
 };
 
-export const getStoreStocksController = async (req: Request, res: Response) => {
+export const getStoreStocksController = async (req: Request<{ storeId: string }>, res: Response) => {
     const storeId = parseInt(req.params.storeId, 10);
 
     const { page, size, skip } = getPagination(req.query)
@@ -81,7 +81,7 @@ export const getStoreStocksController = async (req: Request, res: Response) => {
     }
 };
 
-export const getStoreProductStocksController = async (req: Request, res: Response) => {
+export const getStoreProductStocksController = async (req: Request<{ storeId: string; productId: string }>, res: Response) => {
     const storeId = parseInt(req.params.storeId, 10);
     const productId = parseInt(req.params.productId, 10);
     if (isNaN(storeId) || isNaN(productId) || productId <= 0) {
@@ -96,7 +96,7 @@ export const getStoreProductStocksController = async (req: Request, res: Respons
     }
 }
 
-export const reserveStockController = async (req: Request, res: Response) => {
+export const reserveStockController = async (req: Request<{ storeId: string; productId: string }>, res: Response) => {
     const path = req.originalUrl;
     const storeId = parseInt(req.params.storeId, 10);
     const productId = parseInt(req.params.productId, 10);
@@ -115,7 +115,7 @@ export const reserveStockController = async (req: Request, res: Response) => {
     }
 };
 
-export const releaseStockController = async (req: Request, res: Response) => {
+export const releaseStockController = async (req: Request<{ storeId: string; productId: string }>, res: Response) => {
     const path = req.originalUrl;
     const storeId = parseInt(req.params.storeId, 10);
     const productId = parseInt(req.params.productId, 10);

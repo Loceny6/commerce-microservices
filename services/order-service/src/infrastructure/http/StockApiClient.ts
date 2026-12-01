@@ -1,7 +1,6 @@
-import { IStockRepository } from "@/domain/repositories/IStockRepository";
 import axios from "axios";
 
-export class StockApiClient implements IStockRepository {
+export class StockApiClient {
     constructor(private readonly baseUrl: string, private readonly headers: Record<string, string>) { }
 
     async reserve(storeId: number, items: { productId: number; quantity: number }[]): Promise<boolean> {
