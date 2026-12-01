@@ -1,64 +1,89 @@
-# Architecture Hybride – Monolithique et Microservices
+# commerce-microservices
 
-Ce projet met en œuvre une architecture hybride combinant une application monolithique (backend principal) et plusieurs microservices. Il est destiné à la démonstration des concepts d'observabilité, cache, load balancing et API Gateway dans le cadre du laboratoire LOG430.
+Système de commerce multi-magasins migré d'un monolithe vers une architecture microservices en **TypeScript**.
+Projet individuel réalisé dans le cadre du cours LOG430 (Architecture logicielle) à l'École de technologie supérieure (ÉTS), été 2025.
 
-## Structure du projet
+## Points clés
 
-```
+- **Microservices** : un monolithe (`core`) et une dizaine de services indépendants, chacun avec sa base PostgreSQL, son Dockerfile et sa CI, organisés en couches (domaine, application, infrastructure, interface).
+- **Transactions distribuées** : saga de commande (réservation du stock, paiement) avec compensations automatiques en cas d'échec : d'abord orchestrée (branche `labo6`), puis chorégraphiée par événements **NATS**.
+- **Event store** dans `core` pour conserver et rejouer les événements, et **CQRS** dans `order-service` (commandes, requêtes et modèle de lecture séparés).
+- **Passerelle d'API Kong** : routage, authentification par clé, répartition de charge et métriques.
+- **Cache Redis** sur les services les plus sollicités.
+- **Observabilité** : métriques Prometheus sur chaque service, tableaux de bord Grafana (dont succès, échecs et latence de la saga) et Logstash.
+- **Qualité** : tests unitaires et d'intégration Jest, collections Postman, tests de charge K6, et un pipeline GitHub Actions par service (lint, tests, build et publication de l'image Docker).
+
+## Stack
+
+TypeScript · Node.js · Express · Prisma · PostgreSQL · Redis · NATS · Kong · Docker / Docker Compose · Prometheus · Grafana · Logstash · Jest · K6 · GitHub Actions
+
+## Structure
+
+```text
 .
-├── core/                  # Application monolithique (Express)
-│   └── ...               # Contrôleurs, routes, Prisma, cache Redis, etc.
-├── services/             # Microservices (Express + Prisma + Redis)
-│   ├── cart-service/    
-    ├── checkout-service/
-    ├── customer-service/
-│   ├── product-service
-    ├── stock-service/
+├── core/                  # Monolithe (magasins, utilisateurs, event store, Swagger)
+├── services/
+│   ├── product-service/
+│   ├── stock-service/
+│   ├── cart-service/
+│   ├── checkout-service/
+│   ├── customer-service/
 │   ├── sale-service/
-│   └── checkout-service/
-├── kong.yaml             # Configuration déclarative pour Kong Gateway (deck)
-├── docker-compose.yml    # Déploiement de Kong, PostgreSQL, Redis, Prometheus, Grafana
-└── README.md             # Ce fichier
+│   ├── order-service/     # Saga de commande et CQRS
+│   ├── payment-service/
+│   ├── notification-service/
+│   └── audit-service/
+├── docs/                  # ADR, diagrammes PlantUML, rapport
+├── docker-compose.yaml    # Infrastructure : Kong, NATS, Prometheus, Grafana, Logstash
+├── kong.yaml              # Configuration déclarative de Kong (deck)
+└── *-load-test.js         # Scénarios de charge K6
 ```
 
-Pour toutes exécution sur un service
+Chaque service a son propre README avec ses variables d'environnement et ses commandes.
+
+## Démarrage
+
+Prérequis : Docker, Docker Compose et Node.js 18 ou plus.
 
 ```bash
-cd services/nom_de_service
+git clone https://github.com/Loceny6/commerce-microservices.git
+cd commerce-microservices
+
+# 1. Réseau partagé entre l'infrastructure et les services
+docker network create log430-net
+
+# 2. Infrastructure : Kong, NATS, Prometheus, Grafana, Logstash
+docker compose up -d
+
+# 3. Chaque service, depuis son dossier (exemple : order-service)
+cd services/order-service
+docker compose up --build -d
 ```
 
-Un fichier README existe pour chaque service afin d'expliquer le fonctionnement
+| Composant | Adresse |
+|---|---|
+| Kong (proxy) | http://localhost:8000 |
+| Kong (API d'administration) | http://localhost:8001 |
+| Prometheus | http://localhost:9090 |
+| Grafana (infrastructure) | http://localhost:3000 |
 
-## Déploiement
+Certains services lancent aussi leur propre instance Grafana (par exemple `order-service` sur http://localhost:3002).
 
-L'ensemble des services (monolithique et microservices) sont conteneurisés. Le déploiement se fait via `docker-compose` à la racine du projet.
+Pour déclencher une saga de commande et simuler les cas d'échec (stock insuffisant, paiement invalide), voir [README-evenementiel.md](README-evenementiel.md).
 
-### Lancer tous les services :
+## Tests
+
+Depuis le dossier d'un service :
+
 ```bash
-docker-compose up --build
+npm run test:unit
+npm run test:integration
 ```
 
-### Services exposés :
-- Kong Gateway : `http://localhost:8000`
-- Monolithe (via Kong) : `http://localhost:8000/core`
-- Microservices (via Kong) : `http://localhost:8000/api/v1/...`
-- Prometheus : `http://localhost:9090`
-- Grafana : `http://localhost:3000` (admin/admin)
-- PostgreSQL : `localhost:5432`
-- Redis : `localhost:6379`
+## Évolution du projet
 
-## Observabilité
+Le projet a été construit par étapes, conservées dans des branches :
 
-- Tous les services exposent des métriques Prometheus via `/metrics`
-- Un dashboard Grafana est préconfiguré pour visualiser la latence, le taux de succès, les erreurs, etc.
-- Les performances sont analysées via des tests K6 sur différents scénarios (avec/sans cache, avec/sans Gateway).
-
-## API Gateway (Kong)
-
-- Kong est configuré en mode DB (base PostgreSQL)
-- La configuration se fait via Deck (`kong.yaml`)
-- Les routes, services et plugins (auth, Prometheus) sont déclarés dans ce fichier.
-
----
-
-© LOG430 - Été 2025
+- `labo5` : passerelle Kong, cache Redis, observabilité et tests de charge ;
+- `labo6` : saga orchestrée avec un service d'orchestration ;
+- `labo7` : architecture événementielle avec NATS, event store et CQRS (version actuelle de `main`).

@@ -52,7 +52,7 @@ docker compose down
 ## Observabilité
 
 -   **Prometheus** : http://localhost:9090
--   **Grafana** : http://localhost:30020 (admin/admin)
+-   **Grafana** : http://localhost:3002 (admin/admin)
 -   Tableaux de bord fournis pour :
     -   compteurs d'échec et succès de la saga
     -   latence moyenne de la saga
