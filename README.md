@@ -82,8 +82,13 @@ npm run test:integration
 
 ## Évolution du projet
 
-Le projet a été construit par étapes, conservées dans des branches :
+Le projet a évolué progressivement à travers trois
+jalons architecturaux :
 
-- `labo5` : passerelle Kong, cache Redis, observabilité et tests de charge ;
-- `labo6` : saga orchestrée avec un service d'orchestration ;
-- `labo7` : architecture événementielle avec NATS, event store et CQRS (version actuelle de `main`).
+| Version | Évolution architecturale |
+|---|---|
+| [v1.0](../../tree/v1.0-api-gateway) | API Gateway, cache Redis, observabilité et tests de charge |
+| [v2.0](../../tree/v2.0-saga-orchestration) | Transactions distribuées avec saga orchestrée |
+| [v3.0](../../tree/v3.0-event-driven) | Architecture événementielle, NATS, Event Store et CQRS |
+
+La branche `main` contient la version finale du projet.
